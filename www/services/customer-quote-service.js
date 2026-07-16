@@ -1,0 +1,307 @@
+(function (root) {
+  const STORAGE_KEY = 'miami-trailer-quote-storage-v1';
+  const QUOTE_STATUSES = [
+    'Draft',
+    'Sent',
+    'Viewed',
+    'Approved',
+    'Rejected',
+    'Expired',
+    'Converted to Sale'
+  ];
+
+  function nowIso() {
+    return new Date().toISOString();
+  }
+
+  function makeId(prefix) {
+    const random = Math.random().toString(36).slice(2, 9);
+    return `${prefix}-${Date.now().toString(36)}-${random}`;
+  }
+
+  function blankStore() {
+    return { version: 1, customers: [], quotes: [], counters: { quoteYear: null, quoteSequence: 0 } };
+  }
+
+  function demoModeEnabled() {
+    return typeof root.isDemoMode === 'function' && root.isDemoMode();
+  }
+
+  function canPersistRealData() {
+    return !demoModeEnabled() || root.demoGuards?.canPersistRealData?.() === true;
+  }
+
+  function canRunDestructiveActions() {
+    return !demoModeEnabled() || root.demoGuards?.canRunDestructiveActions?.() === true;
+  }
+
+  function demoStore() {
+    root.__demoQuoteStore = migrateStore(root.__demoQuoteStore || root.demoData?.store || blankStore());
+    return root.__demoQuoteStore;
+  }
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value ?? null));
+  }
+
+  function safeParse(raw) {
+    if (!raw) return blankStore();
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return blankStore();
+      return migrateStore(parsed);
+    } catch (_) {
+      return blankStore();
+    }
+  }
+
+  function migrateStore(store) {
+    const next = { ...blankStore(), ...store };
+    next.customers = Array.isArray(next.customers) ? next.customers : [];
+    next.quotes = Array.isArray(next.quotes) ? next.quotes : [];
+    next.counters = next.counters && typeof next.counters === 'object' ? { quoteYear:null, quoteSequence:0, ...next.counters } : blankStore().counters;
+    next.version = 1;
+    return next;
+  }
+
+  function loadStore() {
+    if (!canPersistRealData()) return demoStore();
+    try {
+      return safeParse(root.localStorage?.getItem(STORAGE_KEY));
+    } catch (_) {
+      return blankStore();
+    }
+  }
+
+  function saveStore(store) {
+    if (!canPersistRealData()) {
+      root.__demoQuoteStore = migrateStore(store);
+      return { ok:true, demo:true };
+    }
+    try {
+      root.localStorage?.setItem(STORAGE_KEY, JSON.stringify(migrateStore(store)));
+      return { ok:true };
+    } catch (error) {
+      return { ok:false, error: error?.message || 'Unable to save local quote data.' };
+    }
+  }
+
+  function fullName(customer = {}) {
+    return [customer.firstName, customer.lastName].filter(Boolean).join(' ').trim();
+  }
+
+  function normalizeCustomer(input = {}) {
+    return {
+      id: input.id || makeId('cust'),
+      firstName: String(input.firstName || '').trim(),
+      lastName: String(input.lastName || '').trim(),
+      businessName: String(input.businessName || '').trim(),
+      email: String(input.email || '').trim(),
+      phone: String(input.phone || '').trim(),
+      address: String(input.address || '').trim(),
+      city: String(input.city || '').trim(),
+      state: String(input.state || '').trim(),
+      zipCode: String(input.zipCode || '').trim(),
+      preferredLanguage: String(input.preferredLanguage || 'English').trim(),
+      foodConcept: String(input.foodConcept || '').trim(),
+      numberOfWorkers: Math.max(0, Number(input.numberOfWorkers) || 0),
+      financingInterest: Boolean(input.financingInterest),
+      notes: String(input.notes || '').trim(),
+      createdAt: input.createdAt || nowIso(),
+      updatedAt: nowIso()
+    };
+  }
+
+  function validateCustomer(input = {}, options = {}) {
+    const mode = options.mode || 'draft';
+    const errors = {};
+    const customer = normalizeCustomer(input);
+    const requireForSend = mode !== 'draft';
+    if (requireForSend && !customer.firstName && !customer.businessName) errors.firstName = 'First name or business name is required before sending.';
+    if (requireForSend && !customer.lastName && !customer.businessName) errors.lastName = 'Last name or business name is required before sending.';
+    if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) errors.email = 'Enter a valid email address.';
+    const phoneDigits = customer.phone.replace(/\D/g, '');
+    if (customer.phone && (phoneDigits.length < 7 || phoneDigits.length > 15)) errors.phone = 'Enter a reasonable phone number.';
+    if (customer.zipCode && !/^\d{5}(-\d{4})?$/.test(customer.zipCode)) errors.zipCode = 'Enter a valid US ZIP code.';
+    if (Number(input.numberOfWorkers) < 0) errors.numberOfWorkers = 'Number of workers cannot be negative.';
+    return { ok: Object.keys(errors).length === 0, errors, customer };
+  }
+
+  function generateQuoteNumber(store, date = new Date()) {
+    const year = date.getFullYear();
+    const nextStore = migrateStore(store);
+    if (nextStore.counters.quoteYear !== year) {
+      nextStore.counters.quoteYear = year;
+      nextStore.counters.quoteSequence = 0;
+    }
+    const used = new Set(nextStore.quotes.map(q => q.quoteNumber));
+    let number;
+    do {
+      nextStore.counters.quoteSequence += 1;
+      number = `MIA-${year}-${String(nextStore.counters.quoteSequence).padStart(4, '0')}`;
+    } while (used.has(number));
+    return { quoteNumber:number, store:nextStore };
+  }
+
+  function normalizeQuote(input = {}, store = loadStore()) {
+    const createdAt = input.createdAt || nowIso();
+    const updatedAt = nowIso();
+    const expirationDate = input.expirationDate || new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString();
+    let quoteNumber = input.quoteNumber;
+    let nextStore = store;
+    if (!quoteNumber) {
+      const generated = generateQuoteNumber(nextStore);
+      quoteNumber = generated.quoteNumber;
+      nextStore = generated.store;
+    }
+    return {
+      quote: {
+        id: input.id || makeId('quote'),
+        quoteNumber,
+        createdAt,
+        updatedAt,
+        expirationDate,
+        status: QUOTE_STATUSES.includes(input.status) ? input.status : 'Draft',
+        customer: normalizeCustomer(input.customer || {}),
+        seller: String(input.seller || '').trim(),
+        branch: input.branch || 'MIA',
+        trailerConfiguration: clone(input.trailerConfiguration || {}),
+        businessConcept: clone(input.businessConcept || {}),
+        equipment: clone(input.equipment || []),
+        additionalFeatures: clone(input.additionalFeatures || []),
+        fees: clone(input.fees || []),
+        discounts: clone(input.discounts || []),
+        taxes: clone(input.taxes || {}),
+        calculationBreakdown: clone(input.calculationBreakdown || {}),
+        finalTotal: Number(input.finalTotal || input.calculationBreakdown?.finalTotal || 0),
+        downPayment: Number(input.downPayment || input.calculationBreakdown?.downPayment || 0),
+        remainingBalance: Number(input.remainingBalance || input.calculationBreakdown?.remainingBalance || 0),
+        notes: String(input.notes || '').trim(),
+        termsAndConditions: clone(input.termsAndConditions || [])
+      },
+      store: nextStore
+    };
+  }
+
+  function upsertCustomerInStore(store, customer) {
+    const normalized = normalizeCustomer(customer);
+    const idx = store.customers.findIndex(c => c.id === normalized.id);
+    if (idx >= 0) store.customers[idx] = { ...store.customers[idx], ...normalized, updatedAt: nowIso() };
+    else store.customers.push(normalized);
+    return normalized;
+  }
+
+  const customerService = {
+    validate: validateCustomer,
+    list(options = {}) {
+      const store = loadStore();
+      const q = String(options.query || '').toLowerCase();
+      return store.customers
+        .filter(c => !q || [fullName(c), c.businessName, c.email, c.phone].join(' ').toLowerCase().includes(q))
+        .map(c => {
+          const quotes = store.quotes.filter(qt => qt.customer?.id === c.id);
+          const totalQuotedValue = quotes.reduce((sum, qt) => sum + Number(qt.finalTotal || 0), 0);
+          const lastQuoteDate = quotes.map(qt => qt.updatedAt || qt.createdAt).sort().pop() || '';
+          return { ...c, displayName: fullName(c), quoteCount: quotes.length, totalQuotedValue, lastQuoteDate };
+        });
+    },
+    getById(id) {
+      return loadStore().customers.find(c => c.id === id) || null;
+    },
+    save(customer) {
+      const validation = validateCustomer(customer, { mode:'draft' });
+      if (!validation.ok) return { ok:false, errors:validation.errors };
+      const store = loadStore();
+      const saved = upsertCustomerInStore(store, validation.customer);
+      const result = saveStore(store);
+      return result.ok ? { ok:true, customer:saved } : result;
+    }
+  };
+
+  const quoteService = {
+    statuses: QUOTE_STATUSES,
+    generateQuoteNumber() {
+      const store = loadStore();
+      const generated = generateQuoteNumber(store);
+      saveStore(generated.store);
+      return generated.quoteNumber;
+    },
+    list(options = {}) {
+      const store = loadStore();
+      const query = String(options.query || '').toLowerCase();
+      const from = options.dateFrom ? new Date(options.dateFrom).getTime() : null;
+      const to = options.dateTo ? new Date(options.dateTo).getTime() : null;
+      let rows = store.quotes.filter(q => {
+        const dateMs = new Date(q.createdAt || q.updatedAt || 0).getTime();
+        const text = [q.quoteNumber, fullName(q.customer), q.customer?.businessName, q.customer?.email, q.status].join(' ').toLowerCase();
+        if (query && !text.includes(query)) return false;
+        if (options.status && q.status !== options.status) return false;
+        if (options.customerId && q.customer?.id !== options.customerId) return false;
+        if (from && dateMs < from) return false;
+        if (to && dateMs > to) return false;
+        return true;
+      });
+      const sortBy = options.sortBy || 'dateDesc';
+      rows.sort((a, b) => {
+        if (sortBy === 'dateAsc') return String(a.createdAt).localeCompare(String(b.createdAt));
+        if (sortBy === 'totalAsc') return Number(a.finalTotal || 0) - Number(b.finalTotal || 0);
+        if (sortBy === 'totalDesc') return Number(b.finalTotal || 0) - Number(a.finalTotal || 0);
+        return String(b.createdAt).localeCompare(String(a.createdAt));
+      });
+      return rows;
+    },
+    getById(id) {
+      return loadStore().quotes.find(q => q.id === id) || null;
+    },
+    save(input, options = {}) {
+      const mode = options.mode || input.status || 'Draft';
+      const customerValidation = validateCustomer(input.customer || {}, { mode: mode === 'Draft' ? 'draft' : 'send' });
+      if (!customerValidation.ok) return { ok:false, errors:customerValidation.errors };
+      let store = loadStore();
+      const normalized = normalizeQuote({ ...input, customer:customerValidation.customer, status:mode }, store);
+      store = normalized.store;
+      const customer = upsertCustomerInStore(store, normalized.quote.customer);
+      normalized.quote.customer = customer;
+      const idx = store.quotes.findIndex(q => q.id === normalized.quote.id);
+      if (idx >= 0) store.quotes[idx] = { ...store.quotes[idx], ...normalized.quote, createdAt:store.quotes[idx].createdAt, updatedAt:nowIso() };
+      else store.quotes.push(normalized.quote);
+      const result = saveStore(store);
+      return result.ok ? { ok:true, quote: idx >= 0 ? store.quotes[idx] : normalized.quote } : result;
+    },
+    update(id, patch) {
+      const existing = quoteService.getById(id);
+      if (!existing) return { ok:false, error:'Quote not found.' };
+      return quoteService.save({ ...existing, ...patch, id }, { mode: patch.status || existing.status });
+    },
+    duplicate(id) {
+      const existing = quoteService.getById(id);
+      if (!existing) return { ok:false, error:'Quote not found.' };
+      const copy = clone(existing);
+      delete copy.id;
+      delete copy.quoteNumber;
+      copy.status = 'Draft';
+      copy.notes = [copy.notes, 'Duplicated quote.'].filter(Boolean).join('\n');
+      return quoteService.save(copy, { mode:'Draft' });
+    },
+    delete(id) {
+      if (!canRunDestructiveActions()) return { ok:false, error:root.demoGuards?.message?.('Deleting quotes') || 'Deleting quotes is disabled in demo mode.' };
+      const store = loadStore();
+      const before = store.quotes.length;
+      store.quotes = store.quotes.filter(q => q.id !== id);
+      if (store.quotes.length === before) return { ok:false, error:'Quote not found.' };
+      return saveStore(store);
+    },
+    changeStatus(id, status) {
+      if (!QUOTE_STATUSES.includes(status)) return { ok:false, error:'Invalid quote status.' };
+      return quoteService.update(id, { status });
+    },
+    _loadStore: loadStore,
+    _saveStore: saveStore,
+    _safeParse: safeParse,
+    _blankStore: blankStore,
+    _generateQuoteNumberFromStore: generateQuoteNumber
+  };
+
+  root.customerService = customerService;
+  root.quoteService = quoteService;
+})(typeof window !== 'undefined' ? window : globalThis);

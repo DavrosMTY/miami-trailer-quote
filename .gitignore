@@ -1,0 +1,55 @@
+# Dependencies and build outputs
+node_modules/
+target/
+dist/
+build/
+
+# Logs and runtime files
+*.log
+server.pid
+data/server.pid
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local customer and quote data
+data/quotes.json
+data/settings.json
+data/audit-log.jsonl
+local-data/
+customer-data/
+quote-data/
+
+# User-generated files
+uploads/
+attachments/
+exports/
+*.pdf
+
+# Backups and generated installers
+backups/
+checkpoints/
+updates/applied_backups/
+updates/daily_backups/
+updates/staging/
+*.zip
+*.msi
+*.exe
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

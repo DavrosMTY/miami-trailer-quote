@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Miami Food Trailer Company placeholder logo</title>
+  <desc id="desc">Circular placeholder mark with M T Q initials.</desc>
+  <defs>
+    <linearGradient id="g" x1="28" y1="28" x2="228" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00b4d8"/>
+      <stop offset="1" stop-color="#0077b6"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="128" fill="#101820"/>
+  <circle cx="128" cy="128" r="104" fill="url(#g)"/>
+  <circle cx="128" cy="128" r="88" fill="#f7fbfd" opacity=".95"/>
+  <path d="M64 163V88h20l24 38 24-38h20v75h-20v-39l-19 30h-10l-19-30v39H64Zm106 0v-56h-21V88h64v19h-21v56h-22Z" fill="#101820"/>
+  <path d="M75 184h106" stroke="#0077b6" stroke-width="10" stroke-linecap="round"/>
+</svg>

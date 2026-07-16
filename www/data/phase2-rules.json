@@ -1,0 +1,38 @@
+{
+  "DEALERSHIP_RULES": {
+    "MIA": {
+      "electric": "either",
+      "acTon": 1,
+      "hyd": null,
+      "waterHeater": "electric_pref",
+      "sinks": "regular",
+      "tank": "30-43"
+    }
+  },
+  "DEALERSHIP_RTG": {
+    "MIA": {
+      "date": "Demo",
+      "elec": "Regular or Leviton demo configuration",
+      "gas": "Direct gas kit demo configuration",
+      "plumbing": "Regular PEX demo configuration",
+      "ac": "1 Ton demo configuration",
+      "heater": "Electric heater preference",
+      "tanks": "Plastic 30c-43w or larger",
+      "windows": "Customer/demo selection",
+      "venthood": "Vent hood as required",
+      "gascage": "Classic demo configuration",
+      "brakes": "Confirm according to final Miami requirements",
+      "notes": "Temporary Miami demo rules. Replace with client-approved inspection requirements."
+    }
+  },
+  "DEALERSHIP_TANK_SKU_BY_RULE": {
+    "30-40": "TANQUES01",
+    "30-43": "TANQUES02",
+    "30-46": "TANQUES04",
+    "46-55": "TANQUES05",
+    "55-65": "TANQUES06"
+  },
+  "DEALERSHIP_INSPECTION_2026_NOTES": {
+    "MIA": "Temporary Miami demo inspection notes. Replace with final company-approved inspection guidance."
+  }
+}

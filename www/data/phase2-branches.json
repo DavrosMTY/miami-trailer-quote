@@ -1,0 +1,27 @@
+{
+  "BRANCH_CONFIG": {
+    "MIA": {
+      "name": "Miami",
+      "state": "Florida",
+      "taxRate": 0,
+      "financeFee": 0,
+      "note": "",
+      "promo": ""
+    }
+  },
+  "BRANCH_OFFICIAL_WEBSITES": {
+    "MIA": ""
+  },
+  "BRANCH_GOOGLE_MAPS_URLS": {
+    "MIA": "https://www.google.com/maps/search/?api=1&query=Miami%2C%20FL"
+  },
+  "BRANCH_TIMEZONE_BY_CODE": {
+    "MIA": "America/New_York"
+  },
+  "BRANCH_LOCATION_LABELS": {
+    "MIA": "Miami Food Trailer Company, Miami, Florida"
+  },
+  "DEALERSHIP_CITY_CODE_BY_BRANCH": {
+    "MIA": "MIA"
+  }
+}
