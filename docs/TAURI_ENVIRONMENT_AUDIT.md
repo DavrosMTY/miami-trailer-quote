@@ -2,6 +2,8 @@
 
 Date: 2026-07-16
 
+Last validation update: 2026-07-16
+
 Working directory: `C:\Development\MiamiTrailerQuote`
 
 Original OneDrive copy status: historical backup only; not used for this audit.
@@ -17,31 +19,56 @@ Original OneDrive copy status: historical backup only; not used for this audit.
 
 - Current branch: `main`.
 - Baseline commit at audit start: `2356ae7 chore: establish clean project baseline`.
-- Working tree before this audit document: clean except ignored `data/`.
+- Latest committed audit baseline before this update: `eb6fd7c docs: audit tauri environment readiness`.
+- Working tree before this validation update: clean.
 - Ignored local data: `data/`.
-- Remote: `origin https://github.com/TU_USUARIO/miami-trailer-quote.git`.
-- Remote status: needs configuration because it appears to be a placeholder URL.
+- Remote: `origin https://github.com/DavrosMTY/miami-trailer-quote.git`.
+- Remote status: ready and matches the requested repository URL.
 
 ## Detected Versions
 
 | Requirement | Detected version | Required status | Current status | Action needed | Blocking | Notes |
 |---|---:|---|---|---|---|---|
-| Git | Working; latest commit `2356ae7` | Required | Ready | Correct placeholder remote before push | No | Repo is outside OneDrive at `C:\Development\MiamiTrailerQuote`. |
-| GitHub remote | `origin https://github.com/TU_USUARIO/miami-trailer-quote.git` | Required for push only | Needs configuration | Replace with real private GitHub repo URL | No for local audit | Do not push to placeholder. |
+| Git | Working; branch `main`; latest pre-update commit `eb6fd7c` | Required | Ready | None | No | Repo is outside OneDrive at `C:\Development\MiamiTrailerQuote`. |
+| GitHub remote | `origin https://github.com/DavrosMTY/miami-trailer-quote.git` | Required for push | Ready | None | No | Remote matches the requested URL. |
 | Node.js | `v24.18.0`, x64, `C:\Program Files\nodejs\node.exe` | Required if using npm CLI strategy | Ready | None now | No | Tauri docs recommend LTS; keep current unless package compatibility fails. |
-| npm | `11.16.0`, `C:\Program Files\nodejs\npm.cmd` | Required if using npm CLI strategy | Ready with caveat | Create/check `%APPDATA%\npm` before installing npm CLIs | No | `npm list -g` failed because `C:\Users\josea\AppData\Roaming\npm` does not exist. |
-| Rust | Not found | Required | Missing | Install rustup/Rust after Build Tools are installed | Yes | `rustc` is not on PATH. |
-| Cargo | Not found | Required | Missing | Installed through rustup | Yes | `cargo` is not on PATH. |
-| Rustup | Not found | Required | Missing | Install `Rustlang.Rustup` or official rustup installer | Yes | `rustup` is not on PATH. |
-| MSVC Rust target | Not installed | Required | Missing | Use stable MSVC target `x86_64-pc-windows-msvc` | Yes | Do not install GNU target. |
-| Visual Studio Build Tools | Not detected | Required on Windows | Missing | Install Visual Studio Build Tools | Yes | `vswhere.exe` was not found. |
-| Desktop development with C++ | Not detected | Required on Windows | Missing | Select workload in Visual Studio Installer | Yes | Required by Tauri Windows development. |
-| MSVC compiler | `cl.exe` not found | Required | Missing | Install with C++ Build Tools | Yes | `Get-Command cl.exe` failed. |
-| Windows SDK | Not detected | Required | Missing | Install with C++ Build Tools workload | Yes | No Windows Kits registry/path detected. |
+| npm | `11.16.0`, `C:\Program Files\nodejs\npm.cmd` | Required if using npm CLI strategy | Ready | None now | No | Use `npm.cmd` in PowerShell. |
+| Rust | `rustc 1.97.1 (8bab26f4f 2026-07-14)` at `C:\Users\josea\.cargo\bin\rustc.exe` | Required | Needs configuration | Add `C:\Users\josea\.cargo\bin` to PATH or open a terminal where rustup updated PATH | Yes in current shell | Installed, but `rustc` is not available by name in this session. |
+| Cargo | `cargo 1.97.1 (c980f4866 2026-06-30)` at `C:\Users\josea\.cargo\bin\cargo.exe` | Required | Needs configuration | Add `C:\Users\josea\.cargo\bin` to PATH or open a terminal where rustup updated PATH | Yes in current shell | Installed, but `cargo` is not available by name in this session. |
+| Rustup | `rustup 1.29.0 (28d1352db 2026-03-05)` at `C:\Users\josea\.cargo\bin\rustup.exe` | Required | Needs configuration | Add `C:\Users\josea\.cargo\bin` to PATH or open a terminal where rustup updated PATH | Yes in current shell | Installed, but `rustup` is not available by name in this session. |
+| MSVC Rust target | `x86_64-pc-windows-msvc` installed | Required | Ready | None after PATH is fixed | No | Default host is `x86_64-pc-windows-msvc`; stable toolchain active/default. |
+| Visual Studio Build Tools | Visual Studio Build Tools 2022 `17.14.37502.11`, install path `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools` | Required on Windows | Needs configuration | Modify installation to include Desktop development with C++ | Yes | `vswhere.exe` is present and Build Tools container is installed. |
+| Desktop development with C++ | Not detected by `vswhere -requires Microsoft.VisualStudio.Workload.VCTools` | Required on Windows | Missing | Add workload in Visual Studio Installer | Yes | Required by Tauri Windows development. |
+| MSVC x64/x86 Build Tools | Not detected; `cl.exe` not found | Required | Missing | Add `MSVC v143 - VS 2022 C++ x64/x86 build tools` | Yes | Recursive search under BuildTools found no `cl.exe`. |
+| Windows SDK | Not detected | Required | Missing | Add Windows 10/11 SDK in Visual Studio Installer | Yes | No Windows Kits path/registry entries found. |
 | Windows Resource Compiler | `rc.exe` not found | Required for Windows builds | Missing | Install Windows SDK | Yes | Needed by native Windows builds. |
 | CMake | Not found | Optional unless a crate requires it | Optional/Missing | Install only if a future dependency requires it | No | Do not install now. |
 | WebView2 Runtime | `150.0.4078.65` | Required | Ready | None | No | Detected via registry and `msedgewebview2.exe`. |
 | Tauri CLI | Not detected | Needed later | Missing | Add as project dev dependency later | No until wrapper phase | Do not install globally or through Cargo now. |
+
+## Post-Installation Validation Details
+
+Commands run from `C:\Development\MiamiTrailerQuote`:
+
+- `git status`: clean, branch `main`, up to date with `origin/main`.
+- `git branch --show-current`: `main`.
+- `git remote -v`: `https://github.com/DavrosMTY/miami-trailer-quote.git`.
+- `node --version`: `v24.18.0`.
+- `npm.cmd --version`: `11.16.0`.
+- `rustup --version`, `rustc --version`, `cargo --version`, `rustup show`, and `rustup target list --installed`: failed by command name in the current shell because `.cargo\bin` is not in PATH.
+- Absolute-path validation succeeded for Rust:
+  - `C:\Users\josea\.cargo\bin\rustup.exe --version`: `rustup 1.29.0 (28d1352db 2026-03-05)`.
+  - `C:\Users\josea\.cargo\bin\rustc.exe --version`: `rustc 1.97.1 (8bab26f4f 2026-07-14)`.
+  - `C:\Users\josea\.cargo\bin\cargo.exe --version`: `cargo 1.97.1 (c980f4866 2026-06-30)`.
+  - `C:\Users\josea\.cargo\bin\rustup.exe show`: default host `x86_64-pc-windows-msvc`; active/default toolchain `stable-x86_64-pc-windows-msvc`.
+  - `C:\Users\josea\.cargo\bin\rustup.exe target list --installed`: `x86_64-pc-windows-msvc`.
+- `vswhere.exe`: detected Visual Studio Build Tools 2022 `17.14.37502.11`.
+- `vswhere -requires Microsoft.VisualStudio.Workload.VCTools`: no matching installation found.
+- `vswhere -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64`: no matching installation found.
+- Recursive search for `cl.exe`: not found.
+- Recursive search for `rc.exe`: not found.
+- Windows SDK registry/path checks: not found.
+- WebView2 Runtime: detected `150.0.4078.65`.
 
 ## Official Requirement Notes
 
@@ -141,17 +168,16 @@ No dependency, wrapper, Rust toolchain, package manager change, Tauri CLI, SQLit
 
 ## Manual Steps Pending
 
-1. Install Visual Studio Build Tools from Microsoft.
-2. In Visual Studio Installer, select `Desktop development with C++`.
-3. Ensure these components are selected:
-   - MSVC compiler/toolset.
+1. Open Visual Studio Installer.
+2. Modify `Visual Studio Build Tools 2022`.
+3. Select workload `Desktop development with C++`.
+4. Ensure these components are selected:
+   - `MSVC v143 - VS 2022 C++ x64/x86 build tools`.
    - Windows 10 or Windows 11 SDK.
    - Windows Resource Compiler through the SDK.
    - CMake only if needed later by native dependencies.
-4. Install Rust using official rustup after Build Tools are installed:
-   - Recommended command from official docs: `winget install --id Rustlang.Rustup`
-   - Select/default to MSVC host triple: `x86_64-pc-windows-msvc`.
-5. Restart terminal after installation.
+5. Fix Rust PATH by opening a fresh terminal after rustup installation or adding this user PATH entry:
+   - `C:\Users\josea\.cargo\bin`
 6. Verify:
 
 ```powershell
@@ -160,20 +186,17 @@ cargo --version
 rustup --version
 rustup show
 rustup target list --installed
+where.exe rustc
+where.exe cargo
 ```
 
-7. Fix GitHub remote before pushing:
-
-```powershell
-git remote set-url origin https://github.com/YOUR_USER_OR_ORG/miami-trailer-quote.git
-git remote -v
-```
+7. Re-run Build Tools checks after modifying Visual Studio Build Tools.
 
 ## Risks
 
-- Environment is not ready to build Tauri until Rust MSVC and Microsoft C++ Build Tools/Windows SDK are installed.
-- Current GitHub remote is a placeholder.
-- npm global prefix folder is missing; global npm commands may fail until `%APPDATA%\npm` exists.
+- Environment is not ready to build Tauri until Rust is available on PATH and Microsoft C++ Build Tools/Windows SDK components are installed.
+- Visual Studio Build Tools container is installed, but required C++ workload/components are not detected.
+- Rust is installed with the correct MSVC target, but this shell cannot run `rustc`, `cargo`, or `rustup` by name.
 - Node 24 is newer than LTS; keep unless package compatibility issues appear.
 - WebView2 is present and should not be reinstalled.
 
@@ -202,18 +225,21 @@ where.exe cargo
 
 Not ready for Tauri build yet.
 
-Blocking missing requirements:
+Blocking requirements still missing or not configured:
 
-- Rust/rustup/cargo.
-- Stable MSVC Rust toolchain.
-- Microsoft C++ Build Tools.
+- Rust/rustup/cargo are installed but not available in PATH in this shell.
 - Desktop development with C++ workload.
+- MSVC x64/x86 Build Tools.
 - Windows SDK.
 - Windows Resource Compiler.
 
 Ready requirements:
 
 - Git repository outside OneDrive.
+- GitHub remote configured to `https://github.com/DavrosMTY/miami-trailer-quote.git`.
 - Node.js.
-- npm basic commands.
+- npm.
+- Rust stable MSVC toolchain installed at `C:\Users\josea\.cargo\bin`.
+- Rust target `x86_64-pc-windows-msvc`.
+- Visual Studio Build Tools 2022 container installed.
 - WebView2 Runtime.
