@@ -12,6 +12,18 @@ Local quote builder for Miami Food Trailer Company.
 
 ## Run
 
+Desktop development mode:
+
+1. Install the prerequisites documented in `docs/TAURI_ENVIRONMENT_AUDIT.md`.
+2. Run `npm.cmd install`.
+3. Run `npm.cmd run app:dev`.
+
+Desktop Windows build:
+
+1. Run `npm.cmd test`.
+2. Run `npm.cmd run app:build`.
+3. The test NSIS installer is generated under `src-tauri/target/release/bundle/nsis/`.
+
 Recommended file mode:
 
 1. Double click `START_APP_V1.cmd`.
@@ -55,6 +67,34 @@ Demo data is centralized in `www/data/demo-data.js` and includes fictional leads
 - `www/logo-placeholder.svg`: replaceable placeholder logo.
 - `data/quotes.json`: local quote storage for optional server mode.
 - `data/settings.json`: local settings for optional server mode.
+- `package.json`: npm scripts for tests and Tauri desktop commands.
+- `src-tauri/`: minimal Tauri 2 desktop wrapper.
+
+## Desktop Wrapper
+
+The current desktop wrapper is intentionally minimal:
+
+- Tauri 2.
+- Product name: Miami Trailer Quote.
+- Identifier: `com.miamitrailer.quote`.
+- Frontend: packaged directly from `www/`.
+- No frontend framework, bundler, SQLite, updater, native filesystem access, shell access, or broad network capability.
+- Existing browser `localStorage` persistence is unchanged for this phase.
+
+Useful commands:
+
+```powershell
+npm.cmd run app:dev
+npm.cmd run app:build
+npm.cmd test
+```
+
+Known desktop limitations for later phases:
+
+- Google Fonts still loads through CDN.
+- External links and geocoding still use existing browser behavior.
+- Print/export behavior needs interactive desktop QA.
+- Production persistence still needs migration away from browser `localStorage`.
 
 ## Notes
 
