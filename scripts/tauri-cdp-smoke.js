@@ -188,10 +188,64 @@ async function main() {
       hasCustomerService: Boolean(window.customerService),
       hasQuoteService: Boolean(window.quoteService),
       hasFetchGeoSuggestions: typeof window.fetchGeoSuggestions === 'function',
-      hasTauriOpener: Boolean(window.__TAURI__ && window.__TAURI__.opener)
+      hasTauriOpener: Boolean(window.__TAURI__ && window.__TAURI__.opener),
+      persistenceType: window.persistenceProvider?.type || null
     }))()`);
     assert.strictEqual(serviceResult.hasCustomerService, true, 'customer service should be present');
     assert.strictEqual(serviceResult.hasQuoteService, true, 'quote service should be present');
+    assert.strictEqual(serviceResult.persistenceType, 'localStorage', 'localStorage provider should be active');
+
+    const servicePersistenceResult = await evaluate(cdp, `(() => {
+      const marker = 'CDP-' + Date.now();
+      const customerResult = window.customerService.save({
+        firstName: 'Smoke',
+        lastName: marker,
+        businessName: 'Smoke Test ' + marker,
+        email: marker.toLowerCase() + '@example.com',
+        phone: '3055551212',
+        zipCode: '33101'
+      });
+      const quoteResult = window.quoteService.save({
+        customer: customerResult.customer,
+        seller: 'CDP Smoke',
+        calculationBreakdown: { finalTotal: 1234, downPayment: 234, remainingBalance: 1000 },
+        finalTotal: 1234,
+        downPayment: 234,
+        remainingBalance: 1000,
+        notes: marker
+      }, { mode: 'Draft' });
+      return {
+        marker,
+        customerOk: customerResult.ok,
+        quoteOk: quoteResult.ok,
+        customerId: customerResult.customer && customerResult.customer.id,
+        quoteId: quoteResult.quote && quoteResult.quote.id,
+        storageKeys: Object.keys(localStorage).filter(key => key.includes('miami-trailer-quote'))
+      };
+    })()`);
+    assert.strictEqual(servicePersistenceResult.customerOk, true, 'customer service should save through repository');
+    assert.strictEqual(servicePersistenceResult.quoteOk, true, 'quote service should save through repository');
+
+    await cdp.send('Page.reload', { ignoreCache: true });
+    await delay(2500);
+    const serviceReloadResult = await evaluate(cdp, `(() => {
+      const quote = window.quoteService.getById('${servicePersistenceResult.quoteId}');
+      const customer = window.customerService.getById('${servicePersistenceResult.customerId}');
+      return {
+        hasQuote: Boolean(quote),
+        hasCustomer: Boolean(customer),
+        quoteNotes: quote && quote.notes,
+        storageKeys: Object.keys(localStorage).filter(key => key.includes('miami-trailer-quote'))
+      };
+    })()`);
+    assert.strictEqual(serviceReloadResult.hasQuote, true, 'saved quote should survive reload');
+    assert.strictEqual(serviceReloadResult.hasCustomer, true, 'saved customer should survive reload');
+    assert.strictEqual(serviceReloadResult.quoteNotes, servicePersistenceResult.marker, 'saved quote data should match after reload');
+    const serviceCleanupResult = await evaluate(cdp, `(() => {
+      const quoteDeleted = window.quoteService.delete('${servicePersistenceResult.quoteId}');
+      const customerDeleted = window.persistenceProvider?.customers?.deleteCustomer('${servicePersistenceResult.customerId}') || { ok: false };
+      return { quoteDeleted: Boolean(quoteDeleted.ok), customerDeleted: Boolean(customerDeleted.ok) };
+    })()`);
 
     const jsonFetchResult = await evaluate(cdp, `Promise.all([
       fetch('data/phase2-branches.json').then(r => r.ok),
@@ -245,6 +299,9 @@ async function main() {
       themeResult,
       persistenceResult,
       serviceResult,
+      servicePersistenceResult,
+      serviceReloadResult,
+      serviceCleanupResult,
       jsonFetchResult,
       offlineResult,
       failedResources: failures.map(item => ({

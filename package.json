@@ -11,7 +11,8 @@
     "test:quote": "node tests/quote-calculation-engine.tests.js",
     "test:services": "node tests/customer-quote-service.tests.js",
     "test:tauri-smoke": "node tests/tauri-frontend-smoke.tests.js",
-    "test": "npm run test:quote && npm run test:services && npm run test:tauri-smoke"
+    "test:persistence": "node tests/persistence-repository.tests.js && node tests/persistence-service-integration.tests.js && node tests/persistence-static.tests.js",
+    "test": "npm run test:quote && npm run test:services && npm run test:persistence && npm run test:tauri-smoke"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"

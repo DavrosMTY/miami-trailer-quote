@@ -1,5 +1,4 @@
 (function (root) {
-  const STORAGE_KEY = 'miami-trailer-quote-storage-v1';
   const QUOTE_STATUSES = [
     'Draft',
     'Sent',
@@ -20,6 +19,10 @@
   }
 
   function blankStore() {
+    return root.persistenceProvider?.store?.loadStore?.() || { version: 1, customers: [], quotes: [], counters: { quoteYear: null, quoteSequence: 0 } };
+  }
+
+  function localBlankStore() {
     return { version: 1, customers: [], quotes: [], counters: { quoteYear: null, quoteSequence: 0 } };
   }
 
@@ -36,7 +39,7 @@
   }
 
   function demoStore() {
-    root.__demoQuoteStore = migrateStore(root.__demoQuoteStore || root.demoData?.store || blankStore());
+    root.__demoQuoteStore = migrateStore(root.__demoQuoteStore || root.demoData?.store || localBlankStore());
     return root.__demoQuoteStore;
   }
 
@@ -44,33 +47,22 @@
     return JSON.parse(JSON.stringify(value ?? null));
   }
 
-  function safeParse(raw) {
-    if (!raw) return blankStore();
-    try {
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return blankStore();
-      return migrateStore(parsed);
-    } catch (_) {
-      return blankStore();
-    }
+  function activePersistence() {
+    return root.persistenceProvider;
   }
 
   function migrateStore(store) {
-    const next = { ...blankStore(), ...store };
+    const next = { ...localBlankStore(), ...store };
     next.customers = Array.isArray(next.customers) ? next.customers : [];
     next.quotes = Array.isArray(next.quotes) ? next.quotes : [];
-    next.counters = next.counters && typeof next.counters === 'object' ? { quoteYear:null, quoteSequence:0, ...next.counters } : blankStore().counters;
+    next.counters = next.counters && typeof next.counters === 'object' ? { quoteYear:null, quoteSequence:0, ...next.counters } : localBlankStore().counters;
     next.version = 1;
     return next;
   }
 
   function loadStore() {
     if (!canPersistRealData()) return demoStore();
-    try {
-      return safeParse(root.localStorage?.getItem(STORAGE_KEY));
-    } catch (_) {
-      return blankStore();
-    }
+    return activePersistence()?.store?.loadStore?.() || localBlankStore();
   }
 
   function saveStore(store) {
@@ -78,12 +70,7 @@
       root.__demoQuoteStore = migrateStore(store);
       return { ok:true, demo:true };
     }
-    try {
-      root.localStorage?.setItem(STORAGE_KEY, JSON.stringify(migrateStore(store)));
-      return { ok:true };
-    } catch (error) {
-      return { ok:false, error: error?.message || 'Unable to save local quote data.' };
-    }
+    return activePersistence()?.store?.saveStore?.(migrateStore(store)) || { ok:false, error:'Persistence provider is unavailable.' };
   }
 
   function fullName(customer = {}) {
@@ -297,7 +284,6 @@
     },
     _loadStore: loadStore,
     _saveStore: saveStore,
-    _safeParse: safeParse,
     _blankStore: blankStore,
     _generateQuoteNumberFromStore: generateQuoteNumber
   };

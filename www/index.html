@@ -3236,6 +3236,8 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
 <script src="data/provisional-catalog.js"></script>
 <script src="services/catalog-service.js"></script>
 <script src="services/quote-calculation-engine.js"></script>
+<script src="services/persistence/local-storage-repository.js"></script>
+<script src="services/persistence/persistence-provider.js"></script>
 <script src="services/customer-quote-service.js"></script>
 <script>
 if (!window.isDemoMode?.()) {
@@ -9193,7 +9195,7 @@ function applyPaletteTokens(tokens, save = true, presetName = 'custom') {
       dark: tokens['--dark'],
       dark2: tokens['--dark2']
     }};
-    try { localStorage.setItem(COLOR_PALETTE_STORAGE_KEY, JSON.stringify(payload)); } catch(e) {}
+    window.persistenceProvider?.settings?.setSetting('colorPalette', payload);
   }
   updatePalettePreview(tokens);
 }
@@ -9281,9 +9283,7 @@ function resetPaletteToDefault() {
 function loadSavedPalette() {
   if (window.isDemoMode?.() && !window.demoGuards?.canPersistRealData?.()) return;
   try {
-    const raw = localStorage.getItem(COLOR_PALETTE_STORAGE_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
+    const parsed = window.persistenceProvider?.settings?.getSetting('colorPalette');
     const base = parsed && parsed.base ? parsed.base : null;
     if (!base) return;
     applyPaletteTokens(paletteTokensFromBase(base), false, parsed.preset || 'custom');
@@ -11627,7 +11627,7 @@ function getSystemThemePreference() {
 function getStoredThemePreference() {
   if (window.isDemoMode?.() && !window.demoGuards?.canPersistRealData?.()) return null;
   try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    const stored = window.persistenceProvider?.settings?.getSetting('theme');
     return stored === 'dark' || stored === 'light' ? stored : null;
   } catch(e) {
     return null;
@@ -11636,8 +11636,7 @@ function getStoredThemePreference() {
 function setStoredThemePreference(theme) {
   if (window.isDemoMode?.() && !window.demoGuards?.canPersistRealData?.()) return;
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-    localStorage.setItem(LEGACY_THEME_STORAGE_KEY, theme);
+    window.persistenceProvider?.settings?.setSetting('theme', theme);
   } catch(e) {}
 }
 function applyTheme(theme, persist = false) {

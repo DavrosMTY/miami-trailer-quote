@@ -15,9 +15,14 @@ function createMemoryStorage(seed) {
 
 function loadServices(seed) {
   const localStorage = createMemoryStorage(seed);
-  const sandbox = { localStorage, console, Math, Date, JSON, String, Number, Boolean, Array, Object, RegExp };
+  const testConsole = { ...console, warn() {} };
+  const sandbox = { localStorage, console: testConsole, Math, Date, JSON, String, Number, Boolean, Array, Object, RegExp };
   sandbox.globalThis = sandbox;
+  const persistenceFile = path.join(__dirname, '../www/services/persistence/local-storage-repository.js');
+  const providerFile = path.join(__dirname, '../www/services/persistence/persistence-provider.js');
   const file = path.join(__dirname, '../www/services/customer-quote-service.js');
+  vm.runInNewContext(fs.readFileSync(persistenceFile, 'utf8'), sandbox, { filename:'local-storage-repository.js' });
+  vm.runInNewContext(fs.readFileSync(providerFile, 'utf8'), sandbox, { filename:'persistence-provider.js' });
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), sandbox, { filename:'customer-quote-service.js' });
   return { customerService: sandbox.customerService, quoteService: sandbox.quoteService, localStorage };
 }
