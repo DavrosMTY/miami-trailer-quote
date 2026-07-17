@@ -6,6 +6,7 @@ const repoRoot = path.resolve(__dirname, '..');
 const wwwDir = path.join(repoRoot, 'www');
 const indexPath = path.join(wwwDir, 'index.html');
 const tauriConfigPath = path.join(repoRoot, 'src-tauri', 'tauri.conf.json');
+const tauriCapabilitiesPath = path.join(repoRoot, 'src-tauri', 'capabilities', 'default.json');
 const tauriSrcDir = path.join(repoRoot, 'src-tauri');
 
 function read(file) {
@@ -33,6 +34,10 @@ function testTauriConfig() {
   assert.strictEqual(config.app.windows[0].label, 'main');
   assert.strictEqual(config.app.windows[0].create, false);
   assert.strictEqual(config.app.windows[0].url, 'index.html');
+  assert.strictEqual(config.app.withGlobalTauri, true);
+  assert.ok(config.app.security.csp.includes("default-src 'self'"));
+  assert.ok(config.app.security.csp.includes("connect-src 'self' https://nominatim.openstreetmap.org"));
+  assert.ok(!config.app.security.csp.includes('https://*'), 'CSP should not allow every HTTPS origin');
 }
 
 function testIndexReferences() {
@@ -60,8 +65,44 @@ function testNoLocalAbsoluteUrls() {
   assert.ok(!/C:\\Development\\MiamiTrailerQuote/i.test(joined), 'Tauri source/config should not hardcode local absolute paths');
 }
 
+function testNoRuntimeFontCdn() {
+  const html = read(indexPath);
+  assert.ok(!/fonts\.googleapis\.com/i.test(html), 'Google Fonts CSS should not be loaded at runtime');
+  assert.ok(!/fonts\.gstatic\.com/i.test(html), 'Google Fonts font files should not be loaded at runtime');
+  assert.ok(!/<link[^>]+preconnect[^>]+google/i.test(html), 'Google font preconnects should not remain');
+}
+
+function testExternalLinkPermissionsAreScoped() {
+  const html = read(indexPath);
+  const capabilities = JSON.parse(read(tauriCapabilitiesPath));
+  const permissions = capabilities.permissions || [];
+  const openerPermission = permissions.find(permission => (
+    permission && typeof permission === 'object' && permission.identifier === 'opener:allow-open-url'
+  ));
+
+  assert.ok(openerPermission, 'Tauri opener permission should be present');
+  const allowedUrls = (openerPermission.allow || []).map(item => item.url).sort();
+  assert.deepStrictEqual(allowedUrls, [
+    'https://app.hubspot.com/**',
+    'https://centralusdtapp45.epicorsaas.com/**',
+    'https://lucid.app/**',
+    'https://partner.clicklease.com/**',
+    'https://www.google.com/maps/**'
+  ]);
+  assert.ok(!allowedUrls.some(url => /\*\*:\/\/|\:\/\/\*\*|https:\/\/\*\*/.test(url)), 'Opener permission should not allow arbitrary origins');
+  assert.ok(html.includes('APPROVED_EXTERNAL_URL_PATTERNS'), 'Frontend should keep an allowlist before opening external URLs');
+}
+
+function testNoBroadNativePermissions() {
+  const capabilities = read(tauriCapabilitiesPath);
+  assert.ok(!/fs:|shell:|process:/i.test(capabilities), 'Desktop wrapper should not expose broad native capabilities');
+}
+
 testTauriConfig();
 testIndexReferences();
 testNoLocalAbsoluteUrls();
+testNoRuntimeFontCdn();
+testExternalLinkPermissionsAreScoped();
+testNoBroadNativePermissions();
 
-console.log('3 Tauri frontend smoke checks passed');
+console.log('6 Tauri frontend smoke checks passed');
