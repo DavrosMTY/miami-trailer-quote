@@ -215,3 +215,95 @@ Interactive items not completed by automation:
 - Installer is unsigned.
 - Updater is not configured.
 - No SQLite or durable local database yet.
+# Tauri Wrapper Report
+
+## Current Status
+
+The minimal Tauri wrapper now loads the main frontend through Tauri's internal app protocol in both development and release.
+
+Final observed URL:
+
+```text
+http://tauri.localhost/
+```
+
+This is the Windows/WebView2 representation of Tauri's internal app origin for `WebviewUrl::App("index.html")`.
+
+## Window Model
+
+- Window count: 1
+- Label: `main`
+- Title: `Miami Trailer Quote`
+- Frontend: `www/index.html`
+- `frontendDist`: `../www`
+- Automatic configured window creation: disabled with `"create": false`
+- Manual Rust window creation: enabled with `WebviewUrl::App("index.html")`
+
+## Important Fix
+
+The original wrapper configuration did not enable Tauri's `custom-protocol` feature. In `tauri dev`, this caused the main WebView to remain at `about:blank`.
+
+The rejected interim workaround loaded `file:///C:/Development/MiamiTrailerQuote/www/index.html`, which gave the page a `null` origin and caused CORS failures for local JSON.
+
+The approved fix is:
+
+```toml
+tauri = { version = "2", features = ["custom-protocol"] }
+```
+
+and a single window created with:
+
+```rust
+tauri::WebviewUrl::App("index.html".into())
+```
+
+## Validation
+
+Commands run:
+
+```powershell
+npm.cmd exec tauri info
+npm.cmd run app:dev
+npm.cmd test
+npm.cmd run app:build
+```
+
+Results:
+
+- `tauri info`: parsed config successfully.
+- `app:dev`: loaded `http://tauri.localhost/`.
+- Existing tests: 23 passed.
+- Tauri frontend smoke test: passed.
+- Build: passed.
+- NSIS installer: generated successfully.
+
+Generated installer:
+
+```text
+C:\Development\MiamiTrailerQuote\src-tauri\target\release\bundle\nsis\Miami Trailer Quote_0.1.0_x64-setup.exe
+```
+
+## JSON And Network
+
+Validated JSON fetches from the Tauri internal origin:
+
+- `data/phase2-branches.json`
+- `data/phase2-rules.json`
+
+Both returned:
+
+- `200`
+- `application/json`
+- valid JSON
+
+Observed after reload:
+
+- no `CorsDisabledScheme`
+- no `origin null`
+- no `net::ERR_FAILED`
+- no local JSON `404`
+- no local JSON `Failed to fetch`
+
+## Remaining Manual QA
+
+See `docs/TAURI_MANUAL_QA.md`.

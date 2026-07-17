@@ -10,6 +10,8 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
+        "url": "index.html",
         "title": "Miami Trailer Quote",
         "width": 1280,
         "height": 860,
