@@ -2443,7 +2443,7 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
           <span aria-hidden="true">â™¢</span>
           <span class="notification-dot" aria-hidden="true">3</span>
         </button>
-        <button class="theme-toggle-btn" id="themeToggleBtn" type="button" title="Switch theme" aria-label="Switch theme" aria-pressed="false" onclick="toggleTheme()">
+        <button class="theme-toggle-btn" id="themeToggleBtn" type="button" title="Switch theme" aria-label="Switch theme" aria-pressed="false">
           <span class="theme-toggle-btn__icon" id="themeToggleIcon" aria-hidden="true">â˜¾</span>
         </button>
         <div class="top-user-menu">
@@ -7268,6 +7268,7 @@ function applyDemoModeChrome() {
 
 function init() {
   initExternalLinkHandling();
+  initThemeToggle();
   applyDemoModeChrome();
   applyCompanyBranding();
   applyVersionBadge();
@@ -11661,6 +11662,10 @@ function toggleTheme() {
   const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   applyTheme(current === 'dark' ? 'light' : 'dark', true);
 }
+function initThemeToggle() {
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.addEventListener('click', toggleTheme);
+}
 (function() {
   const initial = document.documentElement.getAttribute('data-theme') || getStoredThemePreference() || getSystemThemePreference();
   const syncTheme = () => applyTheme(initial, false);
@@ -12491,4 +12496,3 @@ document.getElementById('fpOverlay').addEventListener('click', e=>{
 
 </body>
 </html>
-

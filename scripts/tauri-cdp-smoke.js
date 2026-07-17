@@ -1,0 +1,276 @@
+const assert = require('assert');
+const { spawn, spawnSync } = require('child_process');
+const http = require('http');
+const path = require('path');
+
+const repoRoot = path.resolve(__dirname, '..');
+const mode = process.argv.includes('--dev') ? 'dev' : 'release';
+const port = Number(process.env.TAURI_CDP_PORT || (mode === 'dev' ? 9333 : 9334));
+const exeArgIndex = process.argv.indexOf('--exe');
+const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
+  ? path.resolve(process.argv[exeArgIndex + 1])
+  : path.join(repoRoot, 'src-tauri', 'target', 'release', 'miami-trailer-quote.exe');
+
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function fetchJson(url) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url, res => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', chunk => { body += chunk; });
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(body));
+        } catch (error) {
+          reject(error);
+        }
+      });
+    });
+    req.on('error', reject);
+    req.setTimeout(2000, () => {
+      req.destroy(new Error(`Timed out fetching ${url}`));
+    });
+  });
+}
+
+async function waitForTarget() {
+  const deadline = Date.now() + 60000;
+  while (Date.now() < deadline) {
+    try {
+      const targets = await fetchJson(`http://127.0.0.1:${port}/json/list`);
+      const page = targets.find(target => target.type === 'page' && target.webSocketDebuggerUrl);
+      if (page) return page;
+    } catch (_) {
+      // The WebView debugger port opens after the app window is created.
+    }
+    await delay(500);
+  }
+  throw new Error(`No WebView CDP target found on port ${port}`);
+}
+
+function connectCdp(wsUrl) {
+  const ws = new WebSocket(wsUrl);
+  let id = 0;
+  const pending = new Map();
+  const events = [];
+
+  ws.onmessage = event => {
+    const message = JSON.parse(event.data);
+    if (message.id && pending.has(message.id)) {
+      const { resolve, reject } = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) reject(new Error(message.error.message || JSON.stringify(message.error)));
+      else resolve(message.result || {});
+      return;
+    }
+    if (message.method) events.push(message);
+  };
+
+  const ready = new Promise((resolve, reject) => {
+    ws.onopen = resolve;
+    ws.onerror = () => reject(new Error('WebSocket connection failed'));
+  });
+
+  async function send(method, params = {}) {
+    await ready;
+    const messageId = ++id;
+    ws.send(JSON.stringify({ id: messageId, method, params }));
+    return new Promise((resolve, reject) => {
+      pending.set(messageId, { resolve, reject });
+      setTimeout(() => {
+        if (!pending.has(messageId)) return;
+        pending.delete(messageId);
+        reject(new Error(`CDP command timed out: ${method}`));
+      }, 10000);
+    });
+  }
+
+  return { send, events, close: () => ws.close() };
+}
+
+async function evaluate(cdp, expression) {
+  const result = await cdp.send('Runtime.evaluate', {
+    expression,
+    awaitPromise: true,
+    returnByValue: true
+  });
+  if (result.exceptionDetails) {
+    throw new Error(result.exceptionDetails.text || 'Runtime evaluation failed');
+  }
+  return result.result ? result.result.value : undefined;
+}
+
+function startApp() {
+  const env = {
+    ...process.env,
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`
+  };
+  if (mode === 'dev') {
+    return spawn('cmd.exe', ['/c', 'npm.cmd', 'run', 'app:dev'], {
+      cwd: repoRoot,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true
+    });
+  }
+  return spawn(releaseExe, [], {
+    cwd: repoRoot,
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true
+  });
+}
+
+async function main() {
+  const child = startApp();
+  let childOutput = '';
+  child.stdout?.on('data', chunk => { childOutput += chunk.toString(); });
+  child.stderr?.on('data', chunk => { childOutput += chunk.toString(); });
+
+  let cdp;
+  try {
+    const target = await waitForTarget();
+    cdp = connectCdp(target.webSocketDebuggerUrl);
+    await cdp.send('Runtime.enable');
+    await cdp.send('Network.enable');
+    await cdp.send('Page.enable');
+    await cdp.send('Page.reload', { ignoreCache: true });
+    await delay(3500);
+
+    const url = await evaluate(cdp, 'location.href');
+    assert.ok(/^http:\/\/tauri\.localhost\/?/.test(url), `Unexpected URL: ${url}`);
+
+    const title = await evaluate(cdp, 'document.title');
+    const readyState = await evaluate(cdp, 'document.readyState');
+    const scripts = await evaluate(cdp, `[...document.scripts].map(s => s.getAttribute('src')).filter(Boolean)`);
+    assert.ok(scripts.some(src => src.includes('services/customer-quote-service.js')), 'customer quote service script should load');
+    assert.ok(scripts.some(src => src.includes('data/company-config.js')), 'company config data script should load');
+
+    const navResult = await evaluate(cdp, `(() => {
+      const target = [...document.querySelectorAll('[data-section], [data-view], button, a')]
+        .find(el => /quote|quotes/i.test([el.dataset.section, el.dataset.view, el.textContent].filter(Boolean).join(' ')));
+      if (target) target.click();
+      return {
+        clicked: Boolean(target),
+        activeText: document.body.innerText.slice(0, 500)
+      };
+    })()`);
+    assert.ok(navResult.clicked, 'navigation target should be clickable');
+
+    const themeResult = await evaluate(cdp, `(async () => {
+      const before = document.documentElement.getAttribute('data-theme') || '';
+      const button = document.getElementById('themeToggleBtn');
+      const inlineHandler = button ? button.getAttribute('onclick') : '';
+      const toggleType = typeof window.toggleTheme;
+      if (button) {
+        button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      }
+      const after = document.documentElement.getAttribute('data-theme') || '';
+      return { clicked: Boolean(button), before, after, inlineHandler, toggleType, ariaPressed: button ? button.getAttribute('aria-pressed') : null };
+    })()`);
+    assert.strictEqual(themeResult.clicked, true, 'theme toggle should be present');
+    assert.notStrictEqual(themeResult.after, themeResult.before, `theme toggle should change data-theme: ${JSON.stringify(themeResult)}`);
+
+    const persistenceResult = await evaluate(cdp, `(() => {
+      const key = 'codex-tauri-smoke-' + Date.now();
+      localStorage.setItem(key, JSON.stringify({ ok: true }));
+      const ok = JSON.parse(localStorage.getItem(key)).ok === true;
+      localStorage.removeItem(key);
+      return { ok, keys: Object.keys(localStorage).length };
+    })()`);
+    assert.strictEqual(persistenceResult.ok, true, 'localStorage should round-trip data');
+
+    const serviceResult = await evaluate(cdp, `(() => ({
+      hasCustomerService: Boolean(window.customerService),
+      hasQuoteService: Boolean(window.quoteService),
+      hasFetchGeoSuggestions: typeof window.fetchGeoSuggestions === 'function',
+      hasTauriOpener: Boolean(window.__TAURI__ && window.__TAURI__.opener)
+    }))()`);
+    assert.strictEqual(serviceResult.hasCustomerService, true, 'customer service should be present');
+    assert.strictEqual(serviceResult.hasQuoteService, true, 'quote service should be present');
+
+    const jsonFetchResult = await evaluate(cdp, `Promise.all([
+      fetch('data/phase2-branches.json').then(r => r.ok),
+      fetch('data/phase2-rules.json').then(r => r.ok)
+    ])`);
+    assert.deepStrictEqual(jsonFetchResult, [true, true], 'local JSON files should fetch');
+
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: true,
+      latency: 0,
+      downloadThroughput: 0,
+      uploadThroughput: 0
+    });
+    await delay(500);
+    const offlineResult = await evaluate(cdp, `(() => {
+      const key = 'codex-tauri-offline-' + Date.now();
+      localStorage.setItem(key, 'ok');
+      const stored = localStorage.getItem(key) === 'ok';
+      localStorage.removeItem(key);
+      const canNavigate = Boolean(document.body && document.body.innerText.length > 100);
+      return { stored, canNavigate, online: navigator.onLine };
+    })()`);
+    assert.strictEqual(offlineResult.stored, true, 'localStorage should work while offline');
+    assert.strictEqual(offlineResult.canNavigate, true, 'UI should remain rendered while offline');
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1
+    });
+
+    const failures = cdp.events
+      .filter(event => event.method === 'Network.loadingFailed')
+      .map(event => event.params)
+      .filter(item => item.type !== 'Other' && !item.canceled);
+    const consoleEvents = cdp.events
+      .filter(event => event.method === 'Runtime.consoleAPICalled')
+      .map(event => ({
+        type: event.params.type,
+        text: (event.params.args || []).map(arg => arg.value || arg.description || '').join(' ')
+      }));
+    const errors = consoleEvents.filter(item => ['error', 'assert'].includes(item.type));
+
+    const report = {
+      mode,
+      url,
+      title,
+      readyState,
+      scripts,
+      navResult,
+      themeResult,
+      persistenceResult,
+      serviceResult,
+      jsonFetchResult,
+      offlineResult,
+      failedResources: failures.map(item => ({
+        type: item.type,
+        errorText: item.errorText,
+        canceled: item.canceled
+      })),
+      consoleErrors: errors,
+      childOutputTail: childOutput.slice(-2000)
+    };
+
+    console.log(JSON.stringify(report, null, 2));
+    if (errors.length) {
+      throw new Error(`Console errors detected: ${errors.map(item => item.text).join('; ')}`);
+    }
+  } finally {
+    cdp?.close();
+    if (child.pid) {
+      spawnSync('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    } else if (!child.killed) {
+      child.kill();
+    }
+  }
+}
+
+main().catch(error => {
+  console.error(error.stack || error.message);
+  process.exit(1);
+});

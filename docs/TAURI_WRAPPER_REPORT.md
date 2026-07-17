@@ -208,13 +208,22 @@ Interactive items not completed by automation:
 
 ## Pending Risks
 
-- Google Fonts dependency remains external.
-- External links need a deliberate browser-open policy.
+- Google Fonts dependency was removed in `feature/tauri-compatibility`.
+- External links now use a scoped Tauri opener allowlist in `feature/tauri-compatibility`.
 - `localStorage` remains temporary production persistence.
 - Print/download behavior needs interactive QA.
 - Installer is unsigned.
 - Updater is not configured.
 - No SQLite or durable local database yet.
+
+## Compatibility Follow-Up
+
+See:
+
+- `docs/TAURI_COMPATIBILITY_REPORT.md`
+- `docs/DESKTOP_QA_CHECKLIST.md`
+- `docs/EXTERNAL_DEPENDENCIES.md`
+- `docs/OFFLINE_BEHAVIOR.md`
 # Tauri Wrapper Report
 
 ## Current Status

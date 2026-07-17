@@ -12,9 +12,12 @@ The application remains HTML, CSS, and JavaScript. No React, Vue, Vite, Webpack,
 - Local Tauri CLI development dependency.
 - `src-tauri/` with minimal Rust entrypoint.
 - Tauri configuration for Windows NSIS packaging.
-- Minimal `core:default` capability only.
+- Minimal `core:default` capability plus scoped opener permission for approved external URLs.
 - Windows icon required by the Tauri bundler.
 - Local build artifact and NSIS installer generation.
+- Runtime Google Fonts dependency removed.
+- Nominatim geocoding made non-blocking with timeout handling.
+- WebView/CDP smoke validation script added.
 
 ## Scripts
 
@@ -37,13 +40,12 @@ npm.cmd test
 
 ## Later Phases
 
-1. Replace CDN fonts with bundled local fonts.
-2. Decide external-link behavior and add opener handling if needed.
-3. Test and adapt `window.print()` and Blob downloads for desktop UX.
-4. Migrate persistence from `localStorage` to a durable app data store.
-5. Add updater after releases and signing strategy are defined.
-6. Add code signing.
-7. Add stable/prerelease release process.
+1. Test and adapt `window.print()` and Blob downloads for desktop UX.
+2. Migrate persistence from `localStorage` to a durable app data store.
+3. Add updater after releases and signing strategy are defined.
+4. Add code signing.
+5. Add stable/prerelease release process.
+6. Reduce CSP inline allowances during a dedicated frontend cleanup.
 
 ## Not Yet Implemented
 

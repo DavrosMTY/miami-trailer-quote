@@ -6,6 +6,8 @@
   "scripts": {
     "app:dev": "tauri dev",
     "app:build": "tauri build",
+    "app:smoke:release": "node scripts/tauri-cdp-smoke.js",
+    "app:smoke:dev": "node scripts/tauri-cdp-smoke.js --dev",
     "test:quote": "node tests/quote-calculation-engine.tests.js",
     "test:services": "node tests/customer-quote-service.tests.js",
     "test:tauri-smoke": "node tests/tauri-frontend-smoke.tests.js",

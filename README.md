@@ -91,10 +91,17 @@ npm.cmd test
 
 Known desktop limitations for later phases:
 
-- Google Fonts still loads through CDN.
-- External links and geocoding still use existing browser behavior.
-- Print/export behavior needs interactive desktop QA.
+- Print/export behavior still needs interactive desktop QA.
 - Production persistence still needs migration away from browser `localStorage`.
+- The installer is not signed yet.
+- The updater is not configured yet.
+
+Compatibility reports:
+
+- `docs/TAURI_COMPATIBILITY_REPORT.md`
+- `docs/DESKTOP_QA_CHECKLIST.md`
+- `docs/EXTERNAL_DEPENDENCIES.md`
+- `docs/OFFLINE_BEHAVIOR.md`
 
 ## Notes
 
@@ -281,9 +288,9 @@ Primary tokens use the `--ds-*` CSS variable namespace. Older quote-builder vari
 
 Typography:
 
-- Headings: Sora with system fallbacks.
-- Body, forms, tables: Inter with system fallbacks.
-- Numeric/technical values: Roboto Mono with system fallbacks.
+- Headings: Segoe UI/system stack.
+- Body, forms, tables: Segoe UI/system stack.
+- Numeric/technical values: Cascadia Mono/system monospace stack.
 
 Core reusable visual patterns:
 
