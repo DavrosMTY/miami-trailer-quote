@@ -40,6 +40,20 @@ The following files are treated as local runtime data and are ignored:
 
 If sample data is needed later, create explicit non-sensitive fixture files under a clearly named test or sample directory.
 
+## Desktop Local Persistence
+
+The active desktop persistence provider is still browser-profile `localStorage`, but access is centralized behind repository files.
+
+Preserved keys:
+
+- `miami-trailer-quote-storage-v1`
+- `miami-trailer-quote-theme-v2`
+- `miami-trailer-quote-color-palette-v1`
+
+Customer and quote records stored in `localStorage` are still local runtime data and must not be copied into Git, screenshots, logs, issues, or release artifacts.
+
+The future SQLite database must also stay outside Git and should live in the app data directory, not inside the repository.
+
 ## GitHub Recommendation
 
 Use a private GitHub repository. The project contains commercial catalog structure, quote logic, pricing behavior, and operational workflows that should not be public by default.

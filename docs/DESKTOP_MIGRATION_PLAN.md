@@ -18,6 +18,7 @@ The application remains HTML, CSS, and JavaScript. No React, Vue, Vite, Webpack,
 - Runtime Google Fonts dependency removed.
 - Nominatim geocoding made non-blocking with timeout handling.
 - WebView/CDP smoke validation script added.
+- Persistence abstraction introduced with LocalStorage as the active provider.
 
 ## Scripts
 
@@ -41,7 +42,7 @@ npm.cmd test
 ## Later Phases
 
 1. Test and adapt `window.print()` and Blob downloads for desktop UX.
-2. Migrate persistence from `localStorage` to a durable app data store.
+2. Implement SQLite repository behind the persistence provider.
 3. Add updater after releases and signing strategy are defined.
 4. Add code signing.
 5. Add stable/prerelease release process.
@@ -58,3 +59,4 @@ npm.cmd test
 - Store plugin.
 - Shell plugin.
 - Remote backend.
+- SQLite repository.

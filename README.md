@@ -102,6 +102,9 @@ Compatibility reports:
 - `docs/DESKTOP_QA_CHECKLIST.md`
 - `docs/EXTERNAL_DEPENDENCIES.md`
 - `docs/OFFLINE_BEHAVIOR.md`
+- `docs/PERSISTENCE_ARCHITECTURE.md`
+- `docs/LOCALSTORAGE_REPOSITORY.md`
+- `docs/SQLITE_MIGRATION_PREPARATION.md`
 
 ## Notes
 
@@ -183,10 +186,13 @@ Discounts are capped so totals do not go below zero unless an explicit rule allo
 
 The current app uses browser `localStorage` through `www/services/customer-quote-service.js`.
 
+The current app now routes customer, quote, and simple settings persistence through `window.persistenceProvider`.
+
 Components should not access `localStorage` directly. Use:
 
 - `customerService`
 - `quoteService`
+- `persistenceProvider.settings` for simple preferences
 
 Current capabilities:
 
@@ -265,10 +271,10 @@ Local storage limitations:
 Recommended database migration path:
 
 1. Keep the `customerService` and `quoteService` method contracts.
-2. Replace their local storage repository with API calls.
-3. Store customers and quotes in a server database.
-4. Add authentication and user permissions in a later stage.
-5. Add server-side quote number generation to guarantee uniqueness across users.
+2. Keep the repository contracts documented in `docs/PERSISTENCE_ARCHITECTURE.md`.
+3. Replace the active localStorage repository with a SQLite repository in a dedicated phase.
+4. Migrate existing `miami-trailer-quote-storage-v1` data.
+5. Add authentication/sync only in a later stage if a server backend is introduced.
 
 ## Final Interface System
 
