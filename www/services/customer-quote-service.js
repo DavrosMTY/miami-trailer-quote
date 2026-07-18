@@ -48,7 +48,7 @@
   }
 
   function activePersistence() {
-    return root.persistenceProvider;
+    return root.activePersistenceProvider?.getProvider?.() || root.persistenceProvider;
   }
 
   function migrateStore(store) {
@@ -195,6 +195,15 @@
   const customerService = {
     validate: validateCustomer,
     async list(options = {}) {
+      const provider = activePersistence();
+      if (provider?.type === 'sqlite') {
+        const customers = options.query ? await provider.customers.searchCustomers({ query: options.query }) : await provider.customers.listCustomers();
+        const quotes = await provider.quotes.listQuotes();
+        return customers.map(c => {
+          const related = quotes.filter(q => (q.customerId || q.customer?.id) === c.id);
+          return { ...c, displayName: fullName(c), quoteCount: related.length, totalQuotedValue: related.reduce((sum, q) => sum + Number(q.finalTotal || 0), 0), lastQuoteDate: related.map(q => q.updatedAt || q.createdAt).sort().pop() || '' };
+        });
+      }
       const store = await loadStore();
       const q = String(options.query || '').toLowerCase();
       return store.customers
@@ -207,6 +216,8 @@
         });
     },
     async getById(id) {
+      const provider = activePersistence();
+      if (provider?.type === 'sqlite') return provider.customers.getCustomerById(id);
       const store = await loadStore();
       return store.customers.find(c => c.id === id) || null;
     },
@@ -214,6 +225,11 @@
       const validation = validateCustomer(customer, { mode:'draft' });
       if (!validation.ok) return { ok:false, errors:validation.errors };
       return enqueueWrite(async () => {
+        const provider = activePersistence();
+        if (provider?.type === 'sqlite') {
+          const existing = await provider.customers.getCustomerById(validation.customer.id);
+          return existing ? provider.customers.updateCustomer(validation.customer.id, validation.customer) : provider.customers.createCustomer(validation.customer);
+        }
         const store = await loadStore();
         const saved = upsertCustomerInStore(store, validation.customer);
         const result = await saveStore(store);
@@ -226,6 +242,8 @@
     statuses: QUOTE_STATUSES,
     async generateQuoteNumber() {
       return enqueueWrite(async () => {
+        const provider = activePersistence();
+        if (provider?.type === 'sqlite') return provider.counters.getNextQuoteNumber();
         const store = await loadStore();
         const generated = generateQuoteNumber(store);
         await saveStore(generated.store);
@@ -233,6 +251,15 @@
       });
     },
     async list(options = {}) {
+      const provider = activePersistence();
+      if (provider?.type === 'sqlite') {
+        let rows = await provider.quotes.filterQuotes(options);
+        const from = options.dateFrom ? new Date(options.dateFrom).getTime() : null;
+        const to = options.dateTo ? new Date(options.dateTo).getTime() : null;
+        rows = rows.filter(q => { const time = new Date(q.createdAt || q.updatedAt || 0).getTime(); return (!from || time >= from) && (!to || time <= to); });
+        const sortBy = options.sortBy || 'dateDesc';
+        return rows.sort((a, b) => sortBy === 'dateAsc' ? String(a.createdAt).localeCompare(String(b.createdAt)) : sortBy === 'totalAsc' ? Number(a.finalTotal || 0) - Number(b.finalTotal || 0) : sortBy === 'totalDesc' ? Number(b.finalTotal || 0) - Number(a.finalTotal || 0) : String(b.createdAt).localeCompare(String(a.createdAt)));
+      }
       const store = await loadStore();
       const query = String(options.query || '').toLowerCase();
       const from = options.dateFrom ? new Date(options.dateFrom).getTime() : null;
@@ -257,6 +284,8 @@
       return rows;
     },
     async getById(id) {
+      const provider = activePersistence();
+      if (provider?.type === 'sqlite') return provider.quotes.getQuoteById(id);
       const store = await loadStore();
       return store.quotes.find(q => q.id === id) || null;
     },
@@ -265,6 +294,17 @@
       const customerValidation = validateCustomer(input.customer || {}, { mode: mode === 'Draft' ? 'draft' : 'send' });
       if (!customerValidation.ok) return { ok:false, errors:customerValidation.errors };
       return enqueueWrite(async () => {
+        const provider = activePersistence();
+        if (provider?.type === 'sqlite') {
+          const existingQuote = input.id ? await provider.quotes.getQuoteById(input.id) : null;
+          const quoteNumber = existingQuote?.quoteNumber || input.quoteNumber || await provider.counters.getNextQuoteNumber();
+          const normalized = normalizeQuote({ ...input, quoteNumber, customer: customerValidation.customer, status: mode }, localBlankStore()).quote;
+          const existingCustomer = await provider.customers.getCustomerById(normalized.customer.id);
+          const customerResult = existingCustomer ? await provider.customers.updateCustomer(normalized.customer.id, normalized.customer) : await provider.customers.createCustomer(normalized.customer);
+          if (!customerResult.ok) return customerResult;
+          normalized.customerId = normalized.customer.id;
+          return existingQuote ? provider.quotes.updateQuote(existingQuote.id, normalized) : provider.quotes.createQuote(normalized);
+        }
         let store = await loadStore();
         const normalized = normalizeQuote({ ...input, customer:customerValidation.customer, status:mode }, store);
         store = normalized.store;
@@ -283,6 +323,8 @@
       return await quoteService.save({ ...existing, ...patch, id }, { mode: patch.status || existing.status });
     },
     async duplicate(id) {
+      const provider = activePersistence();
+      if (provider?.type === 'sqlite') return enqueueWrite(() => provider.quotes.duplicateQuote(id, { status:'Draft', notes:null }));
       const existing = await quoteService.getById(id);
       if (!existing) return { ok:false, error:'Quote not found.' };
       const copy = clone(existing);
@@ -295,6 +337,8 @@
     async delete(id) {
       if (!canRunDestructiveActions()) return { ok:false, error:root.demoGuards?.message?.('Deleting quotes') || 'Deleting quotes is disabled in demo mode.' };
       return enqueueWrite(async () => {
+        const provider = activePersistence();
+        if (provider?.type === 'sqlite') return provider.quotes.deleteQuote(id);
         const store = await loadStore();
         const before = store.quotes.length;
         store.quotes = store.quotes.filter(q => q.id !== id);

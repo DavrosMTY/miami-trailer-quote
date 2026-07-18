@@ -2,14 +2,15 @@
   'use strict';
 
   const DATABASE_URL = 'sqlite:miami-trailer-quote.sqlite3';
-  const QA_DATABASE_URL = 'sqlite:miami-trailer-quote-activation-qa.sqlite3';
+  const QA_DATABASE_URL = 'sqlite:miami-trailer-quote-provider-active-qa.sqlite3';
   const ACTIVATION_VERSION = 1;
   const MAX_ATTEMPTS = 3;
   const STATES = Object.freeze({
     UNINITIALIZED: 'uninitialized', SQLITE_INITIALIZING: 'sqlite_initializing', MIGRATION_REQUIRED: 'migration_required',
     IMPORT_REQUIRED: 'import_required', IMPORT_RUNNING: 'import_running', VERIFICATION_RUNNING: 'verification_running',
     SQLITE_READY: 'sqlite_ready', SQLITE_ACTIVE: 'sqlite_active', SQLITE_FAILED: 'sqlite_failed',
-    LOCALSTORAGE_FALLBACK: 'localstorage_fallback', BLOCKED_INCOMPATIBLE_SCHEMA: 'blocked_incompatible_schema'
+    LOCALSTORAGE_FALLBACK: 'localstorage_fallback', BLOCKED_INCOMPATIBLE_SCHEMA: 'blocked_incompatible_schema',
+    BLOCKED: 'blocked', MANUAL_REVIEW_REQUIRED: 'manual_review_required'
   });
   const RECOMMENDATIONS = Object.freeze({ USE_SQLITE: 'use_sqlite', KEEP_LOCALSTORAGE: 'keep_localstorage', BLOCK_STARTUP: 'block_startup', MANUAL_REVIEW: 'require_manual_review' });
   const ERROR_CODES = Object.freeze(['sqlite_unavailable','migration_failed','incompatible_schema','import_failed','verification_failed','import_conflict','abandoned_import_run','metadata_write_failed','activation_attempt_limit_reached']);
@@ -114,10 +115,12 @@
       } catch (error) {
         const reason = reasonFor(error, 'sqlite_unavailable');
         const incompatible = reason === 'incompatible_schema';
+        const manual = ['verification_failed','import_conflict','abandoned_import_run'].includes(reason);
+        const blocked = incompatible || reason === 'migration_failed';
         try { if (database) await writeMetadata({ persistence_provider_target: 'localStorage', sqlite_activation_status: 'blocked', sqlite_activation_version: ACTIVATION_VERSION, fallback_reason: reason, activation_attempt_count: attempts }); } catch (_) {}
         diagnostics.push({ code: reason, timestamp: now() });
         if (options.captureTechnicalCause) options.captureTechnicalCause(safeError(error));
-        return transition(incompatible ? STATES.BLOCKED_INCOMPATIBLE_SCHEMA : STATES.LOCALSTORAGE_FALLBACK, !incompatible, incompatible, incompatible ? RECOMMENDATIONS.BLOCK_STARTUP : RECOMMENDATIONS.KEEP_LOCALSTORAGE, { reason, attempt: attempts });
+        return transition(incompatible ? STATES.BLOCKED_INCOMPATIBLE_SCHEMA : manual ? STATES.MANUAL_REVIEW_REQUIRED : blocked ? STATES.BLOCKED : STATES.LOCALSTORAGE_FALLBACK, !blocked && !manual, blocked || manual, manual ? RECOMMENDATIONS.MANUAL_REVIEW : blocked ? RECOMMENDATIONS.BLOCK_STARTUP : RECOMMENDATIONS.KEEP_LOCALSTORAGE, { reason, attempt: attempts });
       } finally {
         if (database) { try { await database.close(); } catch (_) {} }
         database = null; importer = null;

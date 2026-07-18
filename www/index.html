@@ -3251,12 +3251,21 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
 <script src="services/persistence/sqlite/sqlite-localstorage-importer.js"></script>
 <script src="services/persistence/sqlite/sqlite-activation-coordinator.js"></script>
 <script src="services/persistence/sqlite-bootstrap.js"></script>
+<script src="services/persistence/active-persistence-provider.js"></script>
 <script>
-window.sqliteActivationPreparation = window.sqliteActivationCoordinator.prepareSqliteActivation()
-  .then(function (state) {
+window.appPersistenceReady = window.activePersistenceProvider.initialize()
+  .then(function () {
     window.sqliteActivationDiagnostic = window.sqliteActivationCoordinator.getActivationDiagnostics();
-    return state;
+    document.documentElement.dataset.persistenceReady = 'true';
+    return window.activePersistenceProvider.getState();
+  })
+  .catch(function (error) {
+    window.sqliteActivationDiagnostic = window.sqliteActivationCoordinator.getActivationDiagnostics();
+    document.documentElement.dataset.persistenceReady = 'false';
+    window.console.error('Persistence startup blocked:', error.message);
+    return window.activePersistenceProvider.getState();
   });
+window.sqliteActivationPreparation = window.appPersistenceReady;
 </script>
 <script src="services/customer-quote-service.js"></script>
 <script>
@@ -11721,7 +11730,12 @@ function initThemeToggle() {
   else syncTheme();
 })();
 
-init().catch(error => handleAsyncError('Initialize app', error));
+Promise.resolve(window.appPersistenceReady)
+  .then(function (state) {
+    if (state && state.ready === false) throw new Error(state.reason || 'activation_blocked');
+    return init();
+  })
+  .catch(error => handleAsyncError('Initialize app', error));
 loadPhase2ExternalConfigs();
 </script>
 <!-- ============================
