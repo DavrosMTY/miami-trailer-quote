@@ -10,13 +10,16 @@
     "app:smoke:dev": "node scripts/tauri-cdp-smoke.js --dev",
     "app:smoke:sqlite:release": "node scripts/tauri-sqlite-bootstrap-smoke.js",
     "app:smoke:sqlite:dev": "node scripts/tauri-sqlite-bootstrap-smoke.js --dev",
+    "app:smoke:sqlite-repositories:release": "node scripts/tauri-sqlite-repositories-smoke.js",
+    "app:smoke:sqlite-repositories:dev": "node scripts/tauri-sqlite-repositories-smoke.js --dev",
     "test:quote": "node tests/quote-calculation-engine.tests.js",
     "test:quote-domain": "node tests/quote-domain-model-v2.tests.js",
     "test:services": "node tests/customer-quote-service.tests.js",
     "test:tauri-smoke": "node tests/tauri-frontend-smoke.tests.js",
     "test:persistence": "node tests/persistence-repository.tests.js && node tests/persistence-service-integration.tests.js && node tests/persistence-static.tests.js",
     "test:sqlite-bootstrap": "node tests/sqlite-bootstrap.tests.js",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap"
+    "test:sqlite-repositories": "node tests/sqlite-repositories.tests.js",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"
