@@ -89,3 +89,6 @@ Use a single initialization lock and SQLite write transaction. The unique source
 # Actualización fase 3D.4
 
 La migración 003 amplía `import_runs` con versión, estado, conteos, checksum y métricas de resultado. La importación localStorage se prepara mediante lecturas, se ejecuta en un solo lote y se verifica después. No activa SQLite como provider.
+# Activation verification addendum
+
+Migration/import completion is not sufficient for provider activation. The activation gate additionally checks compatible migration checksums, abandoned runs, entity counts, quote totals/numbers, counters, and settings before recommending SQLite.

@@ -78,3 +78,6 @@ Each phase is a separate reviewable task. No phase is implemented here.
 # Estado fase 3D.4
 
 Implementado el importador controlado localStorage → SQLite, su migración, fixtures, pruebas y smoke aislado. Pendiente para una fase posterior: decisión explícita de activación/fallback; no se implementó dual-write.
+# Phase 3D.5A update
+
+The SQLite activation coordinator and advisory provider gate are implemented. Permanent service activation remains intentionally deferred.

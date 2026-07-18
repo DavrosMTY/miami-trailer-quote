@@ -226,3 +226,6 @@ The saved quote record stores selected line data as a snapshot, but a future SQL
 # Copia de transición SQLite
 
 `sqliteLocalStorageImporter` es un servicio aislado de transición. Lee el provider localStorage sin mutarlo y escribe una copia verificada a SQLite bajo invocación explícita. `persistenceProvider` sigue construido por `createAsyncLocalStorageAdapter`; el importador no participa en lecturas/escrituras normales de la aplicación.
+# Activation gate addendum
+
+Startup now prepares SQLite through an isolated coordinator, while the service graph remains bound to the async localStorage provider. Recommendation and active provider are separate concepts; no dual-write exists.

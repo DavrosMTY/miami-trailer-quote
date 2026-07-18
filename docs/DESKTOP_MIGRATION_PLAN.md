@@ -79,3 +79,6 @@ npm.cmd test
 # Fase SQLite 3D.4
 
 Disponible importación automática idempotente y transaccional hacia SQLite con base QA separada. Esta fase no autoriza activar SQLite, borrar localStorage, añadir fallback ni dual-write.
+# SQLite activation gate
+
+Desktop startup performs a non-blocking SQLite readiness preparation after early theme bootstrap. The application continues with localStorage for this phase; permanent activation is a later, explicit migration step.
