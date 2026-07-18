@@ -229,3 +229,6 @@ The saved quote record stores selected line data as a snapshot, but a future SQL
 # Activation gate addendum
 
 Startup now prepares SQLite through an isolated coordinator, while the service graph remains bound to the async localStorage provider. Recommendation and active provider are separate concepts; no dual-write exists.
+# Active provider phase
+
+The runtime path is now UI → async services → active persistence selector → one repository provider. SQLite is primary after a verified activation; localStorage is an explicit fallback and retained read-only legacy source. Business data is never dual-written or mixed across providers.

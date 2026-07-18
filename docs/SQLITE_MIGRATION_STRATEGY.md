@@ -92,3 +92,6 @@ La migración 003 amplía `import_runs` con versión, estado, conteos, checksum 
 # Activation verification addendum
 
 Migration/import completion is not sufficient for provider activation. The activation gate additionally checks compatible migration checksums, abandoned runs, entity counts, quote totals/numbers, counters, and settings before recommending SQLite.
+# Activation boundary
+
+Completed and verified fingerprints are not imported again. After activation, localStorage is retained but business writes and reads are exclusively SQLite; reverse import is prohibited.

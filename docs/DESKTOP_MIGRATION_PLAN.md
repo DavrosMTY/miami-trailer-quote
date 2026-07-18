@@ -82,3 +82,6 @@ Disponible importación automática idempotente y transaccional hacia SQLite con
 # SQLite activation gate
 
 Desktop startup performs a non-blocking SQLite readiness preparation after early theme bootstrap. The application continues with localStorage for this phase; permanent activation is a later, explicit migration step.
+# SQLite provider active
+
+Desktop startup now gates service access on the active provider selector. Production migrations remain idempotent and QA cleanup is record-scoped; the production database is never removed as part of QA.

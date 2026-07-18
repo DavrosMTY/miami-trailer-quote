@@ -81,3 +81,6 @@ Implementado el importador controlado localStorage → SQLite, su migración, fi
 # Phase 3D.5A update
 
 The SQLite activation coordinator and advisory provider gate are implemented. Permanent service activation remains intentionally deferred.
+# Provider-active milestone
+
+Phase SQLite 3D.5B activates SQLite behind the central selector. Automatic backup, white-label work, and localStorage deletion remain out of scope.
