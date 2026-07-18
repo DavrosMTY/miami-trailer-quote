@@ -55,7 +55,7 @@ async function main(){
       const close=await provider.close();
       return {initialized,activeProvider:window.persistenceProvider?.type,createdCustomer:createdCustomer.ok,readCustomer:readCustomer?.id===customer.id,updatedCustomer:updatedCustomer.customer?.city==='Miami',searchedCustomers:searchedCustomers.length,quoteNumber,createdQuote:createdQuote.ok,snapshotPreserved:readQuote?.legacyPayload?.preserved===true,children:children.map(rows=>rows[0].count),updatedQuote:updatedQuote.quote?.notes==='updated technical qa',duplicate:duplicate.ok,filtered:filtered.length,rollbackCaught,rollbackEmpty:rollbackRows.length===0,cascadeEmpty:cascadeRows.length===0,close};
     })()`);
-    assert.deepStrictEqual(result.initialized.migrations.versions,[1,2,3]);assert.strictEqual(result.activeProvider,'localStorage');
+    assert.deepStrictEqual(result.initialized.migrations.versions,[1,2,3]);assert.strictEqual(result.activeProvider,'sqlite');
     for(const key of ['createdCustomer','readCustomer','updatedCustomer','createdQuote','snapshotPreserved','updatedQuote','duplicate','rollbackCaught','rollbackEmpty','cascadeEmpty'])assert.strictEqual(result[key],true,`${key} failed: ${JSON.stringify(result)}`);
     assert.strictEqual(result.searchedCustomers,1);assert.strictEqual(result.quoteNumber,'MIA-2099-0001');assert.deepStrictEqual(result.children,[1,1,1]);assert.ok(result.filtered>=2);assert.strictEqual(result.close.closed,true);
     const failures=cdp.events.filter(e=>e.method==='Network.loadingFailed'&&!e.params.canceled&&e.params.type!=='Other');

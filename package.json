@@ -16,6 +16,8 @@
     "app:smoke:sqlite-import:dev": "node scripts/tauri-sqlite-import-smoke.js --dev",
     "app:smoke:sqlite-activation-gate:release": "node scripts/tauri-sqlite-activation-gate-smoke.js",
     "app:smoke:sqlite-activation-gate:dev": "node scripts/tauri-sqlite-activation-gate-smoke.js --dev",
+    "app:smoke:sqlite-provider-active:release": "node scripts/tauri-sqlite-provider-active-smoke.js",
+    "app:smoke:sqlite-provider-active:dev": "node scripts/tauri-sqlite-provider-active-smoke.js --dev",
     "test:quote": "node tests/quote-calculation-engine.tests.js",
     "test:quote-domain": "node tests/quote-domain-model-v2.tests.js",
     "test:services": "node tests/customer-quote-service.tests.js",
@@ -25,7 +27,8 @@
     "test:sqlite-repositories": "node tests/sqlite-repositories.tests.js",
     "test:sqlite-import": "node tests/sqlite-localstorage-import.tests.js",
     "test:sqlite-activation": "node tests/sqlite-activation-coordinator.tests.js",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation"
+    "test:sqlite-provider-active": "node tests/active-persistence-provider.tests.js && node tests/sqlite-active-service.tests.js",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"

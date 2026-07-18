@@ -193,7 +193,7 @@ async function main() {
     }))()`);
     assert.strictEqual(serviceResult.hasCustomerService, true, 'customer service should be present');
     assert.strictEqual(serviceResult.hasQuoteService, true, 'quote service should be present');
-    assert.strictEqual(serviceResult.persistenceType, 'localStorage', 'localStorage provider should be active');
+    assert.strictEqual(serviceResult.persistenceType, 'sqlite', 'SQLite provider should be active');
 
     const servicePersistenceResult = await evaluate(cdp, `(async () => {
       const marker = 'CDP-' + Date.now();

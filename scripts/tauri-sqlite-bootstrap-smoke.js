@@ -89,7 +89,7 @@ async function main() {
       appDataDir: await window.__TAURI__.path.appDataDir()
     }))()`);
     assert.strictEqual(result.runtimeDetected, true, 'Tauri runtime should be detected');
-    assert.strictEqual(result.providerType, 'localStorage', 'LocalStorage provider should remain active');
+    assert.strictEqual(result.providerType, 'sqlite', 'SQLite provider should be active');
     for (const field of ['opened', 'tableCreated', 'inserted', 'selected', 'deleted', 'deletionConfirmed', 'closed']) {
       assert.strictEqual(result.check[field], true, `${field} should pass: ${JSON.stringify(result.check)}`);
     }
