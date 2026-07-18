@@ -223,3 +223,6 @@ Fields that depend on the live catalog during creation/editing:
 - Derived recommendations and compatibility logic.
 
 The saved quote record stores selected line data as a snapshot, but a future SQLite migration should preserve enough catalog metadata to prove historical pricing.
+# Copia de transición SQLite
+
+`sqliteLocalStorageImporter` es un servicio aislado de transición. Lee el provider localStorage sin mutarlo y escribe una copia verificada a SQLite bajo invocación explícita. `persistenceProvider` sigue construido por `createAsyncLocalStorageAdapter`; el importador no participa en lecturas/escrituras normales de la aplicación.

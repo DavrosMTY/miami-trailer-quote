@@ -76,3 +76,6 @@ npm.cmd test
 - Shell plugin.
 - Remote backend.
 - SQLite repository.
+# Fase SQLite 3D.4
+
+Disponible importación automática idempotente y transaccional hacia SQLite con base QA separada. Esta fase no autoriza activar SQLite, borrar localStorage, añadir fallback ni dual-write.

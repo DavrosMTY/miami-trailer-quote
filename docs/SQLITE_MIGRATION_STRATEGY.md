@@ -86,3 +86,6 @@ The report contains import ID, source fingerprint, timestamps, app/schema versio
 ## Concurrency and idempotency
 
 Use a single initialization lock and SQLite write transaction. The unique source fingerprint blocks replay. A stale `running` attempt is not resumed blindly: inspect transaction outcome and activation marker, then mark/retry safely. Quote-number allocation is disabled during import except for missing quote numbers under an explicitly approved policy; existing numbers win.
+# Actualización fase 3D.4
+
+La migración 003 amplía `import_runs` con versión, estado, conteos, checksum y métricas de resultado. La importación localStorage se prepara mediante lecturas, se ejecuta en un solo lote y se verifica después. No activa SQLite como provider.

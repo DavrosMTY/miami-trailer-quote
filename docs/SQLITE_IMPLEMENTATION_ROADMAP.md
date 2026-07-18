@@ -75,3 +75,6 @@ Each phase is a separate reviewable task. No phase is implemented here.
 - Preserve historical snapshots; never rebuild old quotes from live catalog data.
 - Each phase ships its own rollback and installed-app validation evidence.
 - Human approvals listed in `SQLITE_ARCHITECTURE.md` must be resolved before provider activation.
+# Estado fase 3D.4
+
+Implementado el importador controlado localStorage → SQLite, su migración, fixtures, pruebas y smoke aislado. Pendiente para una fase posterior: decisión explícita de activación/fallback; no se implementó dual-write.
