@@ -3249,7 +3249,15 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
 <script src="services/persistence/sqlite/sqlite-quote-repository.js"></script>
 <script src="services/persistence/sqlite/sqlite-repository-provider.js"></script>
 <script src="services/persistence/sqlite/sqlite-localstorage-importer.js"></script>
+<script src="services/persistence/sqlite/sqlite-activation-coordinator.js"></script>
 <script src="services/persistence/sqlite-bootstrap.js"></script>
+<script>
+window.sqliteActivationPreparation = window.sqliteActivationCoordinator.prepareSqliteActivation()
+  .then(function (state) {
+    window.sqliteActivationDiagnostic = window.sqliteActivationCoordinator.getActivationDiagnostics();
+    return state;
+  });
+</script>
 <script src="services/customer-quote-service.js"></script>
 <script>
 if (!window.isDemoMode?.()) {
