@@ -1,6 +1,8 @@
 # Desktop Migration Plan
 
 > SQLite update (2026-07-18): phase 3D.2 now installs and validates the SQL plugin bootstrap. Phases 3D.3-3D.6 remain pending. The active provider is still LocalStorage.
+>
+> Phase 3D.3 update: versioned schema, isolated repositories, transaction batching, money conversion, and QA smokes are implemented. Phases 3D.4-3D.6 remain pending; LocalStorage is still the active provider.
 
 ## Current Phase
 
@@ -38,6 +40,8 @@ npm.cmd run app:smoke:dev
 npm.cmd run app:smoke:release
 npm.cmd run app:smoke:sqlite:dev
 npm.cmd run app:smoke:sqlite:release
+npm.cmd run app:smoke:sqlite-repositories:dev
+npm.cmd run app:smoke:sqlite-repositories:release
 npm.cmd test
 ```
 

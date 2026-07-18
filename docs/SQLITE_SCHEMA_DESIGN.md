@@ -1,7 +1,9 @@
 # SQLite Schema Design
 
 Date: 2026-07-18  
-This is a design contract, not production DDL.
+Phase 3D.3 implements the initial production DDL. The original design remains background; the implemented names required by the phase are `quote_items`, `quote_fees`, `quote_discounts`, and `import_runs`. See `src-tauri/migrations` and `SQLITE_MIGRATIONS.md` for the authoritative implementation.
+
+Implementation decision: `quotes.customer_id` uses `ON DELETE SET NULL` so customer removal never deletes quote history. Quote children use `ON DELETE CASCADE`. Settings use their own key/value JSON table; `app_metadata` is reserved for application lifecycle metadata.
 
 ## Conventions
 

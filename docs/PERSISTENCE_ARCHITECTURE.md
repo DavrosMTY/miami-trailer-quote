@@ -34,6 +34,8 @@ QA/CDP only -> sqliteBootstrap -> Tauri SQL plugin -> app-data/miami-trailer-quo
 UI/services -> persistenceProvider -> Async LocalStorage adapter (unchanged)
 ```
 
+Phase 3D.3 also exposes an inactive `sqliteRepositoryProvider` for migration/repository QA. It implements the async customer, quote, settings, metadata, and counter contracts, but customerService and quoteService are not connected to it. There is no import or dual-write.
+
 The bootstrap uses `sqlite:miami-trailer-quote.sqlite3`, resolved by the plugin under app data. Future production design still uses integer cents, checked migrations, and one-time verified import with atomic cutover. These decisions do not change the active provider.
 
 Quote records saved after `feature/quote-domain-model-v2` retain the current legacy fields and add `schemaVersion: 2` plus `domainModel`.
