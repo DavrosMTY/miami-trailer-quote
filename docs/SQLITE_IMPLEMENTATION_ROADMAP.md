@@ -86,3 +86,6 @@ The SQLite activation coordinator and advisory provider gate are implemented. Pe
 Phase SQLite 3D.5B activates SQLite behind the central selector. Automatic backup, white-label work, and localStorage deletion remain out of scope.
 
 The 3D.5B QA correction separates four contexts: isolated importer, activation gate, active SQLite provider, and explicit localStorage fallback. Historical smoke assertions no longer treat an isolated import as evidence that the activated runtime uses localStorage.
+# Phase 3D.6 status
+
+SQLite backup, validation, restore, recovery classification, retention, isolated QA, and pre-migration/pre-import hooks are implemented on `feature/sqlite-backup-recovery`. White-label, updater, PDF, localization, and licensing remain out of scope.

@@ -232,3 +232,6 @@ Startup now prepares SQLite through an isolated coordinator, while the service g
 # Active provider phase
 
 The runtime path is now UI → async services → active persistence selector → one repository provider. SQLite is primary after a verified activation; localStorage is an explicit fallback and retained read-only legacy source. Business data is never dual-written or mixed across providers.
+# Backup and recovery boundary
+
+The active SQLite provider owns a backup service backed by narrow Tauri commands. All write transactions consult the coordinated backup lock. The browser receives metadata and IDs, not filesystem paths. localStorage remains retained read-only; there is no dual write and recovery never silently switches providers.

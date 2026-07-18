@@ -48,3 +48,6 @@ A restored database is accepted only after file hash/manifest validation, SQLite
 ## Security
 
 Backups contain customer data and receive the same confidentiality as the live database. Use app-controlled paths only, avoid world-readable ACL changes, never upload automatically, redact logs, and consider platform encryption/explicit encrypted export as a later approved requirement. “Delete on uninstall” is not a security guarantee.
+# Implemented backup rollback
+
+Phase SQLite 3D.6 supersedes file-copy proposals with the `VACUUM INTO` and atomic restore design documented in `SQLITE_BACKUP_SERVICE.md` and `SQLITE_RESTORE_PROCESS.md`. localStorage remains read-only fallback data and is never modified or used as a silent restore target.
