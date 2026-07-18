@@ -41,6 +41,13 @@ function migrationDb(seed = [], failPattern = null) {
 
   await test('schema contains required tables and foreign keys', () => { const sql = read('src-tauri/migrations/001_initial_schema.sql'); for (const table of ['schema_migrations','app_metadata','settings','customers','quotes','quote_items','quote_fees','quote_discounts','quote_counters','import_runs']) assert.match(sql, new RegExp(`CREATE TABLE IF NOT EXISTS ${table}`)); assert.match(sql, /ON DELETE SET NULL/); assert.match(sql, /ON DELETE CASCADE/g); });
   await test('indexes are versioned separately', () => { const sql = read('src-tauri/migrations/002_initial_indexes.sql'); assert.match(sql, /idx_quotes_customer_created/); assert.match(sql, /idx_quote_items_quote/); });
+  await test('published SQL matches embedded migrations', () => {
+    const normalize = value => value.replace(/\s+/g, '').replace(/;+$/g, '');
+    for (const migration of migrations.MIGRATIONS) {
+      const published = read(`src-tauri/migrations/${migration.name}`).split(';').map(normalize).filter(Boolean);
+      assert.deepStrictEqual(published, migration.statements.map(normalize), `${migration.name} must match its embedded runtime definition`);
+    }
+  });
   await test('customer repository implements contract', () => { const src = read('www/services/persistence/sqlite/sqlite-customer-repository.js'); for (const name of ['listCustomers','getCustomerById','createCustomer','updateCustomer','deleteCustomer','searchCustomers']) assert.match(src, new RegExp(`async ${name}`)); assert.match(src, /\$1/); });
   await test('quote repository implements contract', () => { const src = read('www/services/persistence/sqlite/sqlite-quote-repository.js'); for (const name of ['listQuotes','getQuoteById','createQuote','updateQuote','deleteQuote','duplicateQuote','searchQuotes','filterQuotes']) assert.match(src, new RegExp(`async ${name}`)); assert.match(src, /full_snapshot_json/); });
   await test('counter uses atomic upsert returning', () => { const src = read('www/services/persistence/sqlite/sqlite-counter-repository.js'); assert.match(src, /ON CONFLICT\(year\).*RETURNING sequence/); assert.match(src, /MIA-\$\{year\}/); });
