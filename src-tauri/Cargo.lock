@@ -2248,13 +2248,17 @@ dependencies = [
 name = "miami-trailer-quote"
 version = "0.1.0"
 dependencies = [
+ "hex",
  "serde",
  "serde_json",
+ "sha2",
  "sqlx",
  "tauri",
  "tauri-build",
  "tauri-plugin-opener",
  "tauri-plugin-sql",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]

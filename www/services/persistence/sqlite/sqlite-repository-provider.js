@@ -1,11 +1,12 @@
 (function (root) {
   'use strict';
   function createSqliteRepositoryProvider(databaseUrl = 'sqlite:miami-trailer-quote.sqlite3') {
-    const database = root.createSqliteDatabase(databaseUrl);
+    const backup = root.sqliteBackup?.createBackupService({ databaseUrl });
+    const database = root.createSqliteDatabase(databaseUrl, { backupService: backup });
     const counters = root.createSqliteCounterRepository(database);
     return {
       type: 'sqlite', providerType: 'sqlite-repository-provider', isAsync: true, schemaVersion: 2,
-      capabilities: { transactions: true, persistent: true, offline: true }, database,
+      capabilities: { transactions: true, persistent: true, offline: true, backup: Boolean(backup) }, database, backup,
       customers: root.createSqliteCustomerRepository(database),
       quotes: root.createSqliteQuoteRepository(database, counters),
       settings: root.createSqliteSettingsRepository(database), metadata: root.createSqliteMetadataRepository(database), counters,
