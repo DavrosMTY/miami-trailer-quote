@@ -1,11 +1,11 @@
 # SQLite Security Model
 
 Date: 2026-07-18  
-Design only; no permissions or plugin are installed.
+Phase 3D.2 bootstrap implemented; production SQLite persistence is not implemented.
 
 ## Expected plugin and scope
 
-Use the official Tauri 2 SQL plugin (`@tauri-apps/plugin-sql` with its Rust counterpart) in phase 3D.2, pinned to compatible reviewed versions. Scope it only to the `main` window and a single fixed SQLite connection/database under the app-data directory. The exact permission identifiers must be taken from the installed plugin's generated Tauri 2 schema at implementation time; this document does not invent or grant broad capabilities.
+The official Tauri 2 SQL plugin is installed at 2.4.0 for JS and Rust, with Rust feature `sqlite` only. It is scoped to `main` and the fixed logical URL `sqlite:miami-trailer-quote.sqlite3`. The installed schema confirms `sql:default` for load/close/select and `sql:allow-execute` for the technical create/insert/delete proof.
 
 Required capability is limited to:
 

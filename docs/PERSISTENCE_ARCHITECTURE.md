@@ -1,6 +1,6 @@
 # Persistence Architecture
 
-Date: 2026-07-17
+Date: 2026-07-18
 
 Branch: `feature/async-persistence-contracts`
 
@@ -27,9 +27,14 @@ UI
 -> SQLite repository
 ```
 
-SQLite is not implemented in this phase.
+The isolated SQLite plugin bootstrap is implemented, but no SQLite repository is implemented and it is not connected to the provider.
 
-The SQLite design phase selects `appDataDir()/miami-trailer-quote.db`, a hybrid relational/snapshot schema, integer cents, incremental checked migrations, and one-time verified import with atomic cutover. See `SQLITE_ARCHITECTURE.md` and the linked SQLite design documents. These decisions do not change the active provider.
+```text
+QA/CDP only -> sqliteBootstrap -> Tauri SQL plugin -> app-data/miami-trailer-quote.sqlite3
+UI/services -> persistenceProvider -> Async LocalStorage adapter (unchanged)
+```
+
+The bootstrap uses `sqlite:miami-trailer-quote.sqlite3`, resolved by the plugin under app data. Future production design still uses integer cents, checked migrations, and one-time verified import with atomic cutover. These decisions do not change the active provider.
 
 Quote records saved after `feature/quote-domain-model-v2` retain the current legacy fields and add `schemaVersion: 2` plus `domainModel`.
 

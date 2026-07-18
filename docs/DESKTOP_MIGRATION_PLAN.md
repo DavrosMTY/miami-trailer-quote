@@ -1,6 +1,6 @@
 # Desktop Migration Plan
 
-> SQLite design update (2026-07-18): persistence implementation is split into phases 3D.2-3D.6 in `SQLITE_IMPLEMENTATION_ROADMAP.md`. The database is designed for the per-user Tauri app-data directory; no SQLite runtime work is included in the design phase.
+> SQLite update (2026-07-18): phase 3D.2 now installs and validates the SQL plugin bootstrap. Phases 3D.3-3D.6 remain pending. The active provider is still LocalStorage.
 
 ## Current Phase
 
@@ -24,6 +24,8 @@ The application remains HTML, CSS, and JavaScript. No React, Vue, Vite, Webpack,
 - Quote Domain Model v2 introduced as a compatibility snapshot on newly saved quotes.
 - Async persistence contracts introduced from UI services to repository provider.
 - Async LocalStorage adapter added as SQLite preparation.
+- Official SQL plugin 2.4.0 registered with SQLite support and least-privilege SQL capability on `main`.
+- Isolated `sqlite:miami-trailer-quote.sqlite3` technical CRUD/close bootstrap validated in dev, release, and installed NSIS builds.
 
 ## Scripts
 
@@ -34,6 +36,8 @@ npm.cmd run test:quote
 npm.cmd run test:services
 npm.cmd run app:smoke:dev
 npm.cmd run app:smoke:release
+npm.cmd run app:smoke:sqlite:dev
+npm.cmd run app:smoke:sqlite:release
 npm.cmd test
 ```
 
@@ -58,7 +62,7 @@ npm.cmd test
 
 ## Not Yet Implemented
 
-- SQLite.
+- Production SQLite repositories, schema, migrations, import, and provider activation.
 - Updater.
 - GitHub Actions.
 - Code signing.

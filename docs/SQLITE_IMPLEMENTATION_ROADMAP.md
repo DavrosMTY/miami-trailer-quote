@@ -2,6 +2,8 @@
 
 Date: 2026-07-18
 
+Implementation update: phase 3D.2 is complete on `feature/sqlite-plugin-bootstrap`. Plugin 2.4.0 is registered with SQLite-only Rust support, capability is limited to `main`, the fixed app-data URL passes CRUD/close checks in dev, release, and an installed NSIS copy, and LocalStorage remains active. See `SQLITE_PLUGIN_BOOTSTRAP.md`, `SQLITE_PLUGIN_SECURITY.md`, and `SQLITE_BOOTSTRAP_QA.md`. Later phases remain unimplemented.
+
 Each phase is a separate reviewable task. No phase is implemented here.
 
 ## 3D.2 — Minimal plugin installation and proof
