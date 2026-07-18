@@ -220,11 +220,15 @@ async function main() {
         quoteOk: quoteResult.ok,
         customerId: customerResult.customer && customerResult.customer.id,
         quoteId: quoteResult.quote && quoteResult.quote.id,
+        schemaVersion: quoteResult.quote && quoteResult.quote.schemaVersion,
+        domainSchemaVersion: quoteResult.quote && quoteResult.quote.domainModel && quoteResult.quote.domainModel.schemaVersion,
         storageKeys: Object.keys(localStorage).filter(key => key.includes('miami-trailer-quote'))
       };
     })()`);
     assert.strictEqual(servicePersistenceResult.customerOk, true, 'customer service should save through repository');
     assert.strictEqual(servicePersistenceResult.quoteOk, true, 'quote service should save through repository');
+    assert.strictEqual(servicePersistenceResult.schemaVersion, 2, 'new saved quotes should include schemaVersion 2');
+    assert.strictEqual(servicePersistenceResult.domainSchemaVersion, 2, 'new saved quotes should include domainModel schemaVersion 2');
 
     await cdp.send('Page.reload', { ignoreCache: true });
     await delay(2500);

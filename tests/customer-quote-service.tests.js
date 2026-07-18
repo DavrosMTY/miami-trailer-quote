@@ -20,9 +20,11 @@ function loadServices(seed) {
   sandbox.globalThis = sandbox;
   const persistenceFile = path.join(__dirname, '../www/services/persistence/local-storage-repository.js');
   const providerFile = path.join(__dirname, '../www/services/persistence/persistence-provider.js');
+  const domainFile = path.join(__dirname, '../www/services/quote-domain-model-v2.js');
   const file = path.join(__dirname, '../www/services/customer-quote-service.js');
   vm.runInNewContext(fs.readFileSync(persistenceFile, 'utf8'), sandbox, { filename:'local-storage-repository.js' });
   vm.runInNewContext(fs.readFileSync(providerFile, 'utf8'), sandbox, { filename:'persistence-provider.js' });
+  vm.runInNewContext(fs.readFileSync(domainFile, 'utf8'), sandbox, { filename:'quote-domain-model-v2.js' });
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), sandbox, { filename:'customer-quote-service.js' });
   return { customerService: sandbox.customerService, quoteService: sandbox.quoteService, localStorage };
 }
@@ -53,6 +55,8 @@ const tests = [
     const { quoteService } = loadServices();
     const result = quoteService.save(baseQuote(), { mode:'Draft' });
     assert.strictEqual(result.ok, true);
+    assert.strictEqual(result.quote.schemaVersion, 2);
+    assert.strictEqual(result.quote.domainModel.schemaVersion, 2);
     assert.strictEqual(quoteService.list().length, 1);
   }],
   ['quote update', () => {

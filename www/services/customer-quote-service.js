@@ -141,9 +141,11 @@
       quoteNumber = generated.quoteNumber;
       nextStore = generated.store;
     }
-    return {
-      quote: {
+    const legacyQuote = {
         id: input.id || makeId('quote'),
+        schemaVersion: input.schemaVersion,
+        domainModel: clone(input.domainModel || null),
+        revision: Number(input.revision || 1),
         quoteNumber,
         createdAt,
         updatedAt,
@@ -165,9 +167,14 @@
         remainingBalance: Number(input.remainingBalance || input.calculationBreakdown?.remainingBalance || 0),
         notes: String(input.notes || '').trim(),
         termsAndConditions: clone(input.termsAndConditions || [])
-      },
-      store: nextStore
-    };
+      };
+    const domainModel = root.quoteDomainModelV2?.legacyQuoteToV2?.(legacyQuote);
+    if (domainModel) {
+      legacyQuote.schemaVersion = 2;
+      legacyQuote.revision = domainModel.revision;
+      legacyQuote.domainModel = domainModel;
+    }
+    return { quote: legacyQuote, store: nextStore };
   }
 
   function upsertCustomerInStore(store, customer) {
