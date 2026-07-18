@@ -28,6 +28,8 @@ UI
 
 SQLite is not implemented in this phase.
 
+Quote records saved after `feature/quote-domain-model-v2` retain the current legacy fields and add `schemaVersion: 2` plus `domainModel`.
+
 ## Active Provider
 
 Active provider:

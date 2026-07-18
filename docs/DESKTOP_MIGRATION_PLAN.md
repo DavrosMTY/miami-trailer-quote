@@ -19,6 +19,7 @@ The application remains HTML, CSS, and JavaScript. No React, Vue, Vite, Webpack,
 - Nominatim geocoding made non-blocking with timeout handling.
 - WebView/CDP smoke validation script added.
 - Persistence abstraction introduced with LocalStorage as the active provider.
+- Quote Domain Model v2 introduced as a compatibility snapshot on newly saved quotes.
 
 ## Scripts
 
@@ -43,10 +44,11 @@ npm.cmd test
 
 1. Test and adapt `window.print()` and Blob downloads for desktop UX.
 2. Implement SQLite repository behind the persistence provider.
-3. Add updater after releases and signing strategy are defined.
-4. Add code signing.
-5. Add stable/prerelease release process.
-6. Reduce CSP inline allowances during a dedicated frontend cleanup.
+3. Migrate persisted quote snapshots to SQLite using Quote v2.
+4. Add updater after releases and signing strategy are defined.
+5. Add code signing.
+6. Add stable/prerelease release process.
+7. Reduce CSP inline allowances during a dedicated frontend cleanup.
 
 ## Not Yet Implemented
 

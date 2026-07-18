@@ -41,6 +41,8 @@ without rewriting the UI-facing `customerService` and `quoteService` contracts i
 
 Quote rows should include a JSON snapshot column until the model is normalized safely.
 
+Use Quote Domain Model v2 as the source snapshot for that column. Do not infer historical prices from the live catalog during migration.
+
 ## Data To Preserve
 
 - Customer identity and contact fields.
