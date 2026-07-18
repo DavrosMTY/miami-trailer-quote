@@ -1,9 +1,9 @@
 (function (root) {
   function createPersistenceProvider(options = {}) {
-    if (typeof root.createLocalStoragePersistence !== 'function') {
-      throw new Error('LocalStorage persistence repository is not loaded.');
+    if (typeof root.createAsyncLocalStorageAdapter !== 'function') {
+      throw new Error('Async LocalStorage persistence adapter is not loaded.');
     }
-    return root.createLocalStoragePersistence(options);
+    return root.createAsyncLocalStorageAdapter(options);
   }
 
   const provider = createPersistenceProvider();

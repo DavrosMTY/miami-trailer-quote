@@ -195,9 +195,9 @@ async function main() {
     assert.strictEqual(serviceResult.hasQuoteService, true, 'quote service should be present');
     assert.strictEqual(serviceResult.persistenceType, 'localStorage', 'localStorage provider should be active');
 
-    const servicePersistenceResult = await evaluate(cdp, `(() => {
+    const servicePersistenceResult = await evaluate(cdp, `(async () => {
       const marker = 'CDP-' + Date.now();
-      const customerResult = window.customerService.save({
+      const customerResult = await window.customerService.save({
         firstName: 'Smoke',
         lastName: marker,
         businessName: 'Smoke Test ' + marker,
@@ -205,7 +205,7 @@ async function main() {
         phone: '3055551212',
         zipCode: '33101'
       });
-      const quoteResult = window.quoteService.save({
+      const quoteResult = await window.quoteService.save({
         customer: customerResult.customer,
         seller: 'CDP Smoke',
         calculationBreakdown: { finalTotal: 1234, downPayment: 234, remainingBalance: 1000 },
@@ -232,9 +232,9 @@ async function main() {
 
     await cdp.send('Page.reload', { ignoreCache: true });
     await delay(2500);
-    const serviceReloadResult = await evaluate(cdp, `(() => {
-      const quote = window.quoteService.getById('${servicePersistenceResult.quoteId}');
-      const customer = window.customerService.getById('${servicePersistenceResult.customerId}');
+    const serviceReloadResult = await evaluate(cdp, `(async () => {
+      const quote = await window.quoteService.getById('${servicePersistenceResult.quoteId}');
+      const customer = await window.customerService.getById('${servicePersistenceResult.customerId}');
       return {
         hasQuote: Boolean(quote),
         hasCustomer: Boolean(customer),
@@ -245,9 +245,9 @@ async function main() {
     assert.strictEqual(serviceReloadResult.hasQuote, true, 'saved quote should survive reload');
     assert.strictEqual(serviceReloadResult.hasCustomer, true, 'saved customer should survive reload');
     assert.strictEqual(serviceReloadResult.quoteNotes, servicePersistenceResult.marker, 'saved quote data should match after reload');
-    const serviceCleanupResult = await evaluate(cdp, `(() => {
-      const quoteDeleted = window.quoteService.delete('${servicePersistenceResult.quoteId}');
-      const customerDeleted = window.persistenceProvider?.customers?.deleteCustomer('${servicePersistenceResult.customerId}') || { ok: false };
+    const serviceCleanupResult = await evaluate(cdp, `(async () => {
+      const quoteDeleted = await window.quoteService.delete('${servicePersistenceResult.quoteId}');
+      const customerDeleted = await (window.persistenceProvider?.customers?.deleteCustomer('${servicePersistenceResult.customerId}') || Promise.resolve({ ok: false }));
       return { quoteDeleted: Boolean(quoteDeleted.ok), customerDeleted: Boolean(customerDeleted.ok) };
     })()`);
 

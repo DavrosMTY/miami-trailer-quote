@@ -1,4 +1,4 @@
-const assert = require('assert');
+﻿const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -18,13 +18,14 @@ function createMemoryStorage(seed) {
 function loadPersistence(seed) {
   const localStorage = createMemoryStorage(seed);
   const testConsole = { ...console, warn() {} };
-  const sandbox = { localStorage, console: testConsole, Math, Date, JSON, String, Number, Boolean, Array, Object, RegExp };
+  const sandbox = { localStorage, console: testConsole, Math, Date, JSON, String, Number, Boolean, Array, Object, RegExp, Promise };
   sandbox.globalThis = sandbox;
-  const repoFile = path.join(__dirname, '../www/services/persistence/local-storage-repository.js');
-  const providerFile = path.join(__dirname, '../www/services/persistence/persistence-provider.js');
-  vm.runInNewContext(fs.readFileSync(repoFile, 'utf8'), sandbox, { filename:'local-storage-repository.js' });
-  vm.runInNewContext(fs.readFileSync(providerFile, 'utf8'), sandbox, { filename:'persistence-provider.js' });
-  return { provider: sandbox.persistenceProvider, localStorage };
+  [
+    '../www/services/persistence/local-storage-repository.js',
+    '../www/services/persistence/async-local-storage-adapter.js',
+    '../www/services/persistence/persistence-provider.js'
+  ].forEach(file => vm.runInNewContext(fs.readFileSync(path.join(__dirname, file), 'utf8'), sandbox, { filename:path.basename(file) }));
+  return { provider: sandbox.persistenceProvider, localStorage, sandbox };
 }
 
 const sampleStore = {
@@ -35,85 +36,93 @@ const sampleStore = {
 };
 
 const tests = [
-  ['empty storage returns blank store', () => {
+  ['provider exposes async metadata', async () => {
     const { provider } = loadPersistence();
-    const store = provider.store.loadStore();
+    assert.strictEqual(provider.type, 'localStorage');
+    assert.strictEqual(provider.isAsync, true);
+    assert.strictEqual(provider.providerType, 'async-localStorage-adapter');
+  }],
+  ['empty storage returns blank store', async () => {
+    const { provider } = loadPersistence();
+    const store = await provider.store.loadStore();
     assert.strictEqual(store.customers.length, 0);
     assert.strictEqual(store.quotes.length, 0);
     assert.strictEqual(store.version, 1);
   }],
-  ['existing customers and quotes are preserved', () => {
+  ['existing customers and quotes are preserved', async () => {
     const { provider } = loadPersistence({ [STORAGE_KEY]: JSON.stringify(sampleStore) });
-    assert.strictEqual(provider.customers.listCustomers().length, 1);
-    assert.strictEqual(provider.quotes.listQuotes().length, 1);
-    assert.strictEqual(provider.quotes.getQuoteById('quote-1').quoteNumber, 'MIA-2026-0001');
+    assert.strictEqual((await provider.customers.listCustomers()).length, 1);
+    assert.strictEqual((await provider.quotes.listQuotes()).length, 1);
+    assert.strictEqual((await provider.quotes.getQuoteById('quote-1')).quoteNumber, 'MIA-2026-0001');
   }],
-  ['create update delete customer', () => {
+  ['create update delete customer', async () => {
     const { provider } = loadPersistence();
-    assert.strictEqual(provider.customers.createCustomer({ id:'cust-2', firstName:'Ben' }).ok, true);
-    assert.strictEqual(provider.customers.updateCustomer('cust-2', { lastName:'Lopez' }).ok, true);
-    assert.strictEqual(provider.customers.getCustomerById('cust-2').lastName, 'Lopez');
-    assert.strictEqual(provider.customers.deleteCustomer('cust-2').ok, true);
-    assert.strictEqual(provider.customers.getCustomerById('cust-2'), null);
+    assert.strictEqual((await provider.customers.createCustomer({ id:'cust-2', firstName:'Ben' })).ok, true);
+    assert.strictEqual((await provider.customers.updateCustomer('cust-2', { lastName:'Lopez' })).ok, true);
+    assert.strictEqual((await provider.customers.getCustomerById('cust-2')).lastName, 'Lopez');
+    assert.strictEqual((await provider.customers.deleteCustomer('cust-2')).ok, true);
+    assert.strictEqual(await provider.customers.getCustomerById('cust-2'), null);
   }],
-  ['create update delete quote', () => {
+  ['create update delete quote', async () => {
     const { provider } = loadPersistence();
-    assert.strictEqual(provider.quotes.createQuote({ id:'quote-2', quoteNumber:'MIA-2026-0002', status:'Draft' }).ok, true);
-    assert.strictEqual(provider.quotes.updateQuote('quote-2', { status:'Sent' }).ok, true);
-    assert.strictEqual(provider.quotes.getQuoteById('quote-2').status, 'Sent');
-    assert.strictEqual(provider.quotes.deleteQuote('quote-2').ok, true);
-    assert.strictEqual(provider.quotes.getQuoteById('quote-2'), null);
+    assert.strictEqual((await provider.quotes.createQuote({ id:'quote-2', quoteNumber:'MIA-2026-0002', status:'Draft' })).ok, true);
+    assert.strictEqual((await provider.quotes.updateQuote('quote-2', { status:'Sent' })).ok, true);
+    assert.strictEqual((await provider.quotes.getQuoteById('quote-2')).status, 'Sent');
+    assert.strictEqual((await provider.quotes.deleteQuote('quote-2')).ok, true);
+    assert.strictEqual(await provider.quotes.getQuoteById('quote-2'), null);
   }],
-  ['duplicate and search quote', () => {
+  ['duplicate and search quote', async () => {
     const { provider } = loadPersistence({ [STORAGE_KEY]: JSON.stringify(sampleStore) });
-    const duplicated = provider.quotes.duplicateQuote('quote-1');
+    const duplicated = await provider.quotes.duplicateQuote('quote-1');
     assert.strictEqual(duplicated.ok, true);
     assert.strictEqual(duplicated.quote.id, undefined);
     assert.strictEqual(duplicated.quote.quoteNumber, undefined);
-    assert.strictEqual(provider.quotes.searchQuotes({ query:'MIA-2026' }).length, 1);
+    assert.strictEqual((await provider.quotes.searchQuotes({ query:'MIA-2026' })).length, 1);
   }],
-  ['invalid JSON returns controlled blank state without overwriting raw value', () => {
+  ['invalid JSON returns controlled blank state without overwriting raw value', async () => {
     const { provider, localStorage } = loadPersistence({ [STORAGE_KEY]: 'not-json' });
-    assert.strictEqual(provider.quotes.listQuotes().length, 0);
+    assert.strictEqual((await provider.quotes.listQuotes()).length, 0);
     assert.strictEqual(localStorage._data[STORAGE_KEY], 'not-json');
-    assert.strictEqual(provider.store.getLastError().code, provider.errors.INVALID_JSON);
+    assert.strictEqual((await provider.store.getLastError()).code, provider.errors.INVALID_JSON);
   }],
-  ['missing record returns controlled error', () => {
+  ['missing record returns controlled error', async () => {
     const { provider } = loadPersistence();
-    const result = provider.quotes.updateQuote('missing', { status:'Sent' });
+    const result = await provider.quotes.updateQuote('missing', { status:'Sent' });
     assert.strictEqual(result.ok, false);
     assert.strictEqual(result.code, provider.errors.RECORD_NOT_FOUND);
   }],
-  ['persistence survives repository recreation', () => {
+  ['persistence survives adapter recreation', async () => {
     const storage = createMemoryStorage();
-    const sandbox = { localStorage: storage, console, Math, Date, JSON, String, Number, Boolean, Array, Object, RegExp };
-    sandbox.globalThis = sandbox;
-    const repoFile = path.join(__dirname, '../www/services/persistence/local-storage-repository.js');
-    vm.runInNewContext(fs.readFileSync(repoFile, 'utf8'), sandbox, { filename:'local-storage-repository.js' });
-    const first = sandbox.createLocalStoragePersistence({ storage });
-    first.customers.createCustomer({ id:'cust-3', firstName:'Carla' });
-    const second = sandbox.createLocalStoragePersistence({ storage });
-    assert.strictEqual(second.customers.getCustomerById('cust-3').firstName, 'Carla');
+    const { sandbox } = loadPersistence();
+    const first = sandbox.createAsyncLocalStorageAdapter({ storage });
+    await first.customers.createCustomer({ id:'cust-3', firstName:'Carla' });
+    const second = sandbox.createAsyncLocalStorageAdapter({ storage });
+    assert.strictEqual((await second.customers.getCustomerById('cust-3')).firstName, 'Carla');
   }],
-  ['old storage keys are preserved', () => {
+  ['old storage keys are preserved', async () => {
     const { provider } = loadPersistence();
     assert.strictEqual(provider.keys.appStore, 'miami-trailer-quote-storage-v1');
     assert.strictEqual(provider.keys.theme, 'miami-trailer-quote-theme-v2');
     assert.strictEqual(provider.keys.colorPalette, 'miami-trailer-quote-color-palette-v1');
   }],
-  ['settings repository reads and writes theme and palette', () => {
+  ['settings repository reads and writes theme and palette', async () => {
     const { provider } = loadPersistence();
-    assert.strictEqual(provider.settings.setSetting('theme', 'dark').ok, true);
-    assert.strictEqual(provider.settings.getSetting('theme'), 'dark');
-    assert.strictEqual(provider.settings.setSetting('colorPalette', { preset:'custom', base:{ primary:'#000000' } }).ok, true);
-    assert.strictEqual(provider.settings.getSetting('colorPalette').preset, 'custom');
+    assert.strictEqual((await provider.settings.setSetting('theme', 'dark')).ok, true);
+    assert.strictEqual(await provider.settings.getSetting('theme'), 'dark');
+    assert.strictEqual((await provider.settings.setSetting('colorPalette', { preset:'custom', base:{ primary:'#000000' } })).ok, true);
+    assert.strictEqual((await provider.settings.getSetting('colorPalette')).preset, 'custom');
   }]
 ];
 
-let passed = 0;
-for (const [name, run] of tests) {
-  run();
-  passed += 1;
-  console.log(`ok - ${name}`);
-}
-console.log(`${passed} local storage repository tests passed`);
+(async () => {
+  let passed = 0;
+  for (const [name, run] of tests) {
+    await run();
+    passed += 1;
+    console.log(`ok - ${name}`);
+  }
+  console.log(`${passed} async local storage repository tests passed`);
+})().catch(error => {
+  console.error(error.stack || error.message);
+  process.exit(1);
+});

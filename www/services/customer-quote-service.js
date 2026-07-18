@@ -18,12 +18,12 @@
     return `${prefix}-${Date.now().toString(36)}-${random}`;
   }
 
-  function blankStore() {
-    return root.persistenceProvider?.store?.loadStore?.() || { version: 1, customers: [], quotes: [], counters: { quoteYear: null, quoteSequence: 0 } };
-  }
-
   function localBlankStore() {
     return { version: 1, customers: [], quotes: [], counters: { quoteYear: null, quoteSequence: 0 } };
+  }
+
+  function blankStore() {
+    return localBlankStore();
   }
 
   function demoModeEnabled() {
@@ -60,17 +60,17 @@
     return next;
   }
 
-  function loadStore() {
+  async function loadStore() {
     if (!canPersistRealData()) return demoStore();
-    return activePersistence()?.store?.loadStore?.() || localBlankStore();
+    return await activePersistence()?.store?.loadStore?.() || localBlankStore();
   }
 
-  function saveStore(store) {
+  async function saveStore(store) {
     if (!canPersistRealData()) {
       root.__demoQuoteStore = migrateStore(store);
       return { ok:true, demo:true };
     }
-    return activePersistence()?.store?.saveStore?.(migrateStore(store)) || { ok:false, error:'Persistence provider is unavailable.' };
+    return await activePersistence()?.store?.saveStore?.(migrateStore(store)) || { ok:false, error:'Persistence provider is unavailable.' };
   }
 
   function fullName(customer = {}) {
@@ -130,7 +130,7 @@
     return { quoteNumber:number, store:nextStore };
   }
 
-  function normalizeQuote(input = {}, store = loadStore()) {
+  function normalizeQuote(input = {}, store = localBlankStore()) {
     const createdAt = input.createdAt || nowIso();
     const updatedAt = nowIso();
     const expirationDate = input.expirationDate || new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString();
@@ -185,10 +185,17 @@
     return normalized;
   }
 
+  let writeQueue = Promise.resolve();
+  function enqueueWrite(operation) {
+    const run = writeQueue.then(operation, operation);
+    writeQueue = run.catch(() => {});
+    return run;
+  }
+
   const customerService = {
     validate: validateCustomer,
-    list(options = {}) {
-      const store = loadStore();
+    async list(options = {}) {
+      const store = await loadStore();
       const q = String(options.query || '').toLowerCase();
       return store.customers
         .filter(c => !q || [fullName(c), c.businessName, c.email, c.phone].join(' ').toLowerCase().includes(q))
@@ -199,29 +206,34 @@
           return { ...c, displayName: fullName(c), quoteCount: quotes.length, totalQuotedValue, lastQuoteDate };
         });
     },
-    getById(id) {
-      return loadStore().customers.find(c => c.id === id) || null;
+    async getById(id) {
+      const store = await loadStore();
+      return store.customers.find(c => c.id === id) || null;
     },
-    save(customer) {
+    async save(customer) {
       const validation = validateCustomer(customer, { mode:'draft' });
       if (!validation.ok) return { ok:false, errors:validation.errors };
-      const store = loadStore();
-      const saved = upsertCustomerInStore(store, validation.customer);
-      const result = saveStore(store);
-      return result.ok ? { ok:true, customer:saved } : result;
+      return enqueueWrite(async () => {
+        const store = await loadStore();
+        const saved = upsertCustomerInStore(store, validation.customer);
+        const result = await saveStore(store);
+        return result.ok ? { ok:true, customer:saved } : result;
+      });
     }
   };
 
   const quoteService = {
     statuses: QUOTE_STATUSES,
-    generateQuoteNumber() {
-      const store = loadStore();
-      const generated = generateQuoteNumber(store);
-      saveStore(generated.store);
-      return generated.quoteNumber;
+    async generateQuoteNumber() {
+      return enqueueWrite(async () => {
+        const store = await loadStore();
+        const generated = generateQuoteNumber(store);
+        await saveStore(generated.store);
+        return generated.quoteNumber;
+      });
     },
-    list(options = {}) {
-      const store = loadStore();
+    async list(options = {}) {
+      const store = await loadStore();
       const query = String(options.query || '').toLowerCase();
       const from = options.dateFrom ? new Date(options.dateFrom).getTime() : null;
       const to = options.dateTo ? new Date(options.dateTo).getTime() : null;
@@ -244,50 +256,55 @@
       });
       return rows;
     },
-    getById(id) {
-      return loadStore().quotes.find(q => q.id === id) || null;
+    async getById(id) {
+      const store = await loadStore();
+      return store.quotes.find(q => q.id === id) || null;
     },
-    save(input, options = {}) {
+    async save(input, options = {}) {
       const mode = options.mode || input.status || 'Draft';
       const customerValidation = validateCustomer(input.customer || {}, { mode: mode === 'Draft' ? 'draft' : 'send' });
       if (!customerValidation.ok) return { ok:false, errors:customerValidation.errors };
-      let store = loadStore();
-      const normalized = normalizeQuote({ ...input, customer:customerValidation.customer, status:mode }, store);
-      store = normalized.store;
-      const customer = upsertCustomerInStore(store, normalized.quote.customer);
-      normalized.quote.customer = customer;
-      const idx = store.quotes.findIndex(q => q.id === normalized.quote.id);
-      if (idx >= 0) store.quotes[idx] = { ...store.quotes[idx], ...normalized.quote, createdAt:store.quotes[idx].createdAt, updatedAt:nowIso() };
-      else store.quotes.push(normalized.quote);
-      const result = saveStore(store);
-      return result.ok ? { ok:true, quote: idx >= 0 ? store.quotes[idx] : normalized.quote } : result;
+      return enqueueWrite(async () => {
+        let store = await loadStore();
+        const normalized = normalizeQuote({ ...input, customer:customerValidation.customer, status:mode }, store);
+        store = normalized.store;
+        const customer = upsertCustomerInStore(store, normalized.quote.customer);
+        normalized.quote.customer = customer;
+        const idx = store.quotes.findIndex(q => q.id === normalized.quote.id);
+        if (idx >= 0) store.quotes[idx] = { ...store.quotes[idx], ...normalized.quote, createdAt:store.quotes[idx].createdAt, updatedAt:nowIso() };
+        else store.quotes.push(normalized.quote);
+        const result = await saveStore(store);
+        return result.ok ? { ok:true, quote: idx >= 0 ? store.quotes[idx] : normalized.quote } : result;
+      });
     },
-    update(id, patch) {
-      const existing = quoteService.getById(id);
+    async update(id, patch) {
+      const existing = await quoteService.getById(id);
       if (!existing) return { ok:false, error:'Quote not found.' };
-      return quoteService.save({ ...existing, ...patch, id }, { mode: patch.status || existing.status });
+      return await quoteService.save({ ...existing, ...patch, id }, { mode: patch.status || existing.status });
     },
-    duplicate(id) {
-      const existing = quoteService.getById(id);
+    async duplicate(id) {
+      const existing = await quoteService.getById(id);
       if (!existing) return { ok:false, error:'Quote not found.' };
       const copy = clone(existing);
       delete copy.id;
       delete copy.quoteNumber;
       copy.status = 'Draft';
       copy.notes = [copy.notes, 'Duplicated quote.'].filter(Boolean).join('\n');
-      return quoteService.save(copy, { mode:'Draft' });
+      return await quoteService.save(copy, { mode:'Draft' });
     },
-    delete(id) {
+    async delete(id) {
       if (!canRunDestructiveActions()) return { ok:false, error:root.demoGuards?.message?.('Deleting quotes') || 'Deleting quotes is disabled in demo mode.' };
-      const store = loadStore();
-      const before = store.quotes.length;
-      store.quotes = store.quotes.filter(q => q.id !== id);
-      if (store.quotes.length === before) return { ok:false, error:'Quote not found.' };
-      return saveStore(store);
+      return enqueueWrite(async () => {
+        const store = await loadStore();
+        const before = store.quotes.length;
+        store.quotes = store.quotes.filter(q => q.id !== id);
+        if (store.quotes.length === before) return { ok:false, error:'Quote not found.' };
+        return await saveStore(store);
+      });
     },
-    changeStatus(id, status) {
+    async changeStatus(id, status) {
       if (!QUOTE_STATUSES.includes(status)) return { ok:false, error:'Invalid quote status.' };
-      return quoteService.update(id, { status });
+      return await quoteService.update(id, { status });
     },
     _loadStore: loadStore,
     _saveStore: saveStore,
