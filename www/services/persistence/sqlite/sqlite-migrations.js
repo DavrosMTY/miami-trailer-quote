@@ -60,7 +60,9 @@
       const expected = migrations.find(item => item.version === row.version);
       if (!expected || row.name !== expected.name || row.checksum !== checksum(expected)) throw new Error(`MIGRATION_CHECKSUM_MISMATCH:${row.version}`);
     }
-    for (const migration of migrations.filter(item => !applied.some(row => row.version === item.version)).sort((a, b) => a.version - b.version)) {
+    const pending = migrations.filter(item => !applied.some(row => row.version === item.version)).sort((a, b) => a.version - b.version);
+    if (applied.length && pending.length && db.backupService) await db.backupService.createBackup({ type: 'pre_migration', reason: 'schema_upgrade' });
+    for (const migration of pending) {
       await db.transaction(async tx => {
         for (const statement of migration.statements) await tx.execute(statement);
         await tx.execute('INSERT INTO schema_migrations (version, name, checksum, applied_at) VALUES ($1, $2, $3, $4)', [migration.version, migration.name, checksum(migration), new Date().toISOString()]);

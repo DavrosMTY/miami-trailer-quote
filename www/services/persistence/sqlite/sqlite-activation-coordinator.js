@@ -103,6 +103,7 @@
           transition(STATES.IMPORT_REQUIRED, true, false, RECOMMENDATIONS.KEEP_LOCALSTORAGE, { fingerprint: source.rawFingerprint, customers: source.customers.length, quotes: source.quotes.length });
           if (plan.conflicts?.length || plan.errors?.length) throw new Error('import_conflict');
           transition(STATES.IMPORT_RUNNING, true, false, RECOMMENDATIONS.KEEP_LOCALSTORAGE, { runId: plan.runId });
+          if (database.backupService) await database.backupService.createBackup({ type: 'pre_import', reason: 'localstorage_import' });
           await importer.executeImport(plan);
         } else if (plan.status !== 'already_imported' && (source.theme != null || source.palette != null)) {
           await importer.executeImport(plan);
