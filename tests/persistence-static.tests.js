@@ -7,6 +7,7 @@ const allowedFiles = new Set([
   path.normalize('www/index.html'),
   path.normalize('www/services/persistence/local-storage-repository.js'),
   path.normalize('scripts/tauri-cdp-smoke.js')
+  ,path.normalize('scripts/tauri-sqlite-import-smoke.js')
 ]);
 
 function walk(dir) {
