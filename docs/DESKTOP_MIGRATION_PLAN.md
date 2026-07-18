@@ -88,3 +88,6 @@ Desktop startup now gates service access on the active provider selector. Produc
 # Pre-operation protection
 
 Existing databases receive `pre_migration` before a pending schema migration and `pre_import` before localStorage import. Fresh installs with no applied schema do not create meaningless empty backups. Future destructive migrations must use the same service and abort if backup creation fails.
+# Persistence recovery gate
+
+El arranque desktop debe resolver la inspección pre-open antes de permitir migraciones o escrituras. La desaparición posterior de SQLite nunca autoriza fallback escribible silencioso a localStorage.

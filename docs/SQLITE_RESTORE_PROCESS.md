@@ -13,3 +13,6 @@ Restore is coordinated by the service and Rust boundary:
 9. Release the lock in `finally`/RAII.
 
 If replacement or verification fails, the rollback file is restored. A failure that cannot guarantee consistency returns `manual_review_required`; the app must not silently use localStorage.
+# Missing-database restore
+
+Cuando el archivo fuente no existe, restore no intenta crear `pre_restore`. La recuperación automática solo es elegible con política explícita y todas las verificaciones descritas en `SQLITE_MISSING_DATABASE_RECOVERY.md`.

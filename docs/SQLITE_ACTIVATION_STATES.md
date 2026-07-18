@@ -17,4 +17,7 @@ Every state contains `code`, ISO `timestamp`, `recoverable`, `userActionRequired
 | `blocked_incompatible_schema` | Future schema or checksum mismatch blocks activation. |
 
 Ready requires compatible migrations, no abandoned run, matching business counts/IDs/quote numbers/totals, valid counters and settings, and no fatal conflict. Ready-with-warnings permits only documented recoverable warnings. Schema incompatibility, incomplete runs, verification mismatches, fatal conflicts, or an inaccessible database are blocked/fallback outcomes.
+# Recovery states
+
+Estados productivos añadidos: `new_install_initializing`, `recovery_required`, `restore_in_progress`, `manual_review_required` y `blocked_incompatible_schema`; el estado estable continúa siendo `sqlite_active`.
 

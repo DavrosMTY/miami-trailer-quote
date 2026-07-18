@@ -89,3 +89,6 @@ The 3D.5B QA correction separates four contexts: isolated importer, activation g
 # Phase 3D.6 status
 
 SQLite backup, validation, restore, recovery classification, retention, isolated QA, and pre-migration/pre-import hooks are implemented on `feature/sqlite-backup-recovery`. White-label, updater, PDF, localization, and licensing remain out of scope.
+# Recovery hardening closure
+
+La detección pre-open, identidad de instalación, política de restore y readiness CDP cierran la fase SQLite 3D.6B. White-label queda fuera de este cambio.
