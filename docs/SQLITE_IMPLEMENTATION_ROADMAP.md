@@ -1,0 +1,73 @@
+# SQLite Implementation Roadmap
+
+Date: 2026-07-18
+
+Each phase is a separate reviewable task. No phase is implemented here.
+
+## 3D.2 — Minimal plugin installation and proof
+
+**Objective:** install the official Tauri SQL plugin with least privilege and prove a fixed app-data SQLite connection in development and installed Windows builds without changing the active provider.
+
+**Expected files:** `package.json`, lockfile, `src-tauri/Cargo.toml`, Cargo lockfile, Rust plugin initialization, capability JSON, a narrowly scoped connection probe, and phase-specific tests/docs. No production repository.
+
+**Validation:** plugin version compatibility; generated permission inspection; path assertion; create/open/close disposable test DB only; dev/release/NSIS smoke; no arbitrary path; current 56+ checks remain green.
+
+**Approval:** fixed path works per user and capability is minimal while LocalStorage remains active.
+
+**Risks:** Tauri permission identifiers/version drift, installer-only path behavior, bundling mismatch.
+
+## 3D.3 — Migrations and SQLite repositories
+
+**Objective:** implement migration runner, schema, customer/quote/settings repositories, money boundary, counter transaction, and contract parity while provider remains opt-in/test-only.
+
+**Expected files:** versioned SQL resources/manifest, migration runner, SQLite repository modules, mapping utilities, repository contract tests, fixture database helpers.
+
+**Validation:** migration atomicity/checksums; fresh and upgrade paths; FK/integrity checks; repository parity; quote-number concurrency; exact cents; query-plan/index tests; rollback-from-backup simulation.
+
+**Approval:** all repository contracts and invariants pass with no UI/runtime default change.
+
+**Risks:** mixed quote shapes, double rounding, JSON/column drift, SQLite locking.
+
+## 3D.4 — LocalStorage to SQLite importer
+
+**Objective:** implement automatic, idempotent, non-destructive transactional import and redacted verification report.
+
+**Expected files:** importer/orchestrator, legacy/v2 normalizers, fingerprint/report utilities, test fixtures for corrupt/duplicate/partial data, import UI/status only if minimally required.
+
+**Validation:** every policy case in `SQLITE_MIGRATION_STRATEGY.md`; repeat import; crash/failure injection; exact counts/IDs/numbers/totals/hashes; no source deletion; PII-free logs.
+
+**Approval:** representative real-data copies import with zero rejection and explainable warnings; rollback verified.
+
+**Risks:** unobserved legacy variants, invalid dates/money, large payload memory, accidental repricing.
+
+## 3D.5 — Provider activation and QA
+
+**Objective:** add the provider state machine and atomically activate SQLite only after migration/import verification.
+
+**Expected files:** provider selector/state store, initialization/recovery controller, targeted UI status/error surface, integration/smoke tests, updated architecture docs.
+
+**Validation:** clean install, existing-user upgrade, interrupted startup, unavailable DB, incompatible/newer schema, post-cutover failure, multi-launch locking; dev/release/NSIS and full regression suite.
+
+**Approval:** SQLite is sole writer after cutover; LocalStorage is read-only backup; no silent stale fallback or permanent dual-write.
+
+**Risks:** startup loops, divergent writes, unsafe fallback, installed-profile LocalStorage visibility.
+
+## 3D.6 — Backup, recovery, and closure
+
+**Objective:** implement verified backup retention, restore/recovery UX and operational documentation, then close the migration window safely.
+
+**Expected files:** narrowly scoped backup service/permissions, manifest/retention utilities, recovery controller/UI, restore tests, support/runbook docs, optional export contract.
+
+**Validation:** live-WAL-safe backup; hash/integrity verification; disk-full/locked-file tests; atomic restore; quarantine; retention; uninstall/update manual QA; PII redaction.
+
+**Approval:** recovery drill succeeds on installed Windows build and retention/security policy has owner sign-off.
+
+**Risks:** backup corruption, overly broad filesystem permission, disk consumption, users mistaking uninstall for secure deletion.
+
+## Cross-phase gates
+
+- Never change prices, calculations, PDF, updater, languages, UI design, or attachments as part of SQLite work.
+- One active writer only.
+- Preserve historical snapshots; never rebuild old quotes from live catalog data.
+- Each phase ships its own rollback and installed-app validation evidence.
+- Human approvals listed in `SQLITE_ARCHITECTURE.md` must be resolved before provider activation.

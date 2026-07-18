@@ -1,5 +1,7 @@
 # Desktop Migration Plan
 
+> SQLite design update (2026-07-18): persistence implementation is split into phases 3D.2-3D.6 in `SQLITE_IMPLEMENTATION_ROADMAP.md`. The database is designed for the per-user Tauri app-data directory; no SQLite runtime work is included in the design phase.
+
 ## Current Phase
 
 This phase adds a minimal Tauri 2 desktop wrapper around the existing `www/` frontend.

@@ -29,6 +29,8 @@ UI
 
 SQLite is not implemented in this phase.
 
+The SQLite design phase selects `appDataDir()/miami-trailer-quote.db`, a hybrid relational/snapshot schema, integer cents, incremental checked migrations, and one-time verified import with atomic cutover. See `SQLITE_ARCHITECTURE.md` and the linked SQLite design documents. These decisions do not change the active provider.
+
 Quote records saved after `feature/quote-domain-model-v2` retain the current legacy fields and add `schemaVersion: 2` plus `domainModel`.
 
 ## Active Provider
@@ -116,6 +118,8 @@ Future SQLite work should:
 - Implement a SQLite repository behind the existing async contract.
 - Keep LocalStorage as migration source and fallback until validated.
 - Avoid adding parallel sync APIs.
+- Use the provider states `localStorage`, `sqlite_initializing`, `sqlite_active`, `sqlite_failed_fallback`, and `migration_required`.
+- Keep a single writer: no permanent dual-write and no silent fallback to stale LocalStorage after SQLite-only writes.
 
 ## Storage Inventory
 

@@ -20,26 +20,31 @@ UI -> Async services -> Async repository contracts -> SQLite repository
 
 without rewriting the UI-facing `customerService` and `quoteService` persistence contracts again.
 
-## Recommended Next SQLite Steps
+## Approved Next SQLite Steps
 
-1. Add Tauri SQL plugin only in the SQLite phase.
-2. Create SQLite schema for customers, quotes, quote counters, and settings.
-3. Preserve raw quote snapshot JSON for historical quote accuracy.
-4. Add one-time migration from `miami-trailer-quote-storage-v1`.
-5. Add backup/export before migration.
-6. Add rollback documentation.
-7. Add tests comparing LocalStorage adapter and SQLite repository behavior.
-8. Validate migration in dev, release smoke, and installer-installed app.
+The detailed sequence is defined in `SQLITE_IMPLEMENTATION_ROADMAP.md`:
 
-## Suggested Tables
+1. 3D.2: minimal official Tauri SQL plugin and fixed app-data path proof.
+2. 3D.3: schema migrations and SQLite repositories.
+3. 3D.4: transactional LocalStorage importer and verification report.
+4. 3D.5: atomic provider activation and installed-app QA.
+5. 3D.6: backup, restore, recovery, and closure.
+
+## Designed Tables
 
 - `customers`
 - `quotes`
+- `quote_line_items`
+- `quote_adjustments`
+- `quote_attachments_metadata` (contract only)
 - `quote_counters`
 - `settings`
-- `migration_log`
+- `schema_migrations`
+- `app_metadata`
+- `data_imports`
+- `migration_events`
 
-Quote rows should include a JSON snapshot column until the model is normalized safely.
+Quote rows use a deliberate hybrid model: relational identity, status, timestamps, totals, customer relation, line items, and adjustments; JSON for immutable variable snapshots and the complete domain-model compatibility envelope.
 
 Use Quote Domain Model v2 as the source snapshot for that column. Do not infer historical prices from the live catalog during migration.
 
@@ -61,9 +66,11 @@ Use Quote Domain Model v2 as the source snapshot for that column. Do not infer h
 - Notes.
 - Terms.
 
-## Risks
+## Design References and Remaining Risks
 
-- SQLite location and permissions are not defined yet.
+Definitive decisions are in `SQLITE_ARCHITECTURE.md`, `SQLITE_SCHEMA_DESIGN.md`, `SQLITE_MIGRATION_STRATEGY.md`, `SQLITE_BACKUP_ROLLBACK.md`, and `SQLITE_SECURITY_MODEL.md`.
+
+- Installed-Windows QA must confirm Tauri app-data path and exact generated plugin permission identifiers.
 - Historical quotes may depend on catalog state unless snapshots are treated as authoritative.
 - Browser `localStorage` profiles are user/profile specific.
 - Invalid JSON recovery should not silently delete recoverable records.
