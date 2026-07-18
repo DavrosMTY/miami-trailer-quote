@@ -2,55 +2,37 @@
 
 ## Current State
 
-The active repositories and services are synchronous because the existing UI calls them synchronously in many places.
+The active UI persistence paths, services, and provider contracts are now async.
 
 SQLite is not implemented in this phase.
 
-## Options
+Current path:
 
-### A. Convert all methods to Promise now
+```text
+UI -> Async services -> Async repository contracts -> Async LocalStorage adapter -> LocalStorage repository
+```
 
-Pros:
+## Completed
 
-- Directly matches future SQLite/Tauri SQL APIs.
+- Added `www/services/persistence/async-local-storage-adapter.js`.
+- Updated `persistence-provider.js` to expose the async adapter.
+- Updated customer and quote service persistence methods to return Promises.
+- Updated UI persistence call sites to use async service calls.
+- Updated repository and service tests for async contracts.
+- Updated CDP smoke persistence calls to await async services.
 
-Cons:
+## Remaining Migration Work
 
-- High blast radius across UI.
-- Requires changing many render and save paths.
-- Easy to create race conditions before SQLite exists.
+1. Add a SQLite repository implementing the same async contract.
+2. Add migration from `miami-trailer-quote-storage-v1`.
+3. Add repository parity tests between LocalStorage adapter and SQLite.
+4. Add backup and rollback steps before production migration.
+5. Remove LocalStorage write usage only after SQLite migration is stable.
 
-### B. Create an async adapter temporary layer
+## Contract Rule
 
-Pros:
-
-- Lets SQLite work start behind a stable boundary.
-- Allows service-by-service migration.
-- Keeps current UI stable until the async phase is explicit.
-
-Cons:
-
-- Temporary dual path requires discipline and tests.
-
-### C. Maintain double sync/async interfaces long-term
-
-Pros:
-
-- Maximum compatibility.
-
-Cons:
-
-- Higher maintenance.
-- Easy for callers to choose the wrong path.
+Do not add new synchronous customer, quote, counter, or settings persistence calls. New persistence work should target the async provider contract.
 
 ## Recommendation
 
-Use option B in the next persistence phase.
-
-Recommended sequence:
-
-1. Add async repository interfaces alongside the documented contracts.
-2. Add async service methods with explicit names, such as `saveAsync`, only where needed.
-3. Keep current sync methods until each UI route is migrated.
-4. Add SQLite repository behind the async interface.
-5. Remove sync write paths only after the UI and tests are fully migrated.
+Proceed to SQLite only after this branch is committed and smoke/build validation remains green.

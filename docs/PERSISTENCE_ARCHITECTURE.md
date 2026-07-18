@@ -2,18 +2,19 @@
 
 Date: 2026-07-17
 
-Branch: `feature/persistence-abstraction`
+Branch: `feature/async-persistence-contracts`
 
 ## Objective
 
-The app now separates customer, quote, and simple settings persistence from direct `localStorage` access.
+The app separates customer, quote, and simple settings persistence from direct `localStorage` access and exposes async contracts to the UI services.
 
 Current architecture:
 
 ```text
 UI
--> Services
--> Repository contracts
+-> Async services
+-> Async repository contracts
+-> Async LocalStorage adapter
 -> LocalStorage repository
 ```
 
@@ -21,8 +22,8 @@ Future architecture:
 
 ```text
 UI
--> Services
--> Repository contracts
+-> Async services
+-> Async repository contracts
 -> SQLite repository
 ```
 
@@ -50,6 +51,12 @@ LocalStorage implementation:
 www/services/persistence/local-storage-repository.js
 ```
 
+Async adapter:
+
+```text
+www/services/persistence/async-local-storage-adapter.js
+```
+
 The provider exposes:
 
 - `store`
@@ -58,6 +65,8 @@ The provider exposes:
 - `settings`
 - `keys`
 - `errors`
+- `isAsync`
+- `capabilities`
 
 ## Repository Contracts
 
@@ -93,18 +102,20 @@ The provider exposes:
 
 ## API Shape Decision
 
-The repository methods are synchronous in this phase.
+The repository methods exposed by `persistenceProvider` are async in this phase.
 
 Reason:
 
-- The existing UI and services call `customerService` and `quoteService` synchronously in many places.
-- Changing the service API to Promises now would create broad UI risk unrelated to persistence abstraction.
-- The repository boundary is now explicit, so a later SQLite phase can introduce an async adapter deliberately.
+- Tauri SQLite APIs are async.
+- UI persistence paths now use `await` for customer, quote, and settings operations.
+- The LocalStorage implementation remains reusable through an async adapter.
+- A later SQLite phase can replace the adapter without changing the public UI service contract again.
 
-Future SQLite work should either:
+Future SQLite work should:
 
-- Convert services to async in a dedicated phase, or
-- Add a compatibility adapter while the UI is migrated route by route.
+- Implement a SQLite repository behind the existing async contract.
+- Keep LocalStorage as migration source and fallback until validated.
+- Avoid adding parallel sync APIs.
 
 ## Storage Inventory
 

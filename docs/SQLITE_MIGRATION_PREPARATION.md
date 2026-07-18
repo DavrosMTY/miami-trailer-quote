@@ -9,27 +9,27 @@ SQLite is intentionally not implemented in this phase.
 The app now has an explicit persistence provider:
 
 ```text
-UI -> Services -> Repository contracts -> LocalStorage repository
+UI -> Async services -> Async repository contracts -> Async LocalStorage adapter -> LocalStorage repository
 ```
 
 A later phase can add:
 
 ```text
-SQLite repository
+UI -> Async services -> Async repository contracts -> SQLite repository
 ```
 
-without rewriting the UI-facing `customerService` and `quoteService` contracts immediately.
+without rewriting the UI-facing `customerService` and `quoteService` persistence contracts again.
 
 ## Recommended Next SQLite Steps
 
-1. Decide whether service APIs become async.
-2. Add Tauri SQL plugin only in the SQLite phase.
-3. Create SQLite schema for customers, quotes, quote counters, and settings.
-4. Preserve raw quote snapshot JSON for historical quote accuracy.
-5. Add one-time migration from `miami-trailer-quote-storage-v1`.
-6. Add backup/export before migration.
-7. Add rollback documentation.
-8. Add tests comparing LocalStorage and SQLite repository behavior.
+1. Add Tauri SQL plugin only in the SQLite phase.
+2. Create SQLite schema for customers, quotes, quote counters, and settings.
+3. Preserve raw quote snapshot JSON for historical quote accuracy.
+4. Add one-time migration from `miami-trailer-quote-storage-v1`.
+5. Add backup/export before migration.
+6. Add rollback documentation.
+7. Add tests comparing LocalStorage adapter and SQLite repository behavior.
+8. Validate migration in dev, release smoke, and installer-installed app.
 
 ## Suggested Tables
 
@@ -63,7 +63,7 @@ Use Quote Domain Model v2 as the source snapshot for that column. Do not infer h
 
 ## Risks
 
-- Existing services are synchronous.
+- SQLite location and permissions are not defined yet.
 - Historical quotes may depend on catalog state unless snapshots are treated as authoritative.
 - Browser `localStorage` profiles are user/profile specific.
 - Invalid JSON recovery should not silently delete recoverable records.

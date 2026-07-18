@@ -5,6 +5,7 @@ Date: 2026-07-17
 ## Files
 
 - `www/services/persistence/local-storage-repository.js`
+- `www/services/persistence/async-local-storage-adapter.js`
 - `www/services/persistence/persistence-provider.js`
 
 ## Active Implementation
@@ -22,6 +23,15 @@ miami-trailer-quote-storage-v1
 ```
 
 No data migration is required for existing browser/Tauri profiles.
+
+The provider exposes LocalStorage through async contracts:
+
+```js
+window.persistenceProvider.isAsync === true
+window.persistenceProvider.providerType === 'async-localStorage-adapter'
+```
+
+The concrete repository remains synchronous internally, but callers should not depend on that detail.
 
 ## Store Shape
 
@@ -77,3 +87,14 @@ Future options:
 - Remove server mode after desktop persistence is mature.
 - Convert JSON files into one-time import tools.
 - Keep them only as development utilities with clear warnings.
+
+## Async Adapter
+
+`async-local-storage-adapter.js` wraps these repository groups:
+
+- `store`
+- `customers`
+- `quotes`
+- `settings`
+
+Each public method returns a Promise. This keeps the current LocalStorage data intact while preparing the app for a future SQLite repository.
