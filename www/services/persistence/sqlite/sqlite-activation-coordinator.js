@@ -8,7 +8,8 @@
   const STATES = Object.freeze({
     UNINITIALIZED: 'uninitialized', SQLITE_INITIALIZING: 'sqlite_initializing', MIGRATION_REQUIRED: 'migration_required',
     IMPORT_REQUIRED: 'import_required', IMPORT_RUNNING: 'import_running', VERIFICATION_RUNNING: 'verification_running',
-    SQLITE_READY: 'sqlite_ready', SQLITE_ACTIVE: 'sqlite_active', SQLITE_FAILED: 'sqlite_failed',
+    SQLITE_READY: 'sqlite_ready', SQLITE_ACTIVE: 'sqlite_active', SQLITE_FAILED: 'sqlite_failed', NEW_INSTALL_INITIALIZING: 'new_install_initializing',
+    RECOVERY_REQUIRED: 'recovery_required', RESTORE_IN_PROGRESS: 'restore_in_progress',
     LOCALSTORAGE_FALLBACK: 'localstorage_fallback', BLOCKED_INCOMPATIBLE_SCHEMA: 'blocked_incompatible_schema',
     BLOCKED: 'blocked', MANUAL_REVIEW_REQUIRED: 'manual_review_required'
   });
@@ -26,7 +27,9 @@
       importerApi: options.importerApi || root.sqliteLocalStorageImporter,
       storage: options.storage || root.localStorage,
       isTauri: options.isTauri || (() => Boolean(root.__TAURI__?.core?.invoke)),
-      logger: options.logger || root.console
+      logger: options.logger || root.console,
+      inspectPersistence: options.inspectPersistence || (async request => root.__TAURI__?.core?.invoke ? root.__TAURI__.core.invoke('sqlite_recovery_inspect', { request }) : { code:'new_install_allowed', recoverable:true, providerRecommendation:'initialize_sqlite', backupAvailability:false, userActionRequired:false, metadata:{ testBoundary:true } }),
+      markActivated: options.markActivated || (async request => root.__TAURI__?.core?.invoke ? root.__TAURI__.core.invoke('sqlite_recovery_mark_activated', request) : undefined)
     };
     let database = null;
     let importer = null;
@@ -46,6 +49,8 @@
     function reasonFor(error, fallback) {
       const message = String(error?.message || error);
       if (/INCOMPATIBLE_SCHEMA|CHECKSUM_MISMATCH/.test(message)) return 'incompatible_schema';
+      const recovery = ['restore_available','missing_database_blocked','corrupt_database','manual_review_required'].find(code => message.includes(code));
+      if (recovery) return recovery;
       const controlled = ERROR_CODES.find(code => message.includes(code));
       if (controlled) return controlled;
       return fallback;
@@ -64,12 +69,16 @@
     async function initializeSqlitePersistence({ qa = false } = {}) {
       if (!dependencies.isTauri() && !options.allowNonTauri) throw new Error('sqlite_unavailable');
       const databaseUrl = qa ? QA_DATABASE_URL : DATABASE_URL;
+      const inspected = dependencies.importerApi.inspectLegacyStorage ? dependencies.importerApi.inspectLegacyStorage(dependencies.storage) : { rawFingerprint:null };
+      const recovery = await dependencies.inspectPersistence({ db:databaseUrl, sourceFingerprint:null, activationEvidence:root.persistenceProviderState?.code === STATES.SQLITE_ACTIVE });
+      if (!['new_install_allowed','existing_database'].includes(recovery.code)) { const error=new Error(recovery.code); error.recoveryDecision=recovery; throw error; }
+      if (recovery.code === 'new_install_allowed') transition(STATES.NEW_INSTALL_INITIALIZING, true, false, RECOMMENDATIONS.KEEP_LOCALSTORAGE, recovery.metadata);
       database = dependencies.createDatabase(databaseUrl);
       const opened = await database.open();
       if (!opened?.ok) throw new Error('sqlite_unavailable');
       const migrations = await dependencies.migrations.applyMigrations(database);
       importer = dependencies.importerApi.createImporter({ storage: dependencies.storage, database });
-      return { databaseUrl, migrations };
+      return { databaseUrl, migrations, recovery };
     }
     async function verifySqliteReadiness(source, plan) {
       transition(STATES.VERIFICATION_RUNNING, true, false, RECOMMENDATIONS.KEEP_LOCALSTORAGE, { fingerprint: source.rawFingerprint });
@@ -112,16 +121,18 @@
         if (!verification.ok) throw new Error(verification.reason || 'verification_failed');
         const warnings = Number(plan.warnings?.length || 0);
         await writeMetadata({ persistence_provider_target: 'sqlite', sqlite_activation_status: warnings ? 'ready_with_warnings' : 'ready', sqlite_activation_version: ACTIVATION_VERSION, last_successful_import_run_id: plan.runId || null, last_verification_at: now(), source_storage_fingerprint: source.rawFingerprint, fallback_reason: null, activation_attempt_count: attempts });
+        await dependencies.markActivated({ db: initialized.databaseUrl, sourceFingerprint: source.rawFingerprint || null });
         return transition(config.qa ? STATES.SQLITE_ACTIVE : STATES.SQLITE_READY, true, false, RECOMMENDATIONS.USE_SQLITE, { databaseUrl: initialized.databaseUrl, fingerprint: source.rawFingerprint, verification: clone(verification), warnings, qa: Boolean(config.qa), activeProvider: root.persistenceProvider?.type || null });
       } catch (error) {
         const reason = reasonFor(error, 'sqlite_unavailable');
         const incompatible = reason === 'incompatible_schema';
-        const manual = ['verification_failed','import_conflict','abandoned_import_run'].includes(reason);
+        const manual = ['verification_failed','import_conflict','abandoned_import_run','restore_available','missing_database_blocked','corrupt_database','manual_review_required'].includes(reason);
         const blocked = incompatible || reason === 'migration_failed';
         try { if (database) await writeMetadata({ persistence_provider_target: 'localStorage', sqlite_activation_status: 'blocked', sqlite_activation_version: ACTIVATION_VERSION, fallback_reason: reason, activation_attempt_count: attempts }); } catch (_) {}
         diagnostics.push({ code: reason, timestamp: now() });
         if (options.captureTechnicalCause) options.captureTechnicalCause(safeError(error));
-        return transition(incompatible ? STATES.BLOCKED_INCOMPATIBLE_SCHEMA : manual ? STATES.MANUAL_REVIEW_REQUIRED : blocked ? STATES.BLOCKED : STATES.LOCALSTORAGE_FALLBACK, !blocked && !manual, blocked || manual, manual ? RECOMMENDATIONS.MANUAL_REVIEW : blocked ? RECOMMENDATIONS.BLOCK_STARTUP : RECOMMENDATIONS.KEEP_LOCALSTORAGE, { reason, attempt: attempts });
+        const recoveryRequired = ['restore_available','missing_database_blocked','corrupt_database'].includes(reason);
+        return transition(incompatible ? STATES.BLOCKED_INCOMPATIBLE_SCHEMA : recoveryRequired ? STATES.RECOVERY_REQUIRED : manual ? STATES.MANUAL_REVIEW_REQUIRED : blocked ? STATES.BLOCKED : STATES.LOCALSTORAGE_FALLBACK, !blocked && !manual, blocked || manual, manual ? RECOMMENDATIONS.MANUAL_REVIEW : blocked ? RECOMMENDATIONS.BLOCK_STARTUP : RECOMMENDATIONS.KEEP_LOCALSTORAGE, { reason, attempt: attempts, recoveryDecision:error?.recoveryDecision ? clone(error.recoveryDecision) : undefined });
       } finally {
         if (database) { try { await database.close(); } catch (_) {} }
         database = null; importer = null;

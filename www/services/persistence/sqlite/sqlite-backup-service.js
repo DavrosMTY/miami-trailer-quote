@@ -14,7 +14,7 @@
     async function createBackup(options = {}) { const type=options.type||'manual'; if(!TYPES.includes(type)) throw new Error('invalid_backup_type'); return operation(type,()=>invoke('sqlite_backup_create',{request:{db,backupType:type,reason:safeReason(options.reason),appVersion,restorePoint:Boolean(options.restorePoint)}})); }
     const listBackups = () => invoke('sqlite_backup_list',{db});
     const validateBackup = id => operation('validate',()=>invoke('sqlite_backup_validate',{db,id}));
-    async function restoreBackup(id) { await createBackup({type:'pre_restore',reason:'before_restore'}); return operation('restore',()=>invoke('sqlite_backup_restore',{db,id})); }
+    async function restoreBackup(id, options={}) { if (!options.missingDatabase) await createBackup({type:'pre_restore',reason:'before_restore'}); return operation('restore',()=>invoke('sqlite_backup_restore',{db,id})); }
     const deleteBackup = id => operation('delete',()=>invoke('sqlite_backup_delete',{db,id}));
     async function applyRetentionPolicy(config = {}) { const keep=Number.isInteger(config.keepAutomatic)?config.keepAutomatic:5; const rows=await listBackups(); const valid=rows.filter(x=>x.status==='valid'||x.status==='restored'); const newestValid=valid[0]?.id; const automatic=rows.filter(x=>AUTO.has(x.backupType)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)); const deletable=automatic.slice(keep).filter(x=>x.id!==newestValid&&!x.restorePoint); const deleted=[]; for(const row of deletable){await deleteBackup(row.id);deleted.push(row.id)} return {ok:true,kept:rows.length-deleted.length,deleted}; }
     function getBackupDiagnostics(){return clone({active,events:events.slice(-50)});}

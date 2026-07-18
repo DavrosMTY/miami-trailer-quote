@@ -6,7 +6,7 @@
     SQLITE_ACTIVE: 'sqlite_active',
     LOCALSTORAGE_FALLBACK: 'localstorage_fallback',
     BLOCKED: 'blocked',
-    MANUAL_REVIEW_REQUIRED: 'manual_review_required'
+    MANUAL_REVIEW_REQUIRED: 'manual_review_required', RECOVERY_REQUIRED: 'recovery_required'
   });
   const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
   const QA_DATABASE_URL = 'sqlite:miami-trailer-quote-provider-active-qa.sqlite3';
@@ -69,7 +69,8 @@
         }
         const manual = recommendation === 'require_manual_review';
         activeProvider = null;
-        publish(manual ? STATES.MANUAL_REVIEW_REQUIRED : STATES.BLOCKED, false, prepared?.metadata?.reason || (manual ? 'manual_review_required' : 'activation_blocked'), recommendation);
+        const recovery = ['restore_available','missing_database_blocked','corrupt_database'].includes(prepared?.metadata?.reason);
+        publish(recovery ? STATES.RECOVERY_REQUIRED : manual ? STATES.MANUAL_REVIEW_REQUIRED : STATES.BLOCKED, false, prepared?.metadata?.reason || (manual ? 'manual_review_required' : 'activation_blocked'), recommendation);
         throw new Error(manual ? 'manual_review_required' : 'activation_blocked');
       })();
       return initialization;

@@ -115,7 +115,7 @@ fn dirs(app: &AppHandle, db: &str) -> Result<(PathBuf, PathBuf), String> {
         .path()
         .app_config_dir()
         .map_err(|_| "app_data_unavailable")?;
-    let backups = root.join(if name.contains("backup-qa") {
+    let backups = root.join(if name.contains("-qa.sqlite3") {
         "backups-qa"
     } else {
         "backups"

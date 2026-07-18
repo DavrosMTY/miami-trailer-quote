@@ -3,6 +3,7 @@ use serde_json::Value;
 use sqlx::Executor;
 use tauri::State;
 mod sqlite_backup;
+mod sqlite_recovery;
 
 #[derive(Deserialize)]
 struct TransactionStatement {
@@ -70,6 +71,9 @@ pub fn run() {
             sqlite_backup::sqlite_backup_validate,
             sqlite_backup::sqlite_backup_delete,
             sqlite_backup::sqlite_backup_restore
+            ,sqlite_recovery::sqlite_recovery_inspect
+            ,sqlite_recovery::sqlite_recovery_mark_activated
+            ,sqlite_recovery::sqlite_recovery_qa_remove_database
         ])
         .setup(|app| {
             tauri::WebviewWindowBuilder::new(
