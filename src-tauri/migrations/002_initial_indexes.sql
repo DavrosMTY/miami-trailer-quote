@@ -1,0 +1,10 @@
+CREATE INDEX IF NOT EXISTS idx_customers_business_name ON customers(business_name COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_customers_email ON customers(email COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers(phone);
+CREATE INDEX IF NOT EXISTS idx_quotes_customer_created ON quotes(customer_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_status_updated ON quotes(status, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_created ON quotes(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quote_items_quote ON quote_items(quote_id, sort_order);
+CREATE INDEX IF NOT EXISTS idx_quote_fees_quote ON quote_fees(quote_id);
+CREATE INDEX IF NOT EXISTS idx_quote_discounts_quote ON quote_discounts(quote_id);
+CREATE INDEX IF NOT EXISTS idx_import_runs_state ON import_runs(state);
