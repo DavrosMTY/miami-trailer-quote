@@ -20,6 +20,8 @@
     "app:smoke:sqlite-provider-active:dev": "node scripts/tauri-sqlite-provider-active-smoke.js --dev",
     "app:smoke:sqlite-backup:release": "node scripts/tauri-sqlite-backup-smoke.js",
     "app:smoke:sqlite-backup:dev": "node scripts/tauri-sqlite-backup-smoke.js --dev",
+    "app:smoke:sqlite-recovery-hardening:release": "node scripts/tauri-sqlite-recovery-hardening-smoke.js",
+    "app:smoke:sqlite-recovery-hardening:dev": "node scripts/tauri-sqlite-recovery-hardening-smoke.js --dev",
     "test:quote": "node tests/quote-calculation-engine.tests.js",
     "test:quote-domain": "node tests/quote-domain-model-v2.tests.js",
     "test:services": "node tests/customer-quote-service.tests.js",
@@ -31,7 +33,8 @@
     "test:sqlite-activation": "node tests/sqlite-activation-coordinator.tests.js",
     "test:sqlite-provider-active": "node tests/active-persistence-provider.tests.js && node tests/sqlite-active-service.tests.js",
     "test:sqlite-backup": "node tests/sqlite-backup-service.tests.js",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup"
+    "test:sqlite-recovery": "node tests/sqlite-recovery-policy.tests.js && node tests/smoke-readiness.tests.js",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"

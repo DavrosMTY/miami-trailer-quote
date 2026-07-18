@@ -2,6 +2,7 @@ const assert = require('assert');
 const { spawn, spawnSync } = require('child_process');
 const http = require('http');
 const path = require('path');
+const { waitForAppReadiness } = require('./smoke-readiness.js');
 
 const repoRoot = path.resolve(__dirname, '..');
 const mode = process.argv.includes('--dev') ? 'dev' : 'release';
@@ -132,13 +133,13 @@ async function main() {
 
   let cdp;
   try {
-    const target = await waitForTarget();
-    cdp = connectCdp(target.webSocketDebuggerUrl);
+    const readiness = await waitForAppReadiness({listTargets:()=>fetchJson(`http://127.0.0.1:${port}/json/list`),connect:connectCdp,evaluate,timeoutMs:60000});
+    const target = readiness.target;
+    cdp = readiness.client;
     await cdp.send('Runtime.enable');
     await cdp.send('Network.enable');
     await cdp.send('Page.enable');
-    await cdp.send('Page.reload', { ignoreCache: true });
-    await delay(3500);
+    // The readiness gate already proves the main URL and initialized app.
 
     const url = await evaluate(cdp, 'location.href');
     assert.ok(/^http:\/\/tauri\.localhost\/?/.test(url), `Unexpected URL: ${url}`);
