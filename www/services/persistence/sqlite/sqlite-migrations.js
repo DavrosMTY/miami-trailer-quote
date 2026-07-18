@@ -25,6 +25,18 @@
       'CREATE INDEX IF NOT EXISTS idx_quote_fees_quote ON quote_fees(quote_id)',
       'CREATE INDEX IF NOT EXISTS idx_quote_discounts_quote ON quote_discounts(quote_id)',
       'CREATE INDEX IF NOT EXISTS idx_import_runs_state ON import_runs(state)'
+    ]},
+    { version: 3, name: '003_import_runs_details.sql', statements: [
+      'ALTER TABLE import_runs ADD COLUMN source_version INTEGER',
+      'ALTER TABLE import_runs ADD COLUMN status TEXT',
+      'ALTER TABLE import_runs ADD COLUMN customers_source_count INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE import_runs ADD COLUMN customers_imported_count INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE import_runs ADD COLUMN quotes_source_count INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE import_runs ADD COLUMN quotes_imported_count INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE import_runs ADD COLUMN skipped_count INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE import_runs ADD COLUMN warning_count INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE import_runs ADD COLUMN error_count INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE import_runs ADD COLUMN checksum TEXT'
     ]}
   ]);
   function checksum(migration) {
