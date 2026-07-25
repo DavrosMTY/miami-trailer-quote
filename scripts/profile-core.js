@@ -10,6 +10,7 @@ const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
 const money = require('../www/services/persistence/sqlite/sqlite-money.js');
+const buildIdentity = require('./build-identity.js');
 function safeObject(value, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.getPrototypeOf(value) !== Object.prototype) throw new Error(`${label} must be a JSON object`);
   for (const key of Object.keys(value)) if (['__proto__','prototype','constructor'].includes(key)) throw new Error(`${label} contains unsafe key ${key}`);
@@ -44,7 +45,7 @@ function scanSecrets(value, current = 'profile') {
 function validateProfile(p) {
   safeObject(p, 'profile');
   const errors = [];
-  const required = ['schemaVersion','profileId','companyId','companyName','productName','shortName','appIdentifier','installerName','appDataSubdirectory','databaseFilename','quotePrefix','defaultLocale','supportedLocales','currency','timezone','country','brandingConfig','businessRulesConfig','featuresConfig','contactConfig','assetsDirectory'];
+  const required = ['schemaVersion','profileId','companyId','companyName','productName','shortName','appIdentifier','executableName','bundleName','installerName','installerFilename','appDataSubdirectory','databaseFilename','backupsSubdirectory','recoverySubdirectory','logsSubdirectory','updateChannelPlaceholder','quotePrefix','defaultLocale','supportedLocales','currency','timezone','country','brandingConfig','businessRulesConfig','featuresConfig','contactConfig','assetsDirectory'];
   for (const key of required) if (!own(p,key) || p[key] === '') errors.push(`missing ${key}`);
   if (p.schemaVersion !== SUPPORTED_SCHEMA_VERSION) errors.push(p.schemaVersion > SUPPORTED_SCHEMA_VERSION ? 'future schemaVersion is not supported' : 'unsupported schemaVersion');
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.profileId || '')) errors.push('invalid profileId');
@@ -52,6 +53,8 @@ function validateProfile(p) {
   if (!/^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*){2,}$/.test(p.appIdentifier || '')) errors.push('invalid appIdentifier');
   if (!/^[A-Za-z0-9._-]+\.sqlite3$/.test(p.databaseFilename || '') || /[\/\\]|\.\./.test(p.databaseFilename || '')) errors.push('invalid databaseFilename');
   if (!/^[A-Za-z0-9._-]+$/.test(p.appDataSubdirectory || '') || p.appDataSubdirectory.includes('..')) errors.push('invalid appDataSubdirectory');
+  for (const key of ['backupsSubdirectory','recoverySubdirectory','logsSubdirectory']) if (!/^[A-Za-z0-9._-]+$/.test(p[key] || '') || p[key].includes('..')) errors.push(`invalid ${key}`);
+  try { buildIdentity.resolveBuildIdentity(p); } catch (error) { errors.push(error.message); }
   if (!/^[A-Z0-9]{2,8}$/.test(p.quotePrefix || '')) errors.push('invalid quotePrefix');
   if (!/^[A-Z]{3}$/.test(p.currency || '')) errors.push('invalid currency');
   if (!/^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(p.defaultLocale || '') || !Array.isArray(p.supportedLocales) || !p.supportedLocales.includes(p.defaultLocale)) errors.push('invalid locales');
@@ -104,20 +107,30 @@ function validateCommercial(p) {
 }
 function resolveProfile(profileId) { const p=validateProfile(mergeProfileWithDefaults(loadDefaults(),loadRawProfile(profileId)));validateCommercial(p);return deepFreeze(p); }
 function validateBrandAssets(profile) {
-  const dir=profileDirectory(profile.profileId); const diagnostics=[];
+  const dir=profileDirectory(profile.profileId); const realDir=fs.realpathSync(dir); const diagnostics=[];
   for(const key of ['logo','logoCompact','logoDark','logoLight','appIcon','installerIcon']) {
     const rel=profile.branding[key]; assertSafeRelative(rel,`branding.${key}`);
     const file=path.resolve(dir,rel); if(!file.startsWith(`${dir}${path.sep}`)) throw new Error(`branding.${key} escapes profile directory`);
     if(!fs.existsSync(file)) throw new Error(`Missing branding asset: ${rel}`);
+    const realFile=fs.realpathSync(file);if(!realFile.startsWith(`${realDir}${path.sep}`))throw new Error(`branding.${key} escapes profile directory through symlink`);
     const size=fs.statSync(file).size; if(size<32||size>5*1024*1024) throw new Error(`Invalid branding asset size: ${rel}`);
     diagnostics.push({key,relativePath:rel,size});
   }
   return diagnostics;
 }
 function validateCollisions(ids = listProfiles()) {
-  const fields=['profileId','companyId','appIdentifier','databaseFilename','appDataSubdirectory','quotePrefix','installerName']; const seen={};
+  const fields=['profileId','companyId','appIdentifier','productName','executableName','bundleName','installerName','installerFilename','databaseFilename','appDataSubdirectory','quotePrefix']; const seen={};
   for (const field of fields) seen[field]=new Map();
-  for (const id of ids) { const p=resolveProfile(id); for (const field of fields) { const key=String(p[field]).toLowerCase(); if(seen[field].has(key)) throw new Error(`Profile collision: ${field}=${p[field]} (${seen[field].get(key)}, ${id})`); seen[field].set(key,id); } }
+  for (const field of ['backupsSubdirectory','recoverySubdirectory','logsSubdirectory']) seen[field]=new Map();
+  for (const id of ids) {
+    const p=resolveProfile(id);
+    for (const field of fields) { const key=String(p[field]).toLowerCase(); if(seen[field].has(key)) throw new Error(`Profile collision: ${field}=${p[field]} (${seen[field].get(key)}, ${id})`); seen[field].set(key,id); }
+    for (const field of ['backupsSubdirectory','recoverySubdirectory','logsSubdirectory']) {
+      const key=`${p.appDataSubdirectory}/${p[field]}`.toLowerCase();
+      if(seen[field].has(key)) throw new Error(`Profile collision: ${field}=${key} (${seen[field].get(key)}, ${id})`);
+      seen[field].set(key,id);
+    }
+  }
   return true;
 }
-module.exports={ROOT,PROFILES,SUPPORTED_SCHEMA_VERSION,FEATURE_NAMES,loadDefaults,loadRawProfile,mergeProfileWithDefaults,validateProfile,validateCommercial,resolveProfile,deepFreeze,listProfiles,validateCollisions,scanSecrets,profileDirectory,validateBrandAssets};
+module.exports={ROOT,PROFILES,SUPPORTED_SCHEMA_VERSION,FEATURE_NAMES,loadDefaults,loadRawProfile,mergeProfileWithDefaults,validateProfile,validateCommercial,resolveProfile,deepFreeze,listProfiles,validateCollisions,scanSecrets,profileDirectory,validateBrandAssets,resolveBuildIdentity:buildIdentity.resolveBuildIdentity,getStorageLayout:buildIdentity.getStorageLayout};

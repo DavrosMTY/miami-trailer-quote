@@ -10,6 +10,16 @@
     "profile:show": "node scripts/profile-cli.js show",
     "profile:build-config": "node scripts/profile-cli.js build-config",
     "profile:clean": "node scripts/profile-clean.js",
+    "profile:build:miami": "node scripts/profile-build.js generate --profile miami-trailer",
+    "profile:build:sample": "node scripts/profile-build.js generate --profile sample-brand",
+    "profile:dev:miami": "node scripts/profile-build.js dev --profile miami-trailer",
+    "profile:dev:sample": "node scripts/profile-build.js dev --profile sample-brand",
+    "profile:package:miami": "node scripts/profile-build.js package --profile miami-trailer",
+    "profile:package:sample": "node scripts/profile-build.js package --profile sample-brand",
+    "profile:isolation:validate": "node scripts/profile-build.js validate",
+    "profile:isolation:smoke": "node scripts/isolation-smoke.js",
+    "build:clean:profile": "node scripts/profile-build.js clean",
+    "build:show-identity": "node scripts/profile-build.js show",
     "text:encoding:check": "node scripts/check-text-encoding.mjs",
     "text:encoding:fix-check": "npm run profile:clean && npm run profile:build-config && npm run text:encoding:check",
     "app:dev:profile": "npm run profile:build-config && tauri dev --config generated/tauri-profile-config.json",
@@ -20,6 +30,9 @@
     "app:smoke:branding:release": "node scripts/branding-smoke.js",
     "app:smoke:catalog:dev": "node scripts/catalog-smoke.js --dev",
     "app:smoke:catalog:release": "node scripts/catalog-smoke.js",
+    "app:smoke:isolation:dev": "node scripts/isolation-smoke.js --dev",
+    "app:smoke:isolation:release": "node scripts/isolation-smoke.js --release",
+    "app:smoke:installations:windows": "node scripts/isolation-smoke.js --windows-installations",
     "app:dev": "tauri dev",
     "app:build": "tauri build",
     "app:smoke:release": "node scripts/tauri-cdp-smoke.js",
@@ -53,7 +66,8 @@
     "test:profiles": "node tests/profile-configuration.tests.js",
     "test:branding": "node tests/branding-configuration.tests.js",
     "test:catalog": "node tests/catalog-profile.tests.js",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog"
+    "test:isolation": "node tests/profile-build-isolation.tests.js",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"
