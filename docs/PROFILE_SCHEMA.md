@@ -1,5 +1,7 @@
 # Profile schema
 
+Commercial references live in `commercialConfig`; their envelopes are described by catalog, pricing and business-rules schemas and validated as a cross-file graph before build.
+
 The formal JSON Schema is `profiles/_schema/profile.schema.json`; schema version 1 is the only supported version. Runtime/build validation additionally verifies referenced files, all feature flags, secret-like keys and cross-profile uniqueness.
 
 Visual fields are described by `profiles/_schema/branding.schema.json`. Runtime validation also checks complete colors, safe plain-text display strings and local PNG/ICO asset existence, extension and size.
