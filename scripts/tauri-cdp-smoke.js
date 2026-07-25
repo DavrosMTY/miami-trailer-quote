@@ -161,6 +161,25 @@ async function main() {
     })()`);
     assert.ok(navResult.clicked, 'navigation target should be clickable');
 
+    const textEncodingResult = await evaluate(cdp, `(() => {
+      const text = [document.title, document.body.innerText].join('\\n');
+      const patterns = [
+        [0x00c3, 0x0192],
+        [0x00c3, 0x201a],
+        [0x00c3, 0x00a2],
+        [0x00c3, 0x00b0],
+        [0x00e2, 0x20ac],
+        [0x00f0, 0x0178],
+        [0x00ef, 0x00bf, 0x00bd]
+      ].map(points => String.fromCodePoint(...points));
+      return {
+        mojibakeMatches: patterns.reduce((count, pattern) => count + text.split(pattern).length - 1, 0),
+        replacementCharacters: text.split(String.fromCodePoint(0xfffd)).length - 1
+      };
+    })()`);
+    assert.strictEqual(textEncodingResult.mojibakeMatches, 0, 'rendered UI should not contain mojibake');
+    assert.strictEqual(textEncodingResult.replacementCharacters, 0, 'rendered UI should not contain replacement characters');
+
     const themeResult = await evaluate(cdp, `(async () => {
       const before = document.documentElement.getAttribute('data-theme') || '';
       const button = document.getElementById('themeToggleBtn');
@@ -344,6 +363,7 @@ async function main() {
       readyState,
       scripts,
       navResult,
+      textEncodingResult,
       themeResult,
       persistenceResult,
       serviceResult,

@@ -10,6 +10,8 @@
     "profile:show": "node scripts/profile-cli.js show",
     "profile:build-config": "node scripts/profile-cli.js build-config",
     "profile:clean": "node scripts/profile-clean.js",
+    "text:encoding:check": "node scripts/check-text-encoding.mjs",
+    "text:encoding:fix-check": "npm run profile:clean && npm run profile:build-config && npm run text:encoding:check",
     "app:dev:profile": "npm run profile:build-config && tauri dev --config generated/tauri-profile-config.json",
     "app:build:profile": "npm run profile:build-config && tauri build --config generated/tauri-profile-config.json",
     "app:smoke:profile:dev": "node scripts/profile-smoke.js --dev",
