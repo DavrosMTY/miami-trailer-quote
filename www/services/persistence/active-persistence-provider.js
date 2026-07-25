@@ -9,13 +9,14 @@
     MANUAL_REVIEW_REQUIRED: 'manual_review_required', RECOVERY_REQUIRED: 'recovery_required'
   });
   const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
-  const QA_DATABASE_URL = 'sqlite:miami-trailer-quote-provider-active-qa.sqlite3';
+  const QA_DATABASE_URL = 'sqlite:technical-provider-active-qa.sqlite3';
 
   function createActivePersistenceProvider(options = {}) {
     const coordinator = options.coordinator || root.sqliteActivationCoordinator;
     const localProvider = options.localProvider || root.persistenceProvider;
     const createSqliteProvider = options.createSqliteProvider || root.createSqliteRepositoryProvider;
-    const databaseUrl = options.databaseUrl || root.sqliteActivation?.DATABASE_URL || `sqlite:${root.appProfile?.databaseFilename || 'miami-trailer-quote.sqlite3'}`;
+    const databaseUrl = options.databaseUrl || root.sqliteActivation?.DATABASE_URL || (root.appProfile?.databaseFilename ? `sqlite:${root.appProfile.databaseFilename}` : null);
+    if(!databaseUrl)throw new Error('active_profile_database_missing');
     let activeProvider = null;
     let state = Object.freeze({ code: STATES.INITIALIZING, ready: false, reason: null });
     let initialization = null;

@@ -1,6 +1,7 @@
 (function (root) {
   'use strict';
-  function createSqliteRepositoryProvider(databaseUrl = `sqlite:${root.appProfile?.databaseFilename || 'miami-trailer-quote.sqlite3'}`) {
+  function createSqliteRepositoryProvider(databaseUrl = root.appProfile?.databaseFilename ? `sqlite:${root.appProfile.databaseFilename}` : null) {
+    if (!databaseUrl) throw new Error('active_profile_database_missing');
     const backup = root.sqliteBackup?.createBackupService({ databaseUrl });
     const database = root.createSqliteDatabase(databaseUrl, { backupService: backup });
     const counters = root.createSqliteCounterRepository(database);

@@ -1,8 +1,8 @@
 (function (root) {
   'use strict';
 
-  const DATABASE_URL = `sqlite:${root.appProfile?.databaseFilename || 'miami-trailer-quote.sqlite3'}`;
-  const QA_DATABASE_URL = 'sqlite:miami-trailer-quote-provider-active-qa.sqlite3';
+  const DATABASE_URL = root.appProfile?.databaseFilename ? `sqlite:${root.appProfile.databaseFilename}` : null;
+  const QA_DATABASE_URL = 'sqlite:technical-provider-active-qa.sqlite3';
   const ACTIVATION_VERSION = 1;
   const MAX_ATTEMPTS = 3;
   const STATES = Object.freeze({
@@ -68,9 +68,10 @@
     }
     async function initializeSqlitePersistence({ qa = false } = {}) {
       if (!dependencies.isTauri() && !options.allowNonTauri) throw new Error('sqlite_unavailable');
+      if(!DATABASE_URL)throw new Error('active_profile_database_missing');
       const databaseUrl = qa ? QA_DATABASE_URL : DATABASE_URL;
       const inspected = dependencies.importerApi.inspectLegacyStorage ? dependencies.importerApi.inspectLegacyStorage(dependencies.storage) : { rawFingerprint:null };
-      const recovery = await dependencies.inspectPersistence({ db:databaseUrl, sourceFingerprint:null, activationEvidence:root.persistenceProviderState?.code === STATES.SQLITE_ACTIVE });
+      const recovery = await dependencies.inspectPersistence({ db:databaseUrl,profileId:root.appProfile?.profileId,appIdentifier:root.appProfile?.appIdentifier,databaseFilename:root.appProfile?.databaseFilename,recoverySubdirectory:root.appProfile?.recoverySubdirectory,backupsSubdirectory:root.appProfile?.backupsSubdirectory, sourceFingerprint:null, activationEvidence:root.persistenceProviderState?.code === STATES.SQLITE_ACTIVE });
       if (!['new_install_allowed','existing_database'].includes(recovery.code)) { const error=new Error(recovery.code); error.recoveryDecision=recovery; throw error; }
       if (recovery.code === 'new_install_allowed') transition(STATES.NEW_INSTALL_INITIALIZING, true, false, RECOMMENDATIONS.KEEP_LOCALSTORAGE, recovery.metadata);
       database = dependencies.createDatabase(databaseUrl);
@@ -121,7 +122,7 @@
         if (!verification.ok) throw new Error(verification.reason || 'verification_failed');
         const warnings = Number(plan.warnings?.length || 0);
         await writeMetadata({ persistence_provider_target: 'sqlite', sqlite_activation_status: warnings ? 'ready_with_warnings' : 'ready', sqlite_activation_version: ACTIVATION_VERSION, last_successful_import_run_id: plan.runId || null, last_verification_at: now(), source_storage_fingerprint: source.rawFingerprint, fallback_reason: null, activation_attempt_count: attempts });
-        await dependencies.markActivated({ db: initialized.databaseUrl, sourceFingerprint: source.rawFingerprint || null });
+        await dependencies.markActivated({ db: initialized.databaseUrl,profileId:root.appProfile?.profileId,appIdentifier:root.appProfile?.appIdentifier,databaseFilename:root.appProfile?.databaseFilename,recoverySubdirectory:root.appProfile?.recoverySubdirectory,backupsSubdirectory:root.appProfile?.backupsSubdirectory, sourceFingerprint: source.rawFingerprint || null });
         return transition(config.qa ? STATES.SQLITE_ACTIVE : STATES.SQLITE_READY, true, false, RECOMMENDATIONS.USE_SQLITE, { databaseUrl: initialized.databaseUrl, fingerprint: source.rawFingerprint, verification: clone(verification), warnings, qa: Boolean(config.qa), activeProvider: root.persistenceProvider?.type || null });
       } catch (error) {
         const reason = reasonFor(error, 'sqlite_unavailable');

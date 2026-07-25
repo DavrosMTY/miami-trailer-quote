@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const DATABASE_URL = `sqlite:${root.appProfile?.databaseFilename || 'miami-trailer-quote.sqlite3'}`;
+  const DATABASE_URL = root.appProfile?.databaseFilename ? `sqlite:${root.appProfile.databaseFilename}` : null;
   const TABLE_NAME = 'mtq_sqlite_bootstrap_check';
   let openDatabase = null;
 
@@ -26,6 +26,7 @@
 
   async function openBootstrapDatabase() {
     if (!isTauriRuntime()) return controlledUnavailableResult();
+    if (!DATABASE_URL) throw new Error('Active profile databaseFilename is missing.');
     const path = await invoke('plugin:sql|load', { db: DATABASE_URL });
     openDatabase = { path };
     return { ok: true, opened: true, databaseUrl: DATABASE_URL };

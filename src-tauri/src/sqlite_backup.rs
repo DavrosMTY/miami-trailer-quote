@@ -27,6 +27,10 @@ pub struct BackupLock(pub Mutex<bool>);
 #[serde(rename_all = "camelCase")]
 pub struct CreateBackupRequest {
     pub db: String,
+    pub profile_id: String,
+    pub app_identifier: String,
+    pub database_filename: String,
+    pub backups_subdirectory: String,
     pub backup_type: String,
     pub reason: Option<String>,
     pub app_version: String,
@@ -45,6 +49,12 @@ pub struct BackupRecord {
     pub size_bytes: u64,
     pub checksum: String,
     pub source_database: String,
+    #[serde(default)]
+    pub profile_id: String,
+    #[serde(default)]
+    pub app_identifier: String,
+    #[serde(default)]
+    pub database_filename: String,
     pub status: String,
     pub reason_code: Option<String>,
     pub restored_at: Option<String>,
@@ -109,17 +119,41 @@ fn approved_db(db: &str) -> Result<&str, String> {
     }
     Ok(name)
 }
-fn dirs(app: &AppHandle, db: &str) -> Result<(PathBuf, PathBuf), String> {
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StorageIdentity {
+    pub profile_id: String,
+    pub app_identifier: String,
+    pub database_filename: String,
+    pub backups_subdirectory: String,
+}
+fn safe_component(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 100
+        && value != "."
+        && value != ".."
+        && value
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))
+}
+fn dirs(
+    app: &AppHandle,
+    db: &str,
+    identity: &StorageIdentity,
+) -> Result<(PathBuf, PathBuf), String> {
     let name = approved_db(db)?;
+    if name != identity.database_filename
+        || !safe_component(&identity.profile_id)
+        || !safe_component(&identity.backups_subdirectory)
+        || identity.app_identifier != app.config().identifier
+    {
+        return Err("profile_storage_identity_mismatch".into());
+    }
     let root = app
         .path()
         .app_config_dir()
         .map_err(|_| "app_data_unavailable")?;
-    let backups = root.join(if name.contains("-qa.sqlite3") {
-        "backups-qa"
-    } else {
-        "backups"
-    });
+    let backups = root.join(&identity.backups_subdirectory);
     fs::create_dir_all(&backups).map_err(classify_io)?;
     Ok((root.join(name), backups))
 }
@@ -187,7 +221,13 @@ pub async fn sqlite_backup_create(
     if !VALID_TYPES.contains(&request.backup_type.as_str()) {
         return Err("invalid_backup_type".into());
     }
-    let (_, dir) = dirs(&app, &request.db)?;
+    let identity = StorageIdentity {
+        profile_id: request.profile_id.clone(),
+        app_identifier: request.app_identifier.clone(),
+        database_filename: request.database_filename.clone(),
+        backups_subdirectory: request.backups_subdirectory.clone(),
+    };
+    let (_, dir) = dirs(&app, &request.db, &identity)?;
     let id = Uuid::new_v4().simple().to_string();
     let stamp = now();
     let pools = instances.0.read().await;
@@ -203,7 +243,8 @@ pub async fn sqlite_backup_create(
         .replace('T', "_")
         .replace('Z', "");
     let filename = format!(
-        "miami-trailer-quote_{}_schema-{}_{}_{}.sqlite3",
+        "{}_{}_schema-{}_{}_{}.sqlite3",
+        request.database_filename.trim_end_matches(".sqlite3"),
         compact,
         schema,
         request.backup_type,
@@ -227,6 +268,9 @@ pub async fn sqlite_backup_create(
         size_bytes: size,
         checksum,
         source_database: request.db,
+        profile_id: request.profile_id,
+        app_identifier: request.app_identifier,
+        database_filename: request.database_filename,
         status: "valid".into(),
         reason_code: request.reason.map(|_| "requested".into()),
         restored_at: None,
@@ -237,15 +281,24 @@ pub async fn sqlite_backup_create(
 }
 
 #[tauri::command]
-pub async fn sqlite_backup_list(app: AppHandle, db: String) -> Result<Vec<BackupRecord>, String> {
-    let (_, dir) = dirs(&app, &db)?;
+pub async fn sqlite_backup_list(
+    app: AppHandle,
+    db: String,
+    identity: StorageIdentity,
+) -> Result<Vec<BackupRecord>, String> {
+    let (_, dir) = dirs(&app, &db, &identity)?;
     let mut out: Vec<BackupRecord> = Vec::new();
     for e in fs::read_dir(dir).map_err(classify_io)? {
         let p = e.map_err(classify_io)?.path();
         if p.extension().and_then(|x| x.to_str()) == Some("json") {
             if let Ok(b) = fs::read(&p) {
-                if let Ok(r) = serde_json::from_slice(&b) {
-                    out.push(r)
+                if let Ok(r) = serde_json::from_slice::<BackupRecord>(&b) {
+                    if r.profile_id == identity.profile_id
+                        && r.app_identifier == identity.app_identifier
+                        && r.database_filename == identity.database_filename
+                    {
+                        out.push(r)
+                    }
                 }
             }
         }
@@ -325,9 +378,16 @@ pub async fn sqlite_backup_validate(
     app: AppHandle,
     db: String,
     id: String,
+    identity: StorageIdentity,
 ) -> Result<ValidationResult, String> {
-    let (_, dir) = dirs(&app, &db)?;
+    let (_, dir) = dirs(&app, &db, &identity)?;
     let r = load(&dir, &id)?;
+    if r.profile_id != identity.profile_id
+        || r.app_identifier != identity.app_identifier
+        || r.database_filename != identity.database_filename
+    {
+        return Err("backup_profile_mismatch".into());
+    }
     Ok(validate_at(&dir, &r).await)
 }
 
@@ -337,10 +397,17 @@ pub async fn sqlite_backup_delete(
     lock: State<'_, BackupLock>,
     db: String,
     id: String,
+    identity: StorageIdentity,
 ) -> Result<(), String> {
     let _guard = acquire(&lock.0).await?;
-    let (_, dir) = dirs(&app, &db)?;
+    let (_, dir) = dirs(&app, &db, &identity)?;
     let r = load(&dir, &id)?;
+    if r.profile_id != identity.profile_id
+        || r.app_identifier != identity.app_identifier
+        || r.database_filename != identity.database_filename
+    {
+        return Err("backup_profile_mismatch".into());
+    }
     if r.restore_point {
         return Err("restore_point_protected".into());
     }
@@ -355,11 +422,18 @@ pub async fn sqlite_backup_restore(
     lock: State<'_, BackupLock>,
     db: String,
     id: String,
+    identity: StorageIdentity,
 ) -> Result<ValidationResult, String> {
     let started = Instant::now();
     let _guard = acquire(&lock.0).await?;
-    let (source, dir) = dirs(&app, &db)?;
+    let (source, dir) = dirs(&app, &db, &identity)?;
     let mut r = load(&dir, &id)?;
+    if r.profile_id != identity.profile_id
+        || r.app_identifier != identity.app_identifier
+        || r.database_filename != identity.database_filename
+    {
+        return Err("backup_profile_mismatch".into());
+    }
     let valid = validate_at(&dir, &r).await;
     if !valid.ok {
         return Err(valid.reason_code.clone().unwrap_or("backup_invalid".into()));
