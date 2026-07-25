@@ -3014,7 +3014,7 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
           <button class="btn btn-outline btn-sm" onclick="exitQuoteBuilder()">Cancel / Exit</button>
           <button class="btn btn-outline btn-sm" onclick="showFloorPlan(liveItems, currentTrailerFt())">📐 Floor Plan</button>
           <button class="btn btn-outline btn-sm" onclick="copyClean()">📋 Copy Items</button>
-          <button class="btn btn-orange btn-sm" onclick="window.print()">🖨 Print / PDF</button>
+          <button class="btn btn-orange btn-sm" onclick="printCurrentQuoteDocument()">🖨 Print / PDF</button>
         </div>
       </div>
     </div>
@@ -3253,6 +3253,7 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
 <script src="services/persistence/sqlite/sqlite-money.js"></script>
 <script src="services/pricing/profile-pricing-service.js"></script>
 <script src="services/rules/business-rules-service.js"></script>
+<script src="services/documents/quote-document-service.js"></script>
 <script src="services/persistence/sqlite/sqlite-database.js"></script>
 <script src="services/persistence/sqlite/sqlite-backup-service.js"></script>
 <script src="services/persistence/sqlite/sqlite-recovery-policy.js"></script>
@@ -6530,11 +6531,22 @@ async function saveCurrentQuote(status = 'Draft') {
     refreshHeader();
     const suffix = window.isDemoMode?.() && !window.demoGuards?.canPersistRealData?.() ? ' Demo data was stored only for this browser session.' : '';
     showQuoteStepMessage(`Quote ${result.quote.quoteNumber} saved as ${result.quote.status}.${suffix}`);
+    return result.quote;
   } catch (error) {
     showQuoteValidationErrors({ save: handleAsyncError('Save quote', error) });
+    return null;
   } finally {
     quoteSaveInFlight = false;
     await setButtonBusy(activeButton, false);
+  }
+}
+async function printCurrentQuoteDocument() {
+  const quote = await saveCurrentQuote('Draft');
+  if (!quote) return;
+  try {
+    await window.quoteDocumentService.exportQuotePdf(quote.id);
+  } catch (error) {
+    showQuoteValidationErrors({ document: handleAsyncError('Print quote', error) });
   }
 }
 async function initRecordFilters() {
