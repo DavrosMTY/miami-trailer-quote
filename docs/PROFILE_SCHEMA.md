@@ -1,0 +1,7 @@
+# Profile schema
+
+The formal JSON Schema is `profiles/_schema/profile.schema.json`; schema version 1 is the only supported version. Runtime/build validation additionally verifies referenced files, all feature flags, secret-like keys and cross-profile uniqueness.
+
+`profileId` and `companyId` are lowercase slugs. `appIdentifier` is a reverse-domain identifier. Database files are simple relative `.sqlite3` filenames. Quote prefixes are normalized uppercase alphanumerics of 2–8 characters. Asset and component paths must be relative, must not contain `..` or backslashes, and must remain within the selected profile.
+
+A future `schemaVersion` fails closed. Missing corporate information is represented by `null`, never invented.

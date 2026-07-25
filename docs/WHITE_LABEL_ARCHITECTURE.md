@@ -1,0 +1,13 @@
+# White-label architecture
+
+The application uses Model A: one source tree, one validated profile selected before compilation, and one independent bundle per company. `profiles/_defaults` contains shared policy, `profiles/_schema` the formal contract, and each named directory the company's identity, component overrides and assets.
+
+The deterministic flow is:
+
+`defaults -> profile component overrides -> validation -> collision/security checks -> deeply frozen runtime configuration`
+
+`scripts/profile-core.js` is the build-time authority. `www/services/config/profile-loader.js` accepts only the bundled profile and publishes read-only `window.appProfile`/`window.appConfig` before persistence and UI services load. User-provided paths and arbitrary fetches are not supported.
+
+SQLite receives `databaseFilename` and `quotePrefix` from the resolved profile. `appDataSubdirectory` documents the profile's isolated storage namespace; the compile-time Tauri identifier remains the authority for the physical Windows AppData location. No schema or migration changes are made.
+
+Feature flags are queryable through `profileLoader.isFeatureEnabled(name)`. In 4A they do not redesign or hide modules.

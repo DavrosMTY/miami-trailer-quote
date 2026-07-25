@@ -1,5 +1,19 @@
 # Miami Trailer Quote
 
+## White-label profile configuration
+
+Phase 4A selects a validated company profile at build time. The current/default profile is `miami-trailer`.
+
+```powershell
+npm.cmd run profile:list
+npm.cmd run profile:validate
+npm.cmd run profile:show
+$env:APP_PROFILE = 'miami-trailer'
+npm.cmd run app:build:profile
+```
+
+See `docs/WHITE_LABEL_ARCHITECTURE.md` and `docs/PROFILE_BUILD_SELECTION.md`. Generated profile artifacts are reproducible and ignored by Git.
+
 Local quote builder for Miami Food Trailer Company.
 
 ## Current Scope

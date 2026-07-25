@@ -1,5 +1,7 @@
 # Desktop Migration Plan
 
+> White-label 4A adds pre-build profile validation and a generated Tauri configuration overlay. `productName`, `identifier` and window title are selected before compilation; the identifier is not mutable at runtime. Final multi-company installers remain a later phase.
+
 > SQLite update (2026-07-18): phase 3D.2 now installs and validates the SQL plugin bootstrap. Phases 3D.3-3D.6 remain pending. The active provider is still LocalStorage.
 >
 > Phase 3D.3 update: versioned schema, isolated repositories, transaction batching, money conversion, and QA smokes are implemented. Phases 3D.4-3D.6 remain pending; LocalStorage is still the active provider.

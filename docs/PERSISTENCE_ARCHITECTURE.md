@@ -1,5 +1,7 @@
 # Persistence Architecture
 
+> White-label 4A: production SQLite obtains its relative database filename and quote prefix from the validated immutable active profile. The Tauri compile-time identifier owns the AppData namespace; no migration, provider-selection, backup or recovery policy changed. See `WHITE_LABEL_ARCHITECTURE.md`.
+
 Date: 2026-07-18
 
 Branch: `feature/async-persistence-contracts`
