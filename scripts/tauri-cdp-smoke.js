@@ -110,7 +110,7 @@ function startApp() {
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`
   };
   if (mode === 'dev') {
-    return spawn('cmd.exe', ['/c', 'npm.cmd', 'run', 'app:dev'], {
+    return spawn('cmd.exe', ['/c', 'npm.cmd', 'run', process.env.SMOKE_PROFILE === '1' ? 'app:dev:profile' : 'app:dev'], {
       cwd: repoRoot,
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -190,11 +190,25 @@ async function main() {
       hasQuoteService: Boolean(window.quoteService),
       hasFetchGeoSuggestions: typeof window.fetchGeoSuggestions === 'function',
       hasTauriOpener: Boolean(window.__TAURI__ && window.__TAURI__.opener),
-      persistenceType: window.persistenceProvider?.type || null
+      persistenceType: window.persistenceProvider?.type || null,
+      activeProfile: window.appProfile?.profileId || null,
+      profileProductName: window.appProfile?.productName || null,
+      profileDatabaseFilename: window.appProfile?.databaseFilename || null,
+      profileQuotePrefix: window.appProfile?.quotePrefix || null,
+      profileFeatures: window.appProfile?.features || null,
+      profileContact: window.appProfile?.contact || null
     }))()`);
     assert.strictEqual(serviceResult.hasCustomerService, true, 'customer service should be present');
     assert.strictEqual(serviceResult.hasQuoteService, true, 'quote service should be present');
     assert.strictEqual(serviceResult.persistenceType, 'sqlite', 'SQLite provider should be active');
+    if (process.env.SMOKE_PROFILE === '1') {
+      assert.strictEqual(serviceResult.activeProfile, 'miami-trailer');
+      assert.strictEqual(serviceResult.profileProductName, 'Miami Trailer Quote');
+      assert.strictEqual(serviceResult.profileDatabaseFilename, 'miami-trailer-quote.sqlite3');
+      assert.strictEqual(serviceResult.profileQuotePrefix, 'MIA');
+      assert.strictEqual(serviceResult.profileFeatures.backups, true);
+      assert.ok(serviceResult.profileContact.branches.length);
+    }
 
     const servicePersistenceResult = await evaluate(cdp, `(async () => {
       const marker = 'CDP-' + Date.now();
@@ -221,6 +235,7 @@ async function main() {
         quoteOk: quoteResult.ok,
         customerId: customerResult.customer && customerResult.customer.id,
         quoteId: quoteResult.quote && quoteResult.quote.id,
+        quoteNumber: quoteResult.quote && quoteResult.quote.quoteNumber,
         schemaVersion: quoteResult.quote && quoteResult.quote.schemaVersion,
         domainSchemaVersion: quoteResult.quote && quoteResult.quote.domainModel && quoteResult.quote.domainModel.schemaVersion,
         storageKeys: Object.keys(localStorage).filter(key => key.includes('miami-trailer-quote'))
@@ -230,6 +245,7 @@ async function main() {
     assert.strictEqual(servicePersistenceResult.quoteOk, true, 'quote service should save through repository');
     assert.strictEqual(servicePersistenceResult.schemaVersion, 2, 'new saved quotes should include schemaVersion 2');
     assert.strictEqual(servicePersistenceResult.domainSchemaVersion, 2, 'new saved quotes should include domainModel schemaVersion 2');
+    if (process.env.SMOKE_PROFILE === '1') assert.match(servicePersistenceResult.quoteNumber, /^MIA-\d{4}-\d{4}$/);
 
     await cdp.send('Page.reload', { ignoreCache: true });
     await delay(2500);

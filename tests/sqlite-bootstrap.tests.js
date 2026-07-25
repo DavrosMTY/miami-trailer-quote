@@ -22,7 +22,7 @@ assert.ok(capability.permissions.includes('sql:allow-execute'), 'SQL execute per
 assert.ok(!JSON.stringify(capability).match(/fs:|shell:|process:/i), 'no filesystem, shell, or process permission should be granted');
 
 const bootstrap = read('www/services/persistence/sqlite-bootstrap.js');
-assert.ok(bootstrap.includes("sqlite:miami-trailer-quote.sqlite3"), 'bootstrap should use the approved relative SQLite URL');
+assert.match(bootstrap, /appProfile\?\.databaseFilename/, 'bootstrap should obtain the approved relative SQLite filename from the active profile');
 assert.ok(!bootstrap.match(/file:\/\/|[A-Z]:\\|appDataDir\s*\(/i), 'bootstrap should not construct an absolute database path');
 assert.match(bootstrap, /INSERT INTO[\s\S]*VALUES \(\$1, \$2, \$3\)/, 'INSERT should use bound parameters');
 assert.match(bootstrap, /DELETE FROM[\s\S]*WHERE id = \$1/, 'DELETE should use a bound parameter');
@@ -30,7 +30,7 @@ assert.match(bootstrap, /DELETE FROM[\s\S]*WHERE id = \$1/, 'DELETE should use a
 const provider = read('www/services/persistence/persistence-provider.js');
 assert.match(provider, /createAsyncLocalStorageAdapter\(options\)/, 'active provider should remain the async LocalStorage adapter');
 
-const sandbox = { console, Promise, Date, globalThis: null };
+const sandbox = { console, Promise, Date, appProfile:{databaseFilename:'miami-trailer-quote.sqlite3'}, globalThis: null };
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(bootstrap, sandbox);
