@@ -45,7 +45,7 @@ function scanSecrets(value, current = 'profile') {
 function validateProfile(p) {
   safeObject(p, 'profile');
   const errors = [];
-  const required = ['schemaVersion','profileId','companyId','companyName','productName','shortName','appIdentifier','executableName','bundleName','installerName','installerFilename','appDataSubdirectory','databaseFilename','backupsSubdirectory','recoverySubdirectory','logsSubdirectory','updateChannelPlaceholder','quotePrefix','defaultLocale','supportedLocales','currency','timezone','country','brandingConfig','businessRulesConfig','featuresConfig','contactConfig','assetsDirectory'];
+  const required = ['schemaVersion','profileId','companyId','companyName','productName','shortName','appIdentifier','executableName','bundleName','installerName','installerFilename','appDataSubdirectory','databaseFilename','backupsSubdirectory','recoverySubdirectory','logsSubdirectory','updateChannelPlaceholder','quotePrefix','defaultLocale','supportedLocales','currency','timezone','country','brandingConfig','businessRulesConfig','featuresConfig','contactConfig','assetsDirectory','documentsConfig'];
   for (const key of required) if (!own(p,key) || p[key] === '') errors.push(`missing ${key}`);
   if (p.schemaVersion !== SUPPORTED_SCHEMA_VERSION) errors.push(p.schemaVersion > SUPPORTED_SCHEMA_VERSION ? 'future schemaVersion is not supported' : 'unsupported schemaVersion');
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.profileId || '')) errors.push('invalid profileId');
@@ -60,12 +60,16 @@ function validateProfile(p) {
   if (!/^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(p.defaultLocale || '') || !Array.isArray(p.supportedLocales) || !p.supportedLocales.includes(p.defaultLocale)) errors.push('invalid locales');
   if (!/^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)+$/.test(p.timezone || '')) errors.push('invalid timezone');
   for (const key of ['brandingConfig','businessRulesConfig','featuresConfig','contactConfig']) { try { assertSafeRelative(p[key], key, '.json'); } catch (e) { errors.push(e.message); } }
+  for (const key of ['quoteDocument','printTheme','terms']) { try { assertSafeRelative(p.documentsConfig?.[key], `documentsConfig.${key}`, '.json'); } catch (e) { errors.push(e.message); } }
   try { assertSafeRelative(p.assetsDirectory, 'assetsDirectory'); } catch (e) { errors.push(e.message); }
   for (const feature of FEATURE_NAMES) if (typeof p.features?.[feature] !== 'boolean') errors.push(`invalid feature flag ${feature}`);
   const hex=/^#[0-9a-f]{6}$/i;
   for(const key of ['primaryColor','secondaryColor','accentColor','backgroundColor','surfaceColor','textColor','mutedTextColor','dangerColor','successColor','warningColor','borderColor','sidebarBackground','sidebarText','headerBackground']) if(!hex.test(p.branding?.[key]||'')) errors.push(`invalid branding color ${key}`);
   for(const key of ['logo','logoCompact','logoDark','logoLight','appIcon','installerIcon']) { try{assertSafeRelative(p.branding?.[key],`branding.${key}`); if(!/\.(png|ico)$/i.test(p.branding[key])) errors.push(`unsafe branding asset extension ${key}`);}catch(e){errors.push(e.message)} }
   for(const key of ['companyDisplayName','shortDisplayName','tagline','welcomeTitle','welcomeMessage']) if(typeof p.branding?.[key]!=='string'||/[<>]/.test(p.branding[key])) errors.push(`unsafe branding text ${key}`);
+  if(p.documents?.quoteDocument?.documentSchemaVersion!==1||p.documents?.terms?.documentSchemaVersion!==1||p.documents?.printTheme?.schemaVersion!==1)errors.push('future or unsupported document schemaVersion');
+  if(!/^[A-Za-z0-9._{}-]+\.pdf$/.test(p.documents?.quoteDocument?.filenamePattern||''))errors.push('invalid document filenamePattern');
+  if(/https?:|data:|javascript:/i.test(JSON.stringify(p.documents||{})))errors.push('remote or executable document content');
   const secrets = scanSecrets(p); if (secrets.length) errors.push(`secret-like keys are forbidden: ${secrets.join(', ')}`);
   if (errors.length) throw new Error(`Invalid profile ${p.profileId || '<unknown>'}: ${errors.join('; ')}`);
   return p;
@@ -78,6 +82,11 @@ function loadDefaults() {
     businessRules: readJson(path.join(d,'business-rules.defaults.json')),
     features: readJson(path.join(d,'features.defaults.json')),
     contact: readJson(path.join(d,'contact.defaults.json'))
+    ,documents:{
+      quoteDocument:readJson(path.join(d,'documents','quote-document.defaults.json')),
+      printTheme:readJson(path.join(d,'documents','print-theme.defaults.json')),
+      terms:readJson(path.join(d,'documents','terms.defaults.json'))
+    }
   };
 }
 function loadRawProfile(profileId) {
@@ -88,10 +97,12 @@ function loadRawProfile(profileId) {
   const commercial={};
   if(!profile.commercialConfig||typeof profile.commercialConfig!=='object') throw new Error('Missing commercialConfig');
   for(const [key,rel] of Object.entries(profile.commercialConfig)){assertSafeRelative(rel,`commercialConfig.${key}`,'.json');const file=path.resolve(dir,rel);if(!file.startsWith(`${dir}${path.sep}`))throw new Error(`commercialConfig.${key} escapes profile directory`);if(!fs.existsSync(file))throw new Error(`Missing commercial file: ${rel}`);commercial[key]=readJson(file)}
-  return { profile, branding:component('brandingConfig'), businessRules:component('businessRulesConfig'), features:component('featuresConfig'), contact:component('contactConfig'), commercial };
+  const documents={};for(const [key,rel] of Object.entries(profile.documentsConfig||{})){assertSafeRelative(rel,`documentsConfig.${key}`,'.json');const file=path.resolve(dir,rel);if(!file.startsWith(`${dir}${path.sep}`))throw new Error(`documentsConfig.${key} escapes profile directory`);if(!fs.existsSync(file))throw new Error(`Missing document file: ${rel}`);documents[key]=readJson(file)}
+  return { profile, branding:component('brandingConfig'), businessRules:component('businessRulesConfig'), features:component('featuresConfig'), contact:component('contactConfig'), commercial,documents };
 }
 function mergeProfileWithDefaults(defaults, raw) {
-  return mergeKnown(defaults.app, { ...raw.profile, branding:mergeKnown(defaults.branding,raw.branding,'branding'), businessRules:mergeKnown(defaults.businessRules,raw.businessRules,'businessRules'), features:mergeKnown(defaults.features,raw.features,'features'), contact:mergeKnown(defaults.contact,raw.contact,'contact'), commercial:raw.commercial }, 'profile');
+  const defaultDocuments=defaults.documents||{quoteDocument:{},printTheme:{},terms:{}},rawDocuments=raw.documents||{};
+  return mergeKnown(defaults.app, { ...raw.profile, branding:mergeKnown(defaults.branding,raw.branding,'branding'), businessRules:mergeKnown(defaults.businessRules,raw.businessRules,'businessRules'), features:mergeKnown(defaults.features,raw.features,'features'), contact:mergeKnown(defaults.contact,raw.contact,'contact'), documents:{quoteDocument:mergeKnown(defaultDocuments.quoteDocument||{},rawDocuments.quoteDocument||{},'documents.quoteDocument'),printTheme:mergeKnown(defaultDocuments.printTheme||{},rawDocuments.printTheme||{},'documents.printTheme'),terms:mergeKnown(defaultDocuments.terms||{},rawDocuments.terms||{},'documents.terms')}, commercial:raw.commercial }, 'profile');
 }
 function deepFreeze(value) { if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.freeze(value); Object.values(value).forEach(deepFreeze); } return value; }
 function validateCommercial(p) {

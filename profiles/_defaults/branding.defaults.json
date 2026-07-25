@@ -1,4 +1,5 @@
 {
+  "brandingVersion":"1.0.0",
   "logo":"assets/logo.png","logoCompact":"assets/logo-compact.png","logoDark":"assets/logo-dark.png","logoLight":"assets/logo-light.png",
   "appIcon":"assets/icon.png","installerIcon":"assets/icon.ico",
   "primaryColor":"#c1121f","secondaryColor":"#e5383b","accentColor":"#8fb8ff",

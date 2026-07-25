@@ -3,7 +3,7 @@
   "title":"White-label profile",
   "type":"object",
   "additionalProperties":false,
-  "required":["schemaVersion","profileId","companyId","companyName","productName","shortName","appIdentifier","executableName","bundleName","installerName","installerFilename","appDataSubdirectory","databaseFilename","backupsSubdirectory","recoverySubdirectory","logsSubdirectory","updateChannelPlaceholder","quotePrefix","defaultLocale","supportedLocales","currency","timezone","country","brandingConfig","businessRulesConfig","featuresConfig","contactConfig","assetsDirectory","commercialConfig"],
+  "required":["schemaVersion","profileId","companyId","companyName","productName","shortName","appIdentifier","executableName","bundleName","installerName","installerFilename","appDataSubdirectory","databaseFilename","backupsSubdirectory","recoverySubdirectory","logsSubdirectory","updateChannelPlaceholder","quotePrefix","defaultLocale","supportedLocales","currency","timezone","country","brandingConfig","businessRulesConfig","featuresConfig","contactConfig","assetsDirectory","documentsConfig","commercialConfig"],
   "properties":{
     "schemaVersion":{"const":1},
     "profileId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},
@@ -34,6 +34,7 @@
     "featuresConfig":{"$ref":"#/$defs/jsonPath"},
     "contactConfig":{"$ref":"#/$defs/jsonPath"},
     "assetsDirectory":{"$ref":"#/$defs/path"},
+    "documentsConfig":{"type":"object","additionalProperties":false,"required":["quoteDocument","printTheme","terms"],"properties":{"quoteDocument":{"$ref":"#/$defs/jsonPath"},"printTheme":{"$ref":"#/$defs/jsonPath"},"terms":{"$ref":"#/$defs/jsonPath"}}},
     "commercialConfig":{"type":"object","additionalProperties":{"$ref":"#/$defs/jsonPath"}}
   },
   "$defs":{

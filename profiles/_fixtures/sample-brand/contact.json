@@ -1,1 +1,1 @@
-{"phone":null,"email":null,"website":null,"supportContact":null,"salesContact":null,"address":null,"branches":[]}
+{"phone":"(555) 010-0420","email":"quotes@example.com","website":"https://example.com","supportContact":"QA Support","salesContact":"QA Sales","address":"100 Example Way, Test City, FL 00000","branches":[{"code":"QA","name":"Sample QA Branch","city":"Test City","state":"Florida","country":"United States","address":"100 Example Way, Test City, FL 00000","phone":"(555) 010-0420","email":"quotes@example.com","mapsUrl":null,"timezone":"America/New_York"}]}
