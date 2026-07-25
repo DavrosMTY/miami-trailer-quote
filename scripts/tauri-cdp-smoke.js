@@ -6,11 +6,14 @@ const { waitForAppReadiness } = require('./smoke-readiness.js');
 
 const repoRoot = path.resolve(__dirname, '..');
 const mode = process.argv.includes('--dev') ? 'dev' : 'release';
+const installedMode = process.argv.includes('--installed');
 const port = Number(process.env.TAURI_CDP_PORT || (mode === 'dev' ? 9333 : 9334));
 const exeArgIndex = process.argv.indexOf('--exe');
 const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
   ? path.resolve(process.argv[exeArgIndex + 1])
-  : path.join(repoRoot, 'src-tauri', 'target', 'release', 'miami-trailer-quote.exe');
+  : installedMode
+    ? path.resolve(process.env.SMOKE_INSTALLED_EXE || path.join(process.env.LOCALAPPDATA || '', 'Miami Trailer Quote', 'miami-trailer-quote.exe'))
+    : path.join(repoRoot, 'src-tauri', 'target', 'release', 'miami-trailer-quote.exe');
 
 function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -105,6 +108,7 @@ async function evaluate(cdp, expression) {
 }
 
 function startApp() {
+  assert.ok(require('fs').existsSync(releaseExe) || mode === 'dev', `Application executable not found: ${releaseExe}`);
   const env = {
     ...process.env,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`
@@ -158,7 +162,7 @@ async function main() {
       const results = [];
       for (const button of document.querySelectorAll('.app-nav-btn[data-nav]')) {
         button.click();
-        await new Promise(resolve => requestAnimationFrame(resolve));
+        await new Promise(resolve => setTimeout(resolve, 150));
         results.push({
           nav: button.dataset.nav,
           active: button.classList.contains('active'),
