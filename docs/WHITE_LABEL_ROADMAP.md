@@ -1,5 +1,7 @@
 # White-label roadmap
 
+Phase 4D supplies isolated identifiers, executables, installers, AppData, SQLite, backup/recovery and outputs. PDF customization, updater, licensing, signing and a real second client remain future work.
+
 4C adds structured catalog, pricing, commercial rules and snapshots while preserving the legacy Quote Builder adapter. A later phase may finish migrating the legacy multibranch blob.
 
 4A established the configuration contract. 4B adds the brand asset pipeline, CSS variables, display copy and theme-aware runtime service while preserving Miami behavior. Later phases may add per-company catalog/pricing, PDF templates, updater/licensing and final multi-installer automation.

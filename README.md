@@ -4,6 +4,8 @@ Catalog, pricing and commercial rules are profile-driven through `catalog/`, `pr
 
 Text files must be UTF-8 without BOM. See `docs/TEXT_ENCODING.md` and run `npm.cmd run text:encoding:check` before building.
 
+Generate isolated packages with `profile:package:miami` and `profile:package:sample`; outputs live under `dist/<profileId>`. See `docs/PROFILE_BUILD_COMMANDS.md`.
+
 ## White-label profile configuration
 
 Phase 4A selects a validated company profile at build time. The current/default profile is `miami-trailer`.

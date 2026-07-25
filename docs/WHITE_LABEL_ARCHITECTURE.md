@@ -1,5 +1,7 @@
 # White-label architecture
 
+Phase 4D adds compile-time identities and per-profile outputs. See `WHITE_LABEL_BUILD_ISOLATION.md`, `PROFILE_STORAGE_LAYOUT.md`, and `PROFILE_BUILD_OUTPUTS.md`.
+
 Commercial configuration 4C embeds versioned catalog, pricing and explicit rules into the frozen profile. Dedicated services expose data while the existing money and calculation engines remain shared.
 
 The application uses Model A: one source tree, one validated profile selected before compilation, and one independent bundle per company. `profiles/_defaults` contains shared policy, `profiles/_schema` the formal contract, and each named directory the company's identity, component overrides and assets.
