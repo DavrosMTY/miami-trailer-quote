@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "items": [
+    {
+      "id": "trailer-10-ft",
+      "name": "10 ft",
+      "lengthFt": 10,
+      "widthFt": 8,
+      "provisionalBasePrice": 29500,
+      "recommendedWorkerCapacity": "1-2",
+      "description": "Compact trailer for focused menus and lower equipment counts.",
+      "active": true,
+      "displayOrder": 10,
+      "isProvisionalPrice": true,
+      "code": "10-ft",
+      "width": 8,
+      "length": 10,
+      "category": "food-trailer",
+      "basePrice": 29500,
+      "currency": "USD",
+      "sortOrder": 10,
+      "specifications": {
+        "recommendedWorkerCapacity": "1-2"
+      },
+      "tags": [],
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "trailer-12-ft",
+      "name": "12 ft",
+      "lengthFt": 12,
+      "widthFt": 8,
+      "provisionalBasePrice": 32500,
+      "recommendedWorkerCapacity": "1-2",
+      "description": "Small-format trailer with room for core cooking and refrigeration.",
+      "active": true,
+      "displayOrder": 20,
+      "isProvisionalPrice": true,
+      "code": "12-ft",
+      "width": 8,
+      "length": 12,
+      "category": "food-trailer",
+      "basePrice": 32500,
+      "currency": "USD",
+      "sortOrder": 20,
+      "specifications": {
+        "recommendedWorkerCapacity": "1-2"
+      },
+      "tags": [],
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "trailer-14-ft",
+      "name": "14 ft",
+      "lengthFt": 14,
+      "widthFt": 8,
+      "provisionalBasePrice": 36500,
+      "recommendedWorkerCapacity": "2",
+      "description": "Balanced demo size for common street-food concepts.",
+      "active": true,
+      "displayOrder": 30,
+      "isProvisionalPrice": true,
+      "code": "14-ft",
+      "width": 8,
+      "length": 14,
+      "category": "food-trailer",
+      "basePrice": 36500,
+      "currency": "USD",
+      "sortOrder": 30,
+      "specifications": {
+        "recommendedWorkerCapacity": "2"
+      },
+      "tags": [],
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "trailer-16-ft",
+      "name": "16 ft",
+      "lengthFt": 16,
+      "widthFt": 8,
+      "provisionalBasePrice": 40500,
+      "recommendedWorkerCapacity": "2-3",
+      "description": "Mid-size trailer with more preparation and cold storage capacity.",
+      "active": true,
+      "displayOrder": 40,
+      "isProvisionalPrice": true,
+      "code": "16-ft",
+      "width": 8,
+      "length": 16,
+      "category": "food-trailer",
+      "basePrice": 40500,
+      "currency": "USD",
+      "sortOrder": 40,
+      "specifications": {
+        "recommendedWorkerCapacity": "2-3"
+      },
+      "tags": [],
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "trailer-20-ft",
+      "name": "20 ft",
+      "lengthFt": 20,
+      "widthFt": 8,
+      "provisionalBasePrice": 48500,
+      "recommendedWorkerCapacity": "3-4",
+      "description": "Larger trailer for multi-station concepts and higher throughput.",
+      "active": true,
+      "displayOrder": 50,
+      "isProvisionalPrice": true,
+      "code": "20-ft",
+      "width": 8,
+      "length": 20,
+      "category": "food-trailer",
+      "basePrice": 48500,
+      "currency": "USD",
+      "sortOrder": 50,
+      "specifications": {
+        "recommendedWorkerCapacity": "3-4"
+      },
+      "tags": [],
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "trailer-23-ft",
+      "name": "23 ft",
+      "lengthFt": 23,
+      "widthFt": 8,
+      "provisionalBasePrice": 54500,
+      "recommendedWorkerCapacity": "4+",
+      "description": "Large-format trailer for broader menus and additional service capacity.",
+      "active": true,
+      "displayOrder": 60,
+      "isProvisionalPrice": true,
+      "code": "23-ft",
+      "width": 8,
+      "length": 23,
+      "category": "food-trailer",
+      "basePrice": 54500,
+      "currency": "USD",
+      "sortOrder": 60,
+      "specifications": {
+        "recommendedWorkerCapacity": "4+"
+      },
+      "tags": [],
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    }
+  ]
+}

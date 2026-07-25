@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "fixedFee": 1200,
+  "distanceBased": false
+}

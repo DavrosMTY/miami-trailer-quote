@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "items": [
+    {
+      "id": "rule-delivery-miami-demo",
+      "name": "Miami demo delivery allowance",
+      "type": "fee",
+      "valueType": "fixed",
+      "value": 1200,
+      "description": "Provisional delivery allowance for demo quotes.",
+      "active": true,
+      "isProvisional": true,
+      "amount": 1200,
+      "currency": "USD"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "items": [
+    {
+      "id": "feature-custom-exterior-color",
+      "name": "Custom exterior color",
+      "description": "Single-color custom exterior finish allowance.",
+      "provisionalPrice": 1800,
+      "active": true,
+      "displayOrder": 10,
+      "isProvisionalPrice": true,
+      "code": "custom-exterior-color",
+      "type": "fixed",
+      "price": 1800,
+      "taxable": true,
+      "sortOrder": 10,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "feature-exterior-wrap",
+      "name": "Exterior wrap",
+      "description": "Demo allowance for branded exterior vinyl wrap.",
+      "provisionalPrice": 4200,
+      "active": true,
+      "displayOrder": 20,
+      "isProvisionalPrice": true,
+      "code": "exterior-wrap",
+      "type": "fixed",
+      "price": 4200,
+      "taxable": true,
+      "sortOrder": 20,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "feature-additional-serving-window",
+      "name": "Additional serving window",
+      "description": "Additional service window beyond the standard opening.",
+      "provisionalPrice": 1800,
+      "active": true,
+      "displayOrder": 30,
+      "isProvisionalPrice": true,
+      "code": "additional-serving-window",
+      "type": "fixed",
+      "price": 1800,
+      "taxable": true,
+      "sortOrder": 30,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "feature-additional-exterior-shelf",
+      "name": "Additional exterior shelf",
+      "description": "Additional fold-down exterior service shelf.",
+      "provisionalPrice": 550,
+      "active": true,
+      "displayOrder": 40,
+      "isProvisionalPrice": true,
+      "code": "additional-exterior-shelf",
+      "type": "fixed",
+      "price": 550,
+      "taxable": true,
+      "sortOrder": 40,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "feature-generator-connection",
+      "name": "Generator connection",
+      "description": "Generator connection add-on when not included in the base configuration.",
+      "provisionalPrice": 950,
+      "active": true,
+      "displayOrder": 50,
+      "isProvisionalPrice": true,
+      "code": "generator-connection",
+      "type": "fixed",
+      "price": 950,
+      "taxable": true,
+      "sortOrder": 50,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "feature-delivery",
+      "name": "Delivery",
+      "description": "Demo delivery allowance inside the Miami operating area.",
+      "provisionalPrice": 1200,
+      "active": true,
+      "displayOrder": 60,
+      "isProvisionalPrice": true,
+      "code": "delivery",
+      "type": "fixed",
+      "price": 1200,
+      "taxable": true,
+      "sortOrder": 60,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "feature-extended-warranty",
+      "name": "Extended warranty",
+      "description": "Placeholder extended warranty allowance.",
+      "provisionalPrice": 2500,
+      "active": true,
+      "displayOrder": 70,
+      "isProvisionalPrice": true,
+      "code": "extended-warranty",
+      "type": "fixed",
+      "price": 2500,
+      "taxable": true,
+      "sortOrder": 70,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "feature-custom-interior-layout",
+      "name": "Custom interior layout",
+      "description": "Design and layout customization allowance.",
+      "provisionalPrice": 1500,
+      "active": true,
+      "displayOrder": 80,
+      "isProvisionalPrice": true,
+      "code": "custom-interior-layout",
+      "type": "fixed",
+      "price": 1500,
+      "taxable": true,
+      "sortOrder": 80,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    }
+  ]
+}

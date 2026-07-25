@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "prices": {
+    "eq-griddle": 1850,
+    "eq-fryer": 1450,
+    "eq-four-burner-range": 2100,
+    "eq-sandwich-prep-table": 2450,
+    "eq-worktop-refrigerator": 2300,
+    "eq-upright-refrigerator": 2800,
+    "eq-upright-freezer": 2950,
+    "eq-chef-base": 3200,
+    "eq-three-compartment-sink": 1850,
+    "eq-hand-sink": 650,
+    "eq-water-heater": 850,
+    "eq-vent-hood": 4200,
+    "eq-exhaust-fan": 1250,
+    "eq-fire-suppression": 4800,
+    "eq-air-conditioner": 2400,
+    "eq-serving-window": 1800,
+    "eq-exterior-shelf": 550,
+    "eq-generator-connection": 950
+  },
+  "featurePrices": {
+    "feature-custom-exterior-color": 1800,
+    "feature-exterior-wrap": 4200,
+    "feature-additional-serving-window": 1800,
+    "feature-additional-exterior-shelf": 550,
+    "feature-generator-connection": 950,
+    "feature-delivery": 1200,
+    "feature-extended-warranty": 2500,
+    "feature-custom-interior-layout": 1500
+  }
+}

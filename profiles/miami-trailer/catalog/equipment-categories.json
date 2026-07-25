@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "items": [
+    {
+      "id": "cat-cooking",
+      "name": "Cooking Equipment",
+      "displayOrder": 10,
+      "active": true,
+      "sortOrder": 10,
+      "metadata": {
+        "source": "provisional"
+      }
+    },
+    {
+      "id": "cat-refrigeration",
+      "name": "Refrigeration",
+      "displayOrder": 20,
+      "active": true,
+      "sortOrder": 20,
+      "metadata": {
+        "source": "provisional"
+      }
+    },
+    {
+      "id": "cat-preparation",
+      "name": "Preparation",
+      "displayOrder": 30,
+      "active": true,
+      "sortOrder": 30,
+      "metadata": {
+        "source": "provisional"
+      }
+    },
+    {
+      "id": "cat-sinks-plumbing",
+      "name": "Sinks and Plumbing",
+      "displayOrder": 40,
+      "active": true,
+      "sortOrder": 40,
+      "metadata": {
+        "source": "provisional"
+      }
+    },
+    {
+      "id": "cat-ventilation",
+      "name": "Ventilation",
+      "displayOrder": 50,
+      "active": true,
+      "sortOrder": 50,
+      "metadata": {
+        "source": "provisional"
+      }
+    },
+    {
+      "id": "cat-fire-suppression",
+      "name": "Fire Suppression",
+      "displayOrder": 60,
+      "active": true,
+      "sortOrder": 60,
+      "metadata": {
+        "source": "provisional"
+      }
+    },
+    {
+      "id": "cat-electrical",
+      "name": "Electrical",
+      "displayOrder": 70,
+      "active": true,
+      "sortOrder": 70,
+      "metadata": {
+        "source": "provisional"
+      }
+    },
+    {
+      "id": "cat-exterior",
+      "name": "Exterior Features",
+      "displayOrder": 80,
+      "active": true,
+      "sortOrder": 80,
+      "metadata": {
+        "source": "provisional"
+      }
+    },
+    {
+      "id": "cat-storage",
+      "name": "Storage",
+      "displayOrder": 90,
+      "active": true,
+      "sortOrder": 90,
+      "metadata": {
+        "source": "provisional"
+      }
+    },
+    {
+      "id": "cat-other",
+      "name": "Other",
+      "displayOrder": 100,
+      "active": true,
+      "sortOrder": 100,
+      "metadata": {
+        "source": "provisional"
+      }
+    }
+  ]
+}

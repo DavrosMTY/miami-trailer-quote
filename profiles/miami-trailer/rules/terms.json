@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "items": [
+    {
+      "id": "term-demo-pricing",
+      "title": "Demo pricing notice",
+      "text": "All prices are provisional demo values and are not final commercial offers.",
+      "active": true,
+      "displayOrder": 10
+    },
+    {
+      "id": "term-site-survey",
+      "title": "Site and compliance review",
+      "text": "Final configuration is subject to customer requirements and applicable Miami-Dade compliance review.",
+      "active": true,
+      "displayOrder": 20
+    },
+    {
+      "id": "term-lead-time-placeholder",
+      "title": "Lead time placeholder",
+      "text": "Production lead time must be confirmed by the client before commercial use.",
+      "active": true,
+      "displayOrder": 30
+    },
+    {
+      "id": "term-payment-placeholder",
+      "title": "Payment terms placeholder",
+      "text": "Payment schedule, financing, deposits, and warranty terms are pending client confirmation.",
+      "active": true,
+      "displayOrder": 40
+    }
+  ]
+}

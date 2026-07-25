@@ -3,7 +3,7 @@
   "title":"White-label profile",
   "type":"object",
   "additionalProperties":false,
-  "required":["schemaVersion","profileId","companyId","companyName","productName","shortName","appIdentifier","installerName","appDataSubdirectory","databaseFilename","quotePrefix","defaultLocale","supportedLocales","currency","timezone","country","brandingConfig","businessRulesConfig","featuresConfig","contactConfig","assetsDirectory"],
+  "required":["schemaVersion","profileId","companyId","companyName","productName","shortName","appIdentifier","installerName","appDataSubdirectory","databaseFilename","quotePrefix","defaultLocale","supportedLocales","currency","timezone","country","brandingConfig","businessRulesConfig","featuresConfig","contactConfig","assetsDirectory","commercialConfig"],
   "properties":{
     "schemaVersion":{"const":1},
     "profileId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},
@@ -26,7 +26,8 @@
     "businessRulesConfig":{"$ref":"#/$defs/jsonPath"},
     "featuresConfig":{"$ref":"#/$defs/jsonPath"},
     "contactConfig":{"$ref":"#/$defs/jsonPath"},
-    "assetsDirectory":{"$ref":"#/$defs/path"}
+    "assetsDirectory":{"$ref":"#/$defs/path"},
+    "commercialConfig":{"type":"object","additionalProperties":{"$ref":"#/$defs/jsonPath"}}
   },
   "$defs":{
     "path":{"type":"string","pattern":"^(?![A-Za-z]:)(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"},

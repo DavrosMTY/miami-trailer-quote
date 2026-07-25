@@ -1,0 +1,608 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "items": [
+    {
+      "id": "eq-griddle",
+      "name": "Griddle",
+      "categoryId": "cat-cooking",
+      "description": "Flat-top cooking surface for burgers, breakfast, and high-volume grill work.",
+      "provisionalPrice": 1850,
+      "dimensions": {
+        "widthIn": 36,
+        "depthIn": 30,
+        "heightIn": 16
+      },
+      "minQty": 0,
+      "maxQty": 2,
+      "active": true,
+      "requiresVentilation": true,
+      "requiresGas": true,
+      "requiresElectricity": false,
+      "dependencies": [
+        "eq-vent-hood",
+        "eq-fire-suppression"
+      ],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_GRIDDLE",
+      "unitPrice": 1850,
+      "currency": "USD",
+      "powerType": "gas",
+      "ventilationRequired": true,
+      "fireSuppressionRequired": true,
+      "sortOrder": 10,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-fryer",
+      "name": "Fryer",
+      "categoryId": "cat-cooking",
+      "description": "Commercial fryer for fries, wings, and fried sides.",
+      "provisionalPrice": 1450,
+      "dimensions": {
+        "widthIn": 16,
+        "depthIn": 30,
+        "heightIn": 45
+      },
+      "minQty": 0,
+      "maxQty": 2,
+      "active": true,
+      "requiresVentilation": true,
+      "requiresGas": true,
+      "requiresElectricity": false,
+      "dependencies": [
+        "eq-vent-hood",
+        "eq-fire-suppression"
+      ],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_FRYER",
+      "unitPrice": 1450,
+      "currency": "USD",
+      "powerType": "gas",
+      "ventilationRequired": true,
+      "fireSuppressionRequired": true,
+      "sortOrder": 20,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-four-burner-range",
+      "name": "Four-Burner Range",
+      "categoryId": "cat-cooking",
+      "description": "Four-burner range for saute, boiling, and pot-based cooking.",
+      "provisionalPrice": 2100,
+      "dimensions": {
+        "widthIn": 24,
+        "depthIn": 30,
+        "heightIn": 36
+      },
+      "minQty": 0,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": true,
+      "requiresGas": true,
+      "requiresElectricity": false,
+      "dependencies": [
+        "eq-vent-hood",
+        "eq-fire-suppression"
+      ],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_FOUR_BURNER_RANGE",
+      "unitPrice": 2100,
+      "currency": "USD",
+      "powerType": "gas",
+      "ventilationRequired": true,
+      "fireSuppressionRequired": true,
+      "sortOrder": 30,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-sandwich-prep-table",
+      "name": "Sandwich Prep Table",
+      "categoryId": "cat-preparation",
+      "description": "Prep rail and refrigerated base for assembly-focused concepts.",
+      "provisionalPrice": 2450,
+      "dimensions": {
+        "widthIn": 48,
+        "depthIn": 30,
+        "heightIn": 43
+      },
+      "minQty": 0,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": true,
+      "dependencies": [],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_SANDWICH_PREP_TABLE",
+      "unitPrice": 2450,
+      "currency": "USD",
+      "powerType": "electric",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 40,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-worktop-refrigerator",
+      "name": "Worktop Refrigerator",
+      "categoryId": "cat-refrigeration",
+      "description": "Compact refrigerated worktop for chilled ingredients.",
+      "provisionalPrice": 2300,
+      "dimensions": {
+        "widthIn": 48,
+        "depthIn": 30,
+        "heightIn": 36
+      },
+      "minQty": 0,
+      "maxQty": 2,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": true,
+      "dependencies": [],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_WORKTOP_REFRIGERATOR",
+      "unitPrice": 2300,
+      "currency": "USD",
+      "powerType": "electric",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 50,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-upright-refrigerator",
+      "name": "Upright Refrigerator",
+      "categoryId": "cat-refrigeration",
+      "description": "Single-door upright refrigerator for general cold storage.",
+      "provisionalPrice": 2800,
+      "dimensions": {
+        "widthIn": 29,
+        "depthIn": 32,
+        "heightIn": 82
+      },
+      "minQty": 0,
+      "maxQty": 2,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": true,
+      "dependencies": [],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_UPRIGHT_REFRIGERATOR",
+      "unitPrice": 2800,
+      "currency": "USD",
+      "powerType": "electric",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 60,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-upright-freezer",
+      "name": "Upright Freezer",
+      "categoryId": "cat-refrigeration",
+      "description": "Single-door upright freezer for frozen ingredients.",
+      "provisionalPrice": 2950,
+      "dimensions": {
+        "widthIn": 29,
+        "depthIn": 32,
+        "heightIn": 82
+      },
+      "minQty": 0,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": true,
+      "dependencies": [],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_UPRIGHT_FREEZER",
+      "unitPrice": 2950,
+      "currency": "USD",
+      "powerType": "electric",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 70,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-chef-base",
+      "name": "Chef Base",
+      "categoryId": "cat-refrigeration",
+      "description": "Refrigerated base designed to sit below cooking equipment.",
+      "provisionalPrice": 3200,
+      "dimensions": {
+        "widthIn": 48,
+        "depthIn": 32,
+        "heightIn": 26
+      },
+      "minQty": 0,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": true,
+      "dependencies": [],
+      "incompatibleEquipmentIds": [
+        "eq-worktop-refrigerator"
+      ],
+      "isProvisionalPrice": true,
+      "sku": "EQ_CHEF_BASE",
+      "unitPrice": 3200,
+      "currency": "USD",
+      "powerType": "electric",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 80,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-three-compartment-sink",
+      "name": "Three-Compartment Sink",
+      "categoryId": "cat-sinks-plumbing",
+      "description": "Standard three-compartment sink for washing, rinsing, and sanitizing.",
+      "provisionalPrice": 1850,
+      "dimensions": {
+        "widthIn": 72,
+        "depthIn": 24,
+        "heightIn": 43
+      },
+      "minQty": 1,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": false,
+      "dependencies": [
+        "eq-water-heater"
+      ],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_THREE_COMPARTMENT_SINK",
+      "unitPrice": 1850,
+      "currency": "USD",
+      "powerType": "none",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 90,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-hand-sink",
+      "name": "Hand Sink",
+      "categoryId": "cat-sinks-plumbing",
+      "description": "Dedicated handwashing sink for food-service compliance.",
+      "provisionalPrice": 650,
+      "dimensions": {
+        "widthIn": 15,
+        "depthIn": 15,
+        "heightIn": 15
+      },
+      "minQty": 1,
+      "maxQty": 2,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": false,
+      "dependencies": [
+        "eq-water-heater"
+      ],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_HAND_SINK",
+      "unitPrice": 650,
+      "currency": "USD",
+      "powerType": "none",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 100,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-water-heater",
+      "name": "Water Heater",
+      "categoryId": "cat-sinks-plumbing",
+      "description": "Compact water heater for sink hot-water supply.",
+      "provisionalPrice": 850,
+      "dimensions": {
+        "widthIn": 14,
+        "depthIn": 14,
+        "heightIn": 20
+      },
+      "minQty": 1,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": true,
+      "dependencies": [],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_WATER_HEATER",
+      "unitPrice": 850,
+      "currency": "USD",
+      "powerType": "electric",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 110,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-vent-hood",
+      "name": "Vent Hood",
+      "categoryId": "cat-ventilation",
+      "description": "Ventilation hood sized to the active cooking line.",
+      "provisionalPrice": 4200,
+      "dimensions": {
+        "widthIn": 96,
+        "depthIn": 48,
+        "heightIn": 24
+      },
+      "minQty": 0,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": true,
+      "dependencies": [
+        "eq-exhaust-fan"
+      ],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_VENT_HOOD",
+      "unitPrice": 4200,
+      "currency": "USD",
+      "powerType": "electric",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 120,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-exhaust-fan",
+      "name": "Exhaust Fan",
+      "categoryId": "cat-ventilation",
+      "description": "Exhaust fan matched to the ventilation hood.",
+      "provisionalPrice": 1250,
+      "dimensions": {
+        "widthIn": 24,
+        "depthIn": 24,
+        "heightIn": 24
+      },
+      "minQty": 0,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": true,
+      "dependencies": [],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_EXHAUST_FAN",
+      "unitPrice": 1250,
+      "currency": "USD",
+      "powerType": "electric",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 130,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-fire-suppression",
+      "name": "Fire Suppression System",
+      "categoryId": "cat-fire-suppression",
+      "description": "Fire suppression package for cooking equipment under the hood.",
+      "provisionalPrice": 4800,
+      "dimensions": {
+        "widthIn": 0,
+        "depthIn": 0,
+        "heightIn": 0
+      },
+      "minQty": 0,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": false,
+      "dependencies": [
+        "eq-vent-hood"
+      ],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_FIRE_SUPPRESSION",
+      "unitPrice": 4800,
+      "currency": "USD",
+      "powerType": "none",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 140,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-air-conditioner",
+      "name": "Air Conditioner",
+      "categoryId": "cat-electrical",
+      "description": "Roof-mounted air conditioning unit for operator comfort.",
+      "provisionalPrice": 2400,
+      "dimensions": {
+        "widthIn": 30,
+        "depthIn": 40,
+        "heightIn": 16
+      },
+      "minQty": 0,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": true,
+      "dependencies": [],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_AIR_CONDITIONER",
+      "unitPrice": 2400,
+      "currency": "USD",
+      "powerType": "electric",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 150,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-serving-window",
+      "name": "Serving Window",
+      "categoryId": "cat-exterior",
+      "description": "Primary exterior service window.",
+      "provisionalPrice": 1800,
+      "dimensions": {
+        "widthIn": 72,
+        "depthIn": 4,
+        "heightIn": 36
+      },
+      "minQty": 1,
+      "maxQty": 3,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": false,
+      "dependencies": [],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_SERVING_WINDOW",
+      "unitPrice": 1800,
+      "currency": "USD",
+      "powerType": "none",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 160,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-exterior-shelf",
+      "name": "Exterior Shelf",
+      "categoryId": "cat-exterior",
+      "description": "Fold-down shelf below a service window.",
+      "provisionalPrice": 550,
+      "dimensions": {
+        "widthIn": 72,
+        "depthIn": 12,
+        "heightIn": 2
+      },
+      "minQty": 0,
+      "maxQty": 3,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": false,
+      "dependencies": [
+        "eq-serving-window"
+      ],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_EXTERIOR_SHELF",
+      "unitPrice": 550,
+      "currency": "USD",
+      "powerType": "none",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 170,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    },
+    {
+      "id": "eq-generator-connection",
+      "name": "Generator Connection",
+      "categoryId": "cat-electrical",
+      "description": "Exterior generator inlet and wiring allowance.",
+      "provisionalPrice": 950,
+      "dimensions": {
+        "widthIn": 0,
+        "depthIn": 0,
+        "heightIn": 0
+      },
+      "minQty": 0,
+      "maxQty": 1,
+      "active": true,
+      "requiresVentilation": false,
+      "requiresGas": false,
+      "requiresElectricity": true,
+      "dependencies": [],
+      "incompatibleEquipmentIds": [],
+      "isProvisionalPrice": true,
+      "sku": "EQ_GENERATOR_CONNECTION",
+      "unitPrice": 950,
+      "currency": "USD",
+      "powerType": "electric",
+      "ventilationRequired": false,
+      "fireSuppressionRequired": false,
+      "sortOrder": 180,
+      "metadata": {
+        "source": "provisional",
+        "isProvisionalPrice": true
+      }
+    }
+  ]
+}

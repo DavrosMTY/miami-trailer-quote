@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "items": [
+    {
+      "id": "concept-burgers-fries",
+      "name": "Burgers and Fries",
+      "description": "Griddle and fryer-focused burger concept.",
+      "recommendedTrailerSizeIds": [
+        "trailer-14-ft",
+        "trailer-16-ft",
+        "trailer-20-ft"
+      ],
+      "recommendedEquipmentIds": [
+        "eq-griddle",
+        "eq-fryer",
+        "eq-worktop-refrigerator",
+        "eq-vent-hood",
+        "eq-fire-suppression"
+      ],
+      "active": true,
+      "displayOrder": 10
+    },
+    {
+      "id": "concept-tacos-mexican",
+      "name": "Tacos and Mexican Food",
+      "description": "Range, griddle, and cold prep for taco service.",
+      "recommendedTrailerSizeIds": [
+        "trailer-14-ft",
+        "trailer-16-ft",
+        "trailer-20-ft"
+      ],
+      "recommendedEquipmentIds": [
+        "eq-griddle",
+        "eq-four-burner-range",
+        "eq-sandwich-prep-table",
+        "eq-upright-refrigerator",
+        "eq-vent-hood",
+        "eq-fire-suppression"
+      ],
+      "active": true,
+      "displayOrder": 20
+    },
+    {
+      "id": "concept-wings",
+      "name": "Wings",
+      "description": "Fryer-forward concept with refrigeration and prep support.",
+      "recommendedTrailerSizeIds": [
+        "trailer-14-ft",
+        "trailer-16-ft",
+        "trailer-20-ft"
+      ],
+      "recommendedEquipmentIds": [
+        "eq-fryer",
+        "eq-worktop-refrigerator",
+        "eq-upright-freezer",
+        "eq-vent-hood",
+        "eq-fire-suppression"
+      ],
+      "active": true,
+      "displayOrder": 30
+    },
+    {
+      "id": "concept-soul-food",
+      "name": "Soul Food",
+      "description": "Range, griddle, and holding/prep capacity for comfort-food menus.",
+      "recommendedTrailerSizeIds": [
+        "trailer-16-ft",
+        "trailer-20-ft",
+        "trailer-23-ft"
+      ],
+      "recommendedEquipmentIds": [
+        "eq-four-burner-range",
+        "eq-griddle",
+        "eq-worktop-refrigerator",
+        "eq-upright-refrigerator",
+        "eq-vent-hood",
+        "eq-fire-suppression"
+      ],
+      "active": true,
+      "displayOrder": 40
+    },
+    {
+      "id": "concept-jamaican-food",
+      "name": "Jamaican Food",
+      "description": "Range and griddle setup for rice, stews, jerk items, and sides.",
+      "recommendedTrailerSizeIds": [
+        "trailer-16-ft",
+        "trailer-20-ft",
+        "trailer-23-ft"
+      ],
+      "recommendedEquipmentIds": [
+        "eq-four-burner-range",
+        "eq-griddle",
+        "eq-upright-refrigerator",
+        "eq-vent-hood",
+        "eq-fire-suppression"
+      ],
+      "active": true,
+      "displayOrder": 50
+    },
+    {
+      "id": "concept-pizza",
+      "name": "Pizza",
+      "description": "Demo pizza concept placeholder pending approved oven options.",
+      "recommendedTrailerSizeIds": [
+        "trailer-16-ft",
+        "trailer-20-ft",
+        "trailer-23-ft"
+      ],
+      "recommendedEquipmentIds": [
+        "eq-sandwich-prep-table",
+        "eq-upright-refrigerator",
+        "eq-vent-hood",
+        "eq-fire-suppression"
+      ],
+      "active": true,
+      "displayOrder": 60
+    },
+    {
+      "id": "concept-ice-cream",
+      "name": "Ice Cream",
+      "description": "Cold-storage-forward concept with minimal cooking requirements.",
+      "recommendedTrailerSizeIds": [
+        "trailer-10-ft",
+        "trailer-12-ft",
+        "trailer-14-ft"
+      ],
+      "recommendedEquipmentIds": [
+        "eq-upright-freezer",
+        "eq-worktop-refrigerator",
+        "eq-serving-window",
+        "eq-air-conditioner"
+      ],
+      "active": true,
+      "displayOrder": 70
+    },
+    {
+      "id": "concept-coffee",
+      "name": "Coffee",
+      "description": "Coffee and beverage concept placeholder pending equipment brand decisions.",
+      "recommendedTrailerSizeIds": [
+        "trailer-10-ft",
+        "trailer-12-ft",
+        "trailer-14-ft"
+      ],
+      "recommendedEquipmentIds": [
+        "eq-worktop-refrigerator",
+        "eq-hand-sink",
+        "eq-water-heater",
+        "eq-serving-window"
+      ],
+      "active": true,
+      "displayOrder": 80
+    },
+    {
+      "id": "concept-desserts",
+      "name": "Desserts",
+      "description": "Dessert concept with cold storage and prep capacity.",
+      "recommendedTrailerSizeIds": [
+        "trailer-12-ft",
+        "trailer-14-ft",
+        "trailer-16-ft"
+      ],
+      "recommendedEquipmentIds": [
+        "eq-worktop-refrigerator",
+        "eq-upright-freezer",
+        "eq-sandwich-prep-table",
+        "eq-serving-window"
+      ],
+      "active": true,
+      "displayOrder": 90
+    },
+    {
+      "id": "concept-custom",
+      "name": "Custom Concept",
+      "description": "Flexible concept for discovery calls and custom layouts.",
+      "recommendedTrailerSizeIds": [
+        "trailer-14-ft",
+        "trailer-16-ft",
+        "trailer-20-ft",
+        "trailer-23-ft"
+      ],
+      "recommendedEquipmentIds": [
+        "eq-three-compartment-sink",
+        "eq-hand-sink",
+        "eq-water-heater",
+        "eq-serving-window"
+      ],
+      "active": true,
+      "displayOrder": 100
+    }
+  ]
+}

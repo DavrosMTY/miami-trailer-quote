@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "items": [
+    {
+      "id": "rule-discount-manager-review",
+      "name": "Manager review discount",
+      "type": "discount",
+      "valueType": "percentage",
+      "value": 0,
+      "description": "Discount defaults to zero until approval rules are defined.",
+      "active": true,
+      "isProvisional": true,
+      "minimum": 0,
+      "maximum": null,
+      "authorizationRequired": false,
+      "reasonRequired": false,
+      "discountableItems": "all"
+    }
+  ]
+}

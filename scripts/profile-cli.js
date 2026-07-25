@@ -19,8 +19,9 @@ function generated(profile) {
 try {
   if(command==='list'){for(const id of core.listProfiles()) console.log(id); process.exit(0);}
   core.validateCollisions(); const profile=core.resolveProfile(profileId); core.validateBrandAssets(profile);
-  if(command==='validate') console.log(`Profiles valid: ${core.listProfiles().length}; selected=${profileId}`);
-  else if(command==='show') console.log(JSON.stringify(profile,null,2));
+  const summary=core.validateCommercial(profile);
+  if(command==='validate') console.log(`Profiles valid: ${core.listProfiles().length}; selected=${profileId}; catalog=${summary.catalogVersion}; trailers=${summary.trailers}; equipment=${summary.equipment}; currency=${summary.currency}; rules=${summary.businessRulesVersion}`);
+  else if(command==='show') console.log(JSON.stringify({profileId:profile.profileId,productName:profile.productName,currency:profile.currency,catalogVersion:summary.catalogVersion,trailers:summary.trailers,equipment:summary.equipment,pricing:{trailerPriceCount:Object.keys(profile.commercial.basePrices.prices).length,equipmentPriceCount:Object.keys(profile.commercial.equipmentPrices.prices).length,feeCount:profile.commercial.fees.items.length},businessRulesVersion:summary.businessRulesVersion,profile},null,2));
   else if(command==='build-config'){const out=generated(profile);console.log(`Generated profile=${profileId} at ${out.dir}`);}
   else throw new Error(`Unknown profile command: ${command}`);
 } catch(error){console.error(error.message);process.exit(1);}

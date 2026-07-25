@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "effectiveDate": null,
+  "currency": "USD",
+  "source": "provisional",
+  "updatedAt": "2026-07-12",
+  "prices": {
+    "trailer-10-ft": 29500,
+    "trailer-12-ft": 32500,
+    "trailer-14-ft": 36500,
+    "trailer-16-ft": 40500,
+    "trailer-20-ft": 48500,
+    "trailer-23-ft": 54500
+  }
+}

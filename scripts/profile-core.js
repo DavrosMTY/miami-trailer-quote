@@ -9,6 +9,7 @@ const SECRET_KEYS = /^(password|secret|token|api[_-]?key|private[_-]?key|client[
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
+const money = require('../www/services/persistence/sqlite/sqlite-money.js');
 function safeObject(value, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.getPrototypeOf(value) !== Object.prototype) throw new Error(`${label} must be a JSON object`);
   for (const key of Object.keys(value)) if (['__proto__','prototype','constructor'].includes(key)) throw new Error(`${label} contains unsafe key ${key}`);
@@ -81,13 +82,27 @@ function loadRawProfile(profileId) {
   const dir = profileDirectory(profileId); if (!dir) throw new Error(`Profile not found: ${profileId}`);
   const profile = readJson(path.join(dir,'profile.json'));
   const component = key => { assertSafeRelative(profile[key], key, '.json'); const file=path.resolve(dir,profile[key]); if (!file.startsWith(`${dir}${path.sep}`)) throw new Error(`${key} escapes profile directory`); if (!fs.existsSync(file)) throw new Error(`Missing referenced file: ${profile[key]}`); return readJson(file); };
-  return { profile, branding:component('brandingConfig'), businessRules:component('businessRulesConfig'), features:component('featuresConfig'), contact:component('contactConfig') };
+  const commercial={};
+  if(!profile.commercialConfig||typeof profile.commercialConfig!=='object') throw new Error('Missing commercialConfig');
+  for(const [key,rel] of Object.entries(profile.commercialConfig)){assertSafeRelative(rel,`commercialConfig.${key}`,'.json');const file=path.resolve(dir,rel);if(!file.startsWith(`${dir}${path.sep}`))throw new Error(`commercialConfig.${key} escapes profile directory`);if(!fs.existsSync(file))throw new Error(`Missing commercial file: ${rel}`);commercial[key]=readJson(file)}
+  return { profile, branding:component('brandingConfig'), businessRules:component('businessRulesConfig'), features:component('featuresConfig'), contact:component('contactConfig'), commercial };
 }
 function mergeProfileWithDefaults(defaults, raw) {
-  return mergeKnown(defaults.app, { ...raw.profile, branding:mergeKnown(defaults.branding,raw.branding,'branding'), businessRules:mergeKnown(defaults.businessRules,raw.businessRules,'businessRules'), features:mergeKnown(defaults.features,raw.features,'features'), contact:mergeKnown(defaults.contact,raw.contact,'contact') }, 'profile');
+  return mergeKnown(defaults.app, { ...raw.profile, branding:mergeKnown(defaults.branding,raw.branding,'branding'), businessRules:mergeKnown(defaults.businessRules,raw.businessRules,'businessRules'), features:mergeKnown(defaults.features,raw.features,'features'), contact:mergeKnown(defaults.contact,raw.contact,'contact'), commercial:raw.commercial }, 'profile');
 }
 function deepFreeze(value) { if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.freeze(value); Object.values(value).forEach(deepFreeze); } return value; }
-function resolveProfile(profileId) { return deepFreeze(validateProfile(mergeProfileWithDefaults(loadDefaults(), loadRawProfile(profileId)))); }
+function validateCommercial(p) {
+  const c=p.commercial,errors=[];if(!c)throw new Error('Missing resolved commercial configuration');
+  const docs=Object.values(c);for(const d of docs){if(d.schemaVersion!==1)errors.push('future or unsupported commercial schemaVersion');if(d.profileId!==p.profileId)errors.push('commercial profileId mismatch');if(d.currency!==p.currency)errors.push('commercial currency mismatch');if(scanSecrets(d).length)errors.push('secret-like key in commercial config');if(/<script|javascript:/i.test(JSON.stringify(d)))errors.push('executable commercial content')}
+  const unique=(items,field,label)=>{const values=(items||[]).map(x=>x[field]);if(values.some(x=>typeof x!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(x)))errors.push(`invalid ${label}`);if(new Set(values.map(x=>x.toLowerCase())).size!==values.length)errors.push(`duplicate ${label}`)};
+  unique(c.trailers.items,'id','trailer ID');unique(c.equipment.items,'id','equipment ID');unique(c.equipment.items,'sku','SKU');unique(c.categories.items,'id','category ID');unique(c.additionalFeatures.items,'id','feature ID');unique(c.fees.items,'id','fee ID');unique(c.discounts.items,'id','discount ID');
+  const cats=new Set(c.categories.items.map(x=>x.id));for(const x of c.equipment.items){if(!cats.has(x.categoryId))errors.push(`missing category ${x.categoryId}`)}
+  const monetary=[...c.trailers.items.map(x=>x.basePrice),...c.equipment.items.map(x=>x.unitPrice),...c.additionalFeatures.items.map(x=>x.price),...c.fees.items.map(x=>x.amount),c.delivery.fixedFee].filter(x=>x!=null);
+  for(const value of monetary){try{if(value<0)throw new Error();money.decimalToCents(value)}catch(_){errors.push(`invalid commercial money ${value}`)}}
+  if(errors.length)throw new Error(`Invalid commercial config ${p.profileId}: ${[...new Set(errors)].join('; ')}`);
+  return {catalogVersion:c.trailers.catalogVersion,trailers:c.trailers.items.length,equipment:c.equipment.items.length,currency:p.currency,businessRulesVersion:c.quoteRules.catalogVersion};
+}
+function resolveProfile(profileId) { const p=validateProfile(mergeProfileWithDefaults(loadDefaults(),loadRawProfile(profileId)));validateCommercial(p);return deepFreeze(p); }
 function validateBrandAssets(profile) {
   const dir=profileDirectory(profile.profileId); const diagnostics=[];
   for(const key of ['logo','logoCompact','logoDark','logoLight','appIcon','installerIcon']) {
@@ -105,4 +120,4 @@ function validateCollisions(ids = listProfiles()) {
   for (const id of ids) { const p=resolveProfile(id); for (const field of fields) { const key=String(p[field]).toLowerCase(); if(seen[field].has(key)) throw new Error(`Profile collision: ${field}=${p[field]} (${seen[field].get(key)}, ${id})`); seen[field].set(key,id); } }
   return true;
 }
-module.exports={ROOT,PROFILES,SUPPORTED_SCHEMA_VERSION,FEATURE_NAMES,loadDefaults,loadRawProfile,mergeProfileWithDefaults,validateProfile,resolveProfile,deepFreeze,listProfiles,validateCollisions,scanSecrets,profileDirectory,validateBrandAssets};
+module.exports={ROOT,PROFILES,SUPPORTED_SCHEMA_VERSION,FEATURE_NAMES,loadDefaults,loadRawProfile,mergeProfileWithDefaults,validateProfile,validateCommercial,resolveProfile,deepFreeze,listProfiles,validateCollisions,scanSecrets,profileDirectory,validateBrandAssets};
