@@ -14,6 +14,8 @@ npm.cmd run app:build:profile
 
 See `docs/WHITE_LABEL_ARCHITECTURE.md` and `docs/PROFILE_BUILD_SELECTION.md`. Generated profile artifacts are reproducible and ignored by Git.
 
+Branding is profile-driven through `profiles/<profile>/branding.json` and local PNG/ICO assets. See `docs/WHITE_LABEL_BRANDING.md`, `docs/BRANDING_SCHEMA.md` and `docs/BRAND_ASSET_REQUIREMENTS.md`.
+
 Local quote builder for Miami Food Trailer Company.
 
 ## Current Scope

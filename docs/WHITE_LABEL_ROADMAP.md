@@ -1,6 +1,6 @@
 # White-label roadmap
 
-4A establishes the configuration contract and preserves Miami behavior. Later phases may add brand asset pipelines, per-company catalog/pricing, PDF templates, updater/licensing and final multi-installer automation.
+4A established the configuration contract. 4B adds the brand asset pipeline, CSS variables, display copy and theme-aware runtime service while preserving Miami behavior. Later phases may add per-company catalog/pricing, PDF templates, updater/licensing and final multi-installer automation.
 
 The former demo can later become `trailer-quote-pro-demo` by creating a normal profile with unique identity/storage keys and migrating only reviewed demo configuration. 4A neither reads from nor modifies the demo branch and does not copy its temporary changes.
 
