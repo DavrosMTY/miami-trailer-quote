@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('assert'),fs=require('fs'),path=require('path'),vm=require('vm'),core=require('../scripts/profile-core'),fixtures=require('../scripts/document-samples');
+const source=fs.readFileSync(path.resolve(__dirname,'../www/services/documents/quote-document-service.js'),'utf8');
+function load(profileId='miami-trailer',changeQuote=x=>x,changeProfile=x=>x){
+  const profile=changeProfile(JSON.parse(JSON.stringify(core.resolveProfile(profileId)))),record=changeQuote(fixtures.quote(profile));
+  const sandbox={console,Intl,Date,JSON,Object,Array,String,Number,Boolean,RegExp,Promise,appProfile:profile,quoteService:{getById:async id=>id===record.id?record:null}};sandbox.globalThis=sandbox;vm.runInNewContext(source,sandbox);return{service:sandbox.quoteDocumentService,profile,record,sandbox};
+}
+const tests=[],test=(name,fn)=>tests.push([name,fn]);
+test('Miami document model',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).profileId,'miami-trailer'));
+test('Sample document model',async()=>assert.equal((await load('sample-brand').service.buildQuoteDocumentModel('sample-brand-document-qa')).profileId,'sample-brand'));
+test('historical trailer snapshot retained',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).trailer.name,'16 ft Trailer Snapshot'));
+test('historical equipment snapshot retained',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).lineItems[0].unitPrice,1250));
+test('exact total retained',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).total,32750));
+test('discount snapshot retained',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).discounts[0].amount,250));
+test('tax snapshot retained',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).taxes[0].amount,0));
+test('financing snapshot retained',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).financedAmount,27750));
+test('terms are versioned',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).termsVersion,'1.0.0'));
+test('branding comes from profile',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).branding.companyName,'Miami Food Trailer Company'));
+test('local logo path',async()=>assert.match((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).branding.logo,/^generated\/brand-assets\//));
+test('logo fallback stays local',async()=>{const h=load('miami-trailer',x=>x,p=>{p.branding.logo='';return p});assert.equal((await h.service.buildQuoteDocumentModel(h.record.id)).branding.logo,'generated/brand-assets/logo.png')});
+test('safe deterministic filename',()=>{const h=load();assert.equal(h.service.generateQuoteFilename(h.record),'MIA-2026-0001-Isolation-Document-QA.pdf')});
+test('malicious filename characters removed',()=>{const h=load('miami-trailer',q=>({...q,quoteNumber:'../CON:*?'}));assert.doesNotMatch(h.service.generateQuoteFilename(h.record),/[<>:"/\\|?*]/)});
+test('Unicode filename is stable',()=>{const h=load('miami-trailer',q=>({...q,customer:{...q.customer,firstName:'José',lastName:'Café'}}));assert.match(h.service.generateQuoteFilename(h.record),/José-Café/)});
+test('print CSS supports multiple pages',async()=>assert.match(load().service.renderQuoteDocument(await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')),/thead\{display:table-header-group/));
+test('long rows render without recalculation',async()=>{const h=load('miami-trailer',q=>({...q,equipment:Array.from({length:80},(_,i)=>({sku:`E${i}`,description:'Long row '.repeat(20),quantity:1,unitPrice:1,subtotal:1}))}));const m=await h.service.buildQuoteDocumentModel(h.record.id);assert.equal(m.lineItems.length,80);assert.equal(m.total,32750)});
+test('null values render safely',async()=>{const h=load('miami-trailer',q=>({...q,notes:null,expirationDate:null}));assert.match(h.service.renderQuoteDocument(await h.service.buildQuoteDocumentModel(h.record.id)),/Expires: —/)});
+test('HTML is escaped',async()=>{const h=load('miami-trailer',q=>({...q,notes:'<img src=x onerror=alert(1)>'}));const html=h.service.renderQuoteDocument(await h.service.buildQuoteDocumentModel(h.record.id));assert.ok(html.includes('&lt;img'));assert.ok(!html.includes('<img src=x'))});
+test('script text is escaped',async()=>{const h=load('miami-trailer',q=>({...q,notes:'<script>alert(1)</script>'}));assert.ok(!h.service.renderQuoteDocument(await h.service.buildQuoteDocumentModel(h.record.id)).includes('<script>alert'))});
+test('remote logo rejected',()=>{const h=load();const model={documentSchemaVersion:1,profileId:'x',appIdentifier:'x.y.z',quoteId:'q',quoteNumber:'Q',subtotal:0,total:0,downPayment:0,financedAmount:0,lineItems:[],terms:[],branding:{logo:'https://evil.example/x.png'}};assert.throws(()=>h.service.validateQuoteDocumentModel(model),/unsafe_logo/)});
+test('remote config rejected',async()=>{const h=load('miami-trailer',x=>x,p=>{p.documents.quoteDocument.footerText='https://evil.example';return p});await assert.rejects(()=>h.service.buildQuoteDocumentModel(h.record.id),/unsafe_document_config/)});
+test('Sample contains no Miami identity',async()=>{const h=load('sample-brand');assert.doesNotMatch(h.service.renderQuoteDocument(await h.service.buildQuoteDocumentModel(h.record.id)),/Miami/i)});
+test('future schema rejected',async()=>{const h=load('miami-trailer',x=>x,p=>{p.documents.quoteDocument.documentSchemaVersion=2;return p});await assert.rejects(()=>h.service.buildQuoteDocumentModel(h.record.id),/unsupported_document_schema/)});
+test('mojibake absent',async()=>{const h=load();assert.doesNotMatch(h.service.renderQuoteDocument(await h.service.buildQuoteDocumentModel(h.record.id)),/\u00c3\u0192|\u00c3\u00a2|\u00c3\u00b0|\u00ef\u00bf\u00bd/)});
+test('print flow opens printable window',async()=>{const h=load(),state={written:'',printed:false};h.sandbox.open=()=>({document:{open(){},write(x){state.written=x},close(){}},addEventListener(_,fn){fn()},focus(){},print(){state.printed=true}});const r=await h.service.exportQuotePdf(h.record.id);assert.equal(r.method,'windows-print-to-pdf');assert.equal(state.printed,true);assert.match(state.written,/@media print/)});
+(async()=>{for(const[name,fn]of tests){await fn();console.log(`PASS ${name}`)}console.log(`${tests.length} quote document tests passed`)})().catch(error=>{console.error(error.stack||error);process.exit(1)});

@@ -33,6 +33,10 @@
     "app:smoke:isolation:dev": "node scripts/isolation-smoke.js --dev",
     "app:smoke:isolation:release": "node scripts/isolation-smoke.js --release",
     "app:smoke:installations:windows": "node scripts/isolation-smoke.js --windows-installations",
+    "app:smoke:documents:dev": "node scripts/documents-smoke.js --dev",
+    "app:smoke:documents:release": "node scripts/documents-smoke.js --release",
+    "app:smoke:documents:isolation": "node scripts/documents-smoke.js --isolation",
+    "documents:samples": "node scripts/document-samples.js",
     "app:dev": "tauri dev",
     "app:build": "tauri build",
     "app:smoke:release": "node scripts/tauri-cdp-smoke.js",
@@ -67,7 +71,8 @@
     "test:branding": "node tests/branding-configuration.tests.js",
     "test:catalog": "node tests/catalog-profile.tests.js",
     "test:isolation": "node tests/profile-build-isolation.tests.js",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation"
+    "test:documents": "node tests/quote-document-service.tests.js",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"

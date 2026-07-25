@@ -289,6 +289,31 @@ async function main() {
     assert.strictEqual(servicePersistenceResult.domainSchemaVersion, 2, 'new saved quotes should include domainModel schemaVersion 2');
     if (process.env.SMOKE_PROFILE === '1') assert.match(servicePersistenceResult.quoteNumber, new RegExp(`^${process.env.SMOKE_EXPECTED_PREFIX || 'MIA'}-\\d{4}-\\d{4}$`));
 
+    const documentResult = process.env.SMOKE_DOCUMENTS === '1' ? await evaluate(cdp, `(async () => {
+      const model = await window.quoteDocumentService.buildQuoteDocumentModel('${servicePersistenceResult.quoteId}');
+      const html = window.quoteDocumentService.renderQuoteDocument(model);
+      return {
+        profileId: model.profileId,
+        companyName: model.branding.companyName,
+        quoteNumber: model.quoteNumber,
+        total: model.total,
+        lineItems: model.lineItems.length,
+        filename: window.quoteDocumentService.generateQuoteFilename(model),
+        htmlLength: html.length,
+        hasPrintCss: html.includes('@media print'),
+        containsMiami: /Miami/i.test(html),
+        replacementCharacters: html.split(String.fromCodePoint(0xfffd)).length - 1
+      };
+    })()`) : null;
+    if (documentResult) {
+      assert.strictEqual(documentResult.profileId, process.env.SMOKE_EXPECTED_PROFILE || 'miami-trailer');
+      assert.match(documentResult.quoteNumber, new RegExp(`^${process.env.SMOKE_EXPECTED_PREFIX || 'MIA'}-`));
+      assert.ok(documentResult.htmlLength > 1500);
+      assert.strictEqual(documentResult.hasPrintCss, true);
+      assert.strictEqual(documentResult.replacementCharacters, 0);
+      if ((process.env.SMOKE_EXPECTED_PROFILE || 'miami-trailer') === 'sample-brand') assert.strictEqual(documentResult.containsMiami, false);
+    }
+
     await cdp.send('Page.reload', { ignoreCache: true });
     await delay(2500);
     const serviceReloadResult = await evaluate(cdp, `(async () => {
@@ -369,6 +394,7 @@ async function main() {
       persistenceResult,
       serviceResult,
       servicePersistenceResult,
+      documentResult,
       serviceReloadResult,
       serviceCleanupResult,
       jsonFetchResult,
