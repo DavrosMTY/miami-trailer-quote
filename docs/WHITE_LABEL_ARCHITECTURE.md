@@ -1,5 +1,7 @@
 # White-label architecture
 
+Phase 4E adds a profile-owned document layer. The persisted quote snapshot and frozen active profile feed a shared document model/renderer; the UI only supplies a quote ID. Local branding, versioned terms and print rules are resolved at build time, and rendering never consults the current catalog.
+
 Phase 4D adds compile-time identities and per-profile outputs. See `WHITE_LABEL_BUILD_ISOLATION.md`, `PROFILE_STORAGE_LAYOUT.md`, and `PROFILE_BUILD_OUTPUTS.md`.
 
 Commercial configuration 4C embeds versioned catalog, pricing and explicit rules into the frozen profile. Dedicated services expose data while the existing money and calculation engines remain shared.

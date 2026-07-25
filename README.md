@@ -1,5 +1,7 @@
 # Miami Trailer Quote
 
+Quote documents are profile-driven through `documents/`: branding, visible sections, print theme, terms and safe filename patterns are resolved into a snapshot-based model. See `docs/WHITE_LABEL_DOCUMENTS.md` and run `npm.cmd run documents:samples` or `npm.cmd run test:documents`.
+
 Catalog, pricing and commercial rules are profile-driven through `catalog/`, `pricing/` and `rules/`. See `docs/WHITE_LABEL_CATALOG.md`, `docs/PROFILE_PRICING.md` and `docs/PROFILE_BUSINESS_RULES.md`.
 
 Text files must be UTF-8 without BOM. See `docs/TEXT_ENCODING.md` and run `npm.cmd run text:encoding:check` before building.
@@ -526,5 +528,5 @@ Current accessibility support:
 - Replace localStorage persistence with server-backed storage.
 - Add authentication and user permissions.
 - Add a formal build/lint/typecheck toolchain if the project is migrated from static HTML to a bundled app.
-- Complete PDF/print redesign and validate generated documents.
+- Replace provisional document terms/contact data after legal and client approval; native unattended PDF export remains optional future work.
 - Perform a dedicated legal/compliance review for taxes, terms, and inspection language.

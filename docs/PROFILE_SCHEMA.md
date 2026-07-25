@@ -1,5 +1,7 @@
 # Profile schema
 
+Document references live in `documentsConfig` and resolve to the profile's `quote-document.json`, `print-theme.json`, and `terms.json`. All use schema version 1, local profile-confined paths and shared defaults; future versions and URL-like configuration fail closed. See `PROFILE_DOCUMENT_CONFIG.md`.
+
 Build identity now requires executable, bundle, installer filename, backup/recovery/log subdirectories and update-channel placeholder fields. Windows names and relative components are validated before overlay generation.
 
 Commercial references live in `commercialConfig`; their envelopes are described by catalog, pricing and business-rules schemas and validated as a cross-file graph before build.
