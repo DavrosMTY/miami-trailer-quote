@@ -1,7 +1,7 @@
 (function () {
   const source = (window.isDemoMode?.() && window.demoData?.catalog)
     ? window.demoData.catalog
-    : (window.MIAMI_PROVISIONAL_CATALOG || {});
+    : (window.profileCatalogService?.toLegacyCatalog() || {});
   const empty = [];
 
   function sortByDisplayOrder(items) {
