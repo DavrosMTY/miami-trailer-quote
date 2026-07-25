@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  function createSqliteRepositoryProvider(databaseUrl = 'sqlite:miami-trailer-quote.sqlite3') {
+  function createSqliteRepositoryProvider(databaseUrl = `sqlite:${root.appProfile?.databaseFilename || 'miami-trailer-quote.sqlite3'}`) {
     const backup = root.sqliteBackup?.createBackupService({ databaseUrl });
     const database = root.createSqliteDatabase(databaseUrl, { backupService: backup });
     const counters = root.createSqliteCounterRepository(database);

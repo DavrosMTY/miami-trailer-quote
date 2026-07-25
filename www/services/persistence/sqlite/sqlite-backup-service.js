@@ -7,7 +7,7 @@
   const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
   function createBackupService(options = {}) {
     const invoke = options.invoke || ((command, payload) => root.__TAURI__.core.invoke(command, payload));
-    const db = options.databaseUrl || 'sqlite:miami-trailer-quote.sqlite3';
+    const db = options.databaseUrl || `sqlite:${root.appProfile?.databaseFilename || 'miami-trailer-quote.sqlite3'}`;
     const appVersion = options.appVersion || '0.1.0';
     const events = []; let active = null;
     async function operation(kind, fn) { if (active) throw new Error('backup_operation_active'); const id = `op-${Date.now()}`; active={id,kind,startedAt:new Date().toISOString()}; const start=Date.now(); try { const value=await fn(); events.push({operationId:id,type:kind,status:'completed',timestamp:new Date().toISOString(),durationMs:Date.now()-start,backupId:value?.id||value?.backupId||null}); return value; } catch(error) { events.push({operationId:id,type:kind,status:'failed',timestamp:new Date().toISOString(),durationMs:Date.now()-start,reasonCode:String(error?.message||error).split(':')[0]}); throw error; } finally { active=null; } }

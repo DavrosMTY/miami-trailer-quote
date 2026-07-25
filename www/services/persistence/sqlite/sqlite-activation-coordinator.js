@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const DATABASE_URL = 'sqlite:miami-trailer-quote.sqlite3';
+  const DATABASE_URL = `sqlite:${root.appProfile?.databaseFilename || 'miami-trailer-quote.sqlite3'}`;
   const QA_DATABASE_URL = 'sqlite:miami-trailer-quote-provider-active-qa.sqlite3';
   const ACTIVATION_VERSION = 1;
   const MAX_ATTEMPTS = 3;

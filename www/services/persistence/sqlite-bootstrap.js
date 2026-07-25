@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const DATABASE_URL = 'sqlite:miami-trailer-quote.sqlite3';
+  const DATABASE_URL = `sqlite:${root.appProfile?.databaseFilename || 'miami-trailer-quote.sqlite3'}`;
   const TABLE_NAME = 'mtq_sqlite_bootstrap_check';
   let openDatabase = null;
 

@@ -15,7 +15,7 @@
     const coordinator = options.coordinator || root.sqliteActivationCoordinator;
     const localProvider = options.localProvider || root.persistenceProvider;
     const createSqliteProvider = options.createSqliteProvider || root.createSqliteRepositoryProvider;
-    const databaseUrl = options.databaseUrl || root.sqliteActivation?.DATABASE_URL || 'sqlite:miami-trailer-quote.sqlite3';
+    const databaseUrl = options.databaseUrl || root.sqliteActivation?.DATABASE_URL || `sqlite:${root.appProfile?.databaseFilename || 'miami-trailer-quote.sqlite3'}`;
     let activeProvider = null;
     let state = Object.freeze({ code: STATES.INITIALIZING, ready: false, reason: null });
     let initialization = null;

@@ -125,7 +125,8 @@
     let number;
     do {
       nextStore.counters.quoteSequence += 1;
-      number = `MIA-${year}-${String(nextStore.counters.quoteSequence).padStart(4, '0')}`;
+      const prefix = root.appProfile?.quotePrefix || root.companyConfig?.branch?.code || 'MIA';
+      number = `${prefix}-${year}-${String(nextStore.counters.quoteSequence).padStart(4, '0')}`;
     } while (used.has(number));
     return { quoteNumber:number, store:nextStore };
   }
@@ -153,7 +154,7 @@
         status: QUOTE_STATUSES.includes(input.status) ? input.status : 'Draft',
         customer: normalizeCustomer(input.customer || {}),
         seller: String(input.seller || '').trim(),
-        branch: input.branch || 'MIA',
+        branch: input.branch || root.appProfile?.quotePrefix || root.companyConfig?.branch?.code || 'MIA',
         trailerConfiguration: clone(input.trailerConfiguration || {}),
         businessConcept: clone(input.businessConcept || {}),
         equipment: clone(input.equipment || []),
