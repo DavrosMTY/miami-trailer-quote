@@ -1,0 +1,1 @@
+{"schemaVersion":1,"catalogVersion":"qa-1.0.0","profileId":"sample-brand","currency":"USD","source":"fixture","enabled":true,"manual":false,"rate":7.25,"taxableItems":true,"taxableFees":true,"rounding":"existing-engine","jurisdiction":{"source":"fixture"}}

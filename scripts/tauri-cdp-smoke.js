@@ -201,6 +201,9 @@ async function main() {
       ,brandingCompany: window.brandingService?.getBranding().companyDisplayName || null
       ,brandingLogo: document.querySelector('[data-company-logo]')?.getAttribute('src') || null
       ,brandingDiagnostics: window.brandingService?.getBrandingDiagnostics() || []
+      ,catalogDiagnostics: window.profileCatalogService?.getCatalogDiagnostics() || null
+      ,catalogCategories: window.profileCatalogService?.listEquipmentCategories().length || 0
+      ,catalogFirstTrailerPrice: window.profilePricingService?.getTrailerBasePrice(window.profileCatalogService?.listTrailers()[0]?.id) || null
     }))()`);
     assert.strictEqual(serviceResult.hasCustomerService, true, 'customer service should be present');
     assert.strictEqual(serviceResult.hasQuoteService, true, 'quote service should be present');
@@ -218,6 +221,12 @@ async function main() {
       assert.strictEqual(serviceResult.brandingPrimary.toLowerCase(), '#c1121f');
       assert.match(serviceResult.brandingLogo, /^generated\/brand-assets\/.+\.png$/);
     }
+    if (process.env.SMOKE_CATALOG === '1') {
+      assert.ok(serviceResult.catalogDiagnostics.trailers > 0);
+      assert.ok(serviceResult.catalogDiagnostics.equipment > 0);
+      assert.ok(serviceResult.catalogCategories > 0);
+      assert.ok(serviceResult.catalogFirstTrailerPrice.cents > 0);
+    }
 
     const servicePersistenceResult = await evaluate(cdp, `(async () => {
       const marker = 'CDP-' + Date.now();
@@ -229,6 +238,8 @@ async function main() {
         phone: '3055551212',
         zipCode: '33101'
       });
+      const trailer = window.profileCatalogService?.listTrailers()[0];
+      const catalogItemSnapshot = trailer ? window.profileCatalogService.createItemSnapshot(trailer, 1) : null;
       const quoteResult = await window.quoteService.save({
         customer: customerResult.customer,
         seller: 'CDP Smoke',
@@ -236,7 +247,8 @@ async function main() {
         finalTotal: 1234,
         downPayment: 234,
         remainingBalance: 1000,
-        notes: marker
+        notes: marker,
+        trailerConfiguration: { catalogItemSnapshot }
       }, { mode: 'Draft' });
       return {
         marker,
@@ -247,6 +259,7 @@ async function main() {
         quoteNumber: quoteResult.quote && quoteResult.quote.quoteNumber,
         schemaVersion: quoteResult.quote && quoteResult.quote.schemaVersion,
         domainSchemaVersion: quoteResult.quote && quoteResult.quote.domainModel && quoteResult.quote.domainModel.schemaVersion,
+        catalogItemSnapshot: quoteResult.quote && quoteResult.quote.trailerConfiguration && quoteResult.quote.trailerConfiguration.catalogItemSnapshot,
         storageKeys: Object.keys(localStorage).filter(key => key.includes('miami-trailer-quote'))
       };
     })()`);
@@ -265,12 +278,17 @@ async function main() {
         hasQuote: Boolean(quote),
         hasCustomer: Boolean(customer),
         quoteNotes: quote && quote.notes,
+        catalogItemSnapshot: quote && quote.trailerConfiguration && quote.trailerConfiguration.catalogItemSnapshot,
         storageKeys: Object.keys(localStorage).filter(key => key.includes('miami-trailer-quote'))
       };
     })()`);
     assert.strictEqual(serviceReloadResult.hasQuote, true, 'saved quote should survive reload');
     assert.strictEqual(serviceReloadResult.hasCustomer, true, 'saved customer should survive reload');
     assert.strictEqual(serviceReloadResult.quoteNotes, servicePersistenceResult.marker, 'saved quote data should match after reload');
+    if (process.env.SMOKE_CATALOG === '1') {
+      assert.strictEqual(servicePersistenceResult.catalogItemSnapshot.sourceProfile, 'miami-trailer');
+      assert.deepStrictEqual(serviceReloadResult.catalogItemSnapshot, servicePersistenceResult.catalogItemSnapshot);
+    }
     const serviceCleanupResult = await evaluate(cdp, `(async () => {
       const quoteDeleted = await window.quoteService.delete('${servicePersistenceResult.quoteId}');
       const customerDeleted = await (window.persistenceProvider?.customers?.deleteCustomer('${servicePersistenceResult.customerId}') || Promise.resolve({ ok: false }));

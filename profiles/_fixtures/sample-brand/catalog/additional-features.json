@@ -1,0 +1,1 @@
+{"schemaVersion":1,"catalogVersion":"qa-1.0.0","profileId":"sample-brand","currency":"USD","source":"fixture","items":[{"id":"feature-qa","code":"qa-feature","name":"QA Feature","type":"fixed","price":404,"taxable":true,"active":true,"sortOrder":10}]}
