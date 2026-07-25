@@ -197,6 +197,10 @@ async function main() {
       profileQuotePrefix: window.appProfile?.quotePrefix || null,
       profileFeatures: window.appProfile?.features || null,
       profileContact: window.appProfile?.contact || null
+      ,brandingPrimary: getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim()
+      ,brandingCompany: window.brandingService?.getBranding().companyDisplayName || null
+      ,brandingLogo: document.querySelector('[data-company-logo]')?.getAttribute('src') || null
+      ,brandingDiagnostics: window.brandingService?.getBrandingDiagnostics() || []
     }))()`);
     assert.strictEqual(serviceResult.hasCustomerService, true, 'customer service should be present');
     assert.strictEqual(serviceResult.hasQuoteService, true, 'quote service should be present');
@@ -208,6 +212,11 @@ async function main() {
       assert.strictEqual(serviceResult.profileQuotePrefix, 'MIA');
       assert.strictEqual(serviceResult.profileFeatures.backups, true);
       assert.ok(serviceResult.profileContact.branches.length);
+    }
+    if (process.env.SMOKE_BRANDING === '1') {
+      assert.strictEqual(serviceResult.brandingCompany, 'Miami Food Trailer Company');
+      assert.strictEqual(serviceResult.brandingPrimary.toLowerCase(), '#c1121f');
+      assert.match(serviceResult.brandingLogo, /^generated\/brand-assets\/.+\.png$/);
     }
 
     const servicePersistenceResult = await evaluate(cdp, `(async () => {
