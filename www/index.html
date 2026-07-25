@@ -2407,21 +2407,21 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
     <nav class="app-nav" aria-label="Application navigation">
       <section class="app-nav-section" aria-labelledby="workspaceNavTitle">
         <div class="app-nav-title" id="workspaceNavTitle">Workspace</div>
-        <button class="app-nav-btn active" type="button" data-nav="dashboard" aria-current="page" aria-label="Dashboard" title="Dashboard" onclick="navigateApp('dashboard')"><span class="app-nav-icon" aria-hidden="true">▦</span><span class="app-nav-text">Dashboard</span></button>
-        <button class="app-nav-btn" type="button" data-nav="leads" aria-label="Leads" title="Leads" onclick="navigateApp('leads')"><span class="app-nav-icon" aria-hidden="true">◎</span><span class="app-nav-text">Leads</span></button>
-        <button class="app-nav-btn" type="button" data-nav="quotes" aria-label="Quotes" title="Quotes" onclick="navigateApp('quotes')"><span class="app-nav-icon" aria-hidden="true">▤</span><span class="app-nav-text">Quotes</span></button>
-        <button class="app-nav-btn" type="button" data-nav="clients" aria-label="Clients" title="Clients" onclick="navigateApp('clients')"><span class="app-nav-icon" aria-hidden="true">◉</span><span class="app-nav-text">Clients</span></button>
-        <button class="app-nav-btn" type="button" data-nav="appointments" aria-label="Appointments" title="Appointments" onclick="navigateApp('appointments')"><span class="app-nav-icon" aria-hidden="true">□</span><span class="app-nav-text">Appointments</span></button>
+        <button class="app-nav-btn active" type="button" data-nav="dashboard" aria-current="page" aria-label="Dashboard" title="Dashboard"><span class="app-nav-icon" aria-hidden="true">▦</span><span class="app-nav-text">Dashboard</span></button>
+        <button class="app-nav-btn" type="button" data-nav="leads" aria-label="Leads" title="Leads"><span class="app-nav-icon" aria-hidden="true">◎</span><span class="app-nav-text">Leads</span></button>
+        <button class="app-nav-btn" type="button" data-nav="quotes" aria-label="Quotes" title="Quotes"><span class="app-nav-icon" aria-hidden="true">▤</span><span class="app-nav-text">Quotes</span></button>
+        <button class="app-nav-btn" type="button" data-nav="clients" aria-label="Clients" title="Clients"><span class="app-nav-icon" aria-hidden="true">◉</span><span class="app-nav-text">Clients</span></button>
+        <button class="app-nav-btn" type="button" data-nav="appointments" aria-label="Appointments" title="Appointments"><span class="app-nav-icon" aria-hidden="true">□</span><span class="app-nav-text">Appointments</span></button>
       </section>
       <section class="app-nav-section" aria-labelledby="operationsNavTitle">
         <div class="app-nav-title" id="operationsNavTitle">Operations</div>
-        <button class="app-nav-btn" type="button" data-nav="inventory" aria-label="Inventory" title="Inventory" onclick="navigateApp('inventory')"><span class="app-nav-icon" aria-hidden="true">◇</span><span class="app-nav-text">Inventory</span></button>
-        <button class="app-nav-btn" type="button" data-nav="catalog" aria-label="Catalog" title="Catalog" onclick="navigateApp('catalog')"><span class="app-nav-icon" aria-hidden="true">▧</span><span class="app-nav-text">Catalog</span></button>
-        <button class="app-nav-btn" type="button" data-nav="tools" aria-label="Tools" title="Tools" onclick="navigateApp('tools')"><span class="app-nav-icon" aria-hidden="true">✣</span><span class="app-nav-text">Tools</span></button>
+        <button class="app-nav-btn" type="button" data-nav="inventory" aria-label="Inventory" title="Inventory"><span class="app-nav-icon" aria-hidden="true">◇</span><span class="app-nav-text">Inventory</span></button>
+        <button class="app-nav-btn" type="button" data-nav="catalog" aria-label="Catalog" title="Catalog"><span class="app-nav-icon" aria-hidden="true">▧</span><span class="app-nav-text">Catalog</span></button>
+        <button class="app-nav-btn" type="button" data-nav="tools" aria-label="Tools" title="Tools"><span class="app-nav-icon" aria-hidden="true">✣</span><span class="app-nav-text">Tools</span></button>
       </section>
       <section class="app-nav-section" aria-labelledby="systemNavTitle">
         <div class="app-nav-title" id="systemNavTitle">System</div>
-        <button class="app-nav-btn" type="button" data-nav="settings" aria-label="Settings" title="Settings" onclick="navigateApp('settings')"><span class="app-nav-icon" aria-hidden="true">⚙</span><span class="app-nav-text">Settings</span></button>
+        <button class="app-nav-btn" type="button" data-nav="settings" aria-label="Settings" title="Settings"><span class="app-nav-icon" aria-hidden="true">⚙</span><span class="app-nav-text">Settings</span></button>
       </section>
     </nav>
     <div class="sidebar-footer" aria-label="Signed-in user">
@@ -3267,21 +3267,6 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
 <script src="services/persistence/sqlite/sqlite-activation-coordinator.js"></script>
 <script src="services/persistence/sqlite-bootstrap.js"></script>
 <script src="services/persistence/active-persistence-provider.js"></script>
-<script>
-window.appPersistenceReady = window.activePersistenceProvider.initialize()
-  .then(function () {
-    window.sqliteActivationDiagnostic = window.sqliteActivationCoordinator.getActivationDiagnostics();
-    document.documentElement.dataset.persistenceReady = 'true';
-    return window.activePersistenceProvider.getState();
-  })
-  .catch(function (error) {
-    window.sqliteActivationDiagnostic = window.sqliteActivationCoordinator.getActivationDiagnostics();
-    document.documentElement.dataset.persistenceReady = 'false';
-    window.console.error('Persistence startup blocked:', error.message);
-    return window.activePersistenceProvider.getState();
-  });
-window.sqliteActivationPreparation = window.appPersistenceReady;
-</script>
 <script src="services/customer-quote-service.js"></script>
 <script>
 if (!window.isDemoMode?.()) {
@@ -11756,12 +11741,6 @@ function initThemeToggle() {
   else syncTheme();
 })();
 
-Promise.resolve(window.appPersistenceReady)
-  .then(function (state) {
-    if (state && state.ready === false) throw new Error(state.reason || 'activation_blocked');
-    return init();
-  })
-  .catch(error => handleAsyncError('Initialize app', error));
 loadPhase2ExternalConfigs();
 </script>
 <!-- ============================
@@ -12581,6 +12560,7 @@ document.getElementById('fpOverlay').addEventListener('click', e=>{
 
 
 </script>
+<script src="services/app-bootstrap.js"></script>
 
 </body>
 </html>

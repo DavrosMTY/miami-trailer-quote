@@ -146,20 +146,35 @@ async function main() {
 
     const title = await evaluate(cdp, 'document.title');
     const readyState = await evaluate(cdp, 'document.readyState');
+    const bootStatus = await evaluate(cdp, 'window.__APP_BOOT_STATUS__');
+    assert.strictEqual(bootStatus.ready, true, `application bootstrap should complete: ${JSON.stringify(bootStatus)}`);
+    assert.strictEqual(bootStatus.provider, 'sqlite', 'bootstrap should report SQLite');
+    assert.strictEqual(bootStatus.failedStep, null, 'bootstrap should not report a failed step');
     const scripts = await evaluate(cdp, `[...document.scripts].map(s => s.getAttribute('src')).filter(Boolean)`);
     assert.ok(scripts.some(src => src.includes('services/customer-quote-service.js')), 'customer quote service script should load');
     assert.ok(scripts.some(src => src.includes('data/company-config.js')), 'company config data script should load');
 
-    const navResult = await evaluate(cdp, `(() => {
-      const target = [...document.querySelectorAll('[data-section], [data-view], button, a')]
-        .find(el => /quote|quotes/i.test([el.dataset.section, el.dataset.view, el.textContent].filter(Boolean).join(' ')));
-      if (target) target.click();
-      return {
-        clicked: Boolean(target),
-        activeText: document.body.innerText.slice(0, 500)
-      };
+    const navResult = await evaluate(cdp, `(async () => {
+      const results = [];
+      for (const button of document.querySelectorAll('.app-nav-btn[data-nav]')) {
+        button.click();
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        results.push({
+          nav: button.dataset.nav,
+          active: button.classList.contains('active'),
+          ariaCurrent: button.getAttribute('aria-current'),
+          bound: button.dataset.appNavBound
+        });
+      }
+      document.querySelector('.app-nav-btn[data-nav="dashboard"]')?.click();
+      return { results, activeText: document.body.innerText.slice(0, 500) };
     })()`);
-    assert.ok(navResult.clicked, 'navigation target should be clickable');
+    assert.ok(navResult.results.length >= 8, 'all sidebar destinations should be exercised');
+    navResult.results.forEach(item => {
+      assert.strictEqual(item.active, true, `sidebar destination should become active: ${item.nav}`);
+      assert.strictEqual(item.ariaCurrent, 'page', `sidebar destination should expose aria-current: ${item.nav}`);
+      assert.strictEqual(item.bound, '1', `sidebar listener should be registered once: ${item.nav}`);
+    });
 
     const textEncodingResult = await evaluate(cdp, `(() => {
       const text = [document.title, document.body.innerText].join('\\n');
@@ -387,6 +402,7 @@ async function main() {
       url,
       title,
       readyState,
+      bootStatus,
       scripts,
       navResult,
       textEncodingResult,
