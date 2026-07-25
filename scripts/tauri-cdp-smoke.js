@@ -223,17 +223,18 @@ async function main() {
       ,catalogDiagnostics: window.profileCatalogService?.getCatalogDiagnostics() || null
       ,catalogCategories: window.profileCatalogService?.listEquipmentCategories().length || 0
       ,catalogFirstTrailerPrice: window.profilePricingService?.getTrailerBasePrice(window.profileCatalogService?.listTrailers()[0]?.id) || null
+      ,storageDiagnostics: window.profileStorage?.diagnostics || null
     }))()`);
     assert.strictEqual(serviceResult.hasCustomerService, true, 'customer service should be present');
     assert.strictEqual(serviceResult.hasQuoteService, true, 'quote service should be present');
     assert.strictEqual(serviceResult.persistenceType, 'sqlite', 'SQLite provider should be active');
     if (process.env.SMOKE_PROFILE === '1') {
-      assert.strictEqual(serviceResult.activeProfile, 'miami-trailer');
-      assert.strictEqual(serviceResult.profileProductName, 'Miami Trailer Quote');
-      assert.strictEqual(serviceResult.profileDatabaseFilename, 'miami-trailer-quote.sqlite3');
-      assert.strictEqual(serviceResult.profileQuotePrefix, 'MIA');
+      assert.strictEqual(serviceResult.activeProfile, process.env.SMOKE_EXPECTED_PROFILE || 'miami-trailer');
+      assert.strictEqual(serviceResult.profileProductName, process.env.SMOKE_EXPECTED_PRODUCT || 'Miami Trailer Quote');
+      assert.strictEqual(serviceResult.profileDatabaseFilename, process.env.SMOKE_EXPECTED_DATABASE || 'miami-trailer-quote.sqlite3');
+      assert.strictEqual(serviceResult.profileQuotePrefix, process.env.SMOKE_EXPECTED_PREFIX || 'MIA');
       assert.strictEqual(serviceResult.profileFeatures.backups, true);
-      assert.ok(serviceResult.profileContact.branches.length);
+      if (process.env.SMOKE_EXPECT_BRANCHES !== '0') assert.ok(serviceResult.profileContact.branches.length);
     }
     if (process.env.SMOKE_BRANDING === '1') {
       assert.strictEqual(serviceResult.brandingCompany, 'Miami Food Trailer Company');
@@ -286,7 +287,7 @@ async function main() {
     assert.strictEqual(servicePersistenceResult.quoteOk, true, 'quote service should save through repository');
     assert.strictEqual(servicePersistenceResult.schemaVersion, 2, 'new saved quotes should include schemaVersion 2');
     assert.strictEqual(servicePersistenceResult.domainSchemaVersion, 2, 'new saved quotes should include domainModel schemaVersion 2');
-    if (process.env.SMOKE_PROFILE === '1') assert.match(servicePersistenceResult.quoteNumber, /^MIA-\d{4}-\d{4}$/);
+    if (process.env.SMOKE_PROFILE === '1') assert.match(servicePersistenceResult.quoteNumber, new RegExp(`^${process.env.SMOKE_EXPECTED_PREFIX || 'MIA'}-\\d{4}-\\d{4}$`));
 
     await cdp.send('Page.reload', { ignoreCache: true });
     await delay(2500);
@@ -305,7 +306,7 @@ async function main() {
     assert.strictEqual(serviceReloadResult.hasCustomer, true, 'saved customer should survive reload');
     assert.strictEqual(serviceReloadResult.quoteNotes, servicePersistenceResult.marker, 'saved quote data should match after reload');
     if (process.env.SMOKE_CATALOG === '1') {
-      assert.strictEqual(servicePersistenceResult.catalogItemSnapshot.sourceProfile, 'miami-trailer');
+      assert.strictEqual(servicePersistenceResult.catalogItemSnapshot.sourceProfile, process.env.SMOKE_EXPECTED_PROFILE || 'miami-trailer');
       assert.deepStrictEqual(serviceReloadResult.catalogItemSnapshot, servicePersistenceResult.catalogItemSnapshot);
     }
     const serviceCleanupResult = await evaluate(cdp, `(async () => {

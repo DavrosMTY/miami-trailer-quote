@@ -1,4 +1,5 @@
 const assert = require('assert');
+global.appProfile = { profileId:'technical-provider-qa', appIdentifier:'com.example.technical.provider.qa', databaseFilename:'technical-provider-qa.sqlite3' };
 const active = require('../www/services/persistence/active-persistence-provider.js');
 
 function providerHarness(recommendation, reason) {

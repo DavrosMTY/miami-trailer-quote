@@ -2,6 +2,7 @@ const assert = require('assert');
 const path = require('path');
 const modulePath = path.resolve(__dirname, '../www/services/persistence/sqlite/sqlite-activation-coordinator.js');
 global.persistenceProvider = { type: 'localStorage' };
+global.appProfile = { profileId:'technical-activation-qa', appIdentifier:'com.example.technical.activation.qa', databaseFilename:'technical-activation-qa.sqlite3', recoverySubdirectory:'recovery', backupsSubdirectory:'backups' };
 const activation = require(modulePath);
 
 function source(overrides = {}) { return { rawFingerprint: 'fnv1a32:fixture', customers: [], quotes: [], counters: {}, theme: null, palette: null, fatal: [], ...overrides }; }

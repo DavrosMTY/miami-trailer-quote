@@ -1,0 +1,28 @@
+'use strict';
+const assert=require('assert'),fs=require('fs'),path=require('path'),core=require('../scripts/profile-core'),build=require('../scripts/build-identity');
+let passed=0;function test(name,fn){try{fn();passed++;console.log(`PASS ${name}`)}catch(e){console.error(`FAIL ${name}: ${e.stack||e}`);process.exitCode=1}}
+const miami=core.resolveProfile('miami-trailer'),sample=core.resolveProfile('sample-brand'),m=core.resolveBuildIdentity(miami),s=core.resolveBuildIdentity(sample),ml=core.getStorageLayout(m),sl=core.getStorageLayout(s);
+test('Miami build identity',()=>assert.equal(m.appIdentifier,'com.miamitrailer.quote'));
+test('sample build identity',()=>assert.equal(s.appIdentifier,'com.example.samplebrand.quote.qa'));
+test('identifiers unique',()=>assert.notEqual(m.appIdentifier,s.appIdentifier));
+test('executable names safe',()=>{assert.equal(build.assertWindowsName(m.executableName,'exe'),m.executableName);assert.equal(build.assertWindowsName(s.executableName,'exe'),s.executableName)});
+test('installer filenames deterministic',()=>assert.equal(core.resolveBuildIdentity(miami).installerFilename,m.installerFilename));
+test('reserved Windows names rejected',()=>assert.throws(()=>build.assertWindowsName('CON','exe'),/invalid/));
+test('trailing dot rejected',()=>assert.throws(()=>build.assertWindowsName('bad.','exe'),/invalid/));
+test('absolute component rejected',()=>assert.throws(()=>build.assertComponent('C:\\escape','path'),/invalid/));
+test('path traversal rejected',()=>assert.throws(()=>build.assertComponent('..','path'),/invalid/));
+test('storage roots isolated',()=>assert.notEqual(ml.appDataRoot,sl.appDataRoot));
+test('databases isolated',()=>assert.notEqual(ml.databasePath,sl.databasePath));
+test('backups isolated',()=>assert.notEqual(ml.backupsDirectory,sl.backupsDirectory));
+test('recovery isolated',()=>assert.notEqual(ml.recoveryDirectory,sl.recoveryDirectory));
+test('logs isolated',()=>assert.notEqual(ml.logsDirectory,sl.logsDirectory));
+test('manifests isolated',()=>assert.notEqual(ml.manifestPath,sl.manifestPath));
+test('collision validation includes fixture',()=>assert.equal(core.validateCollisions(['miami-trailer','sample-brand']),true));
+test('sample has no Miami identity',()=>assert.ok(!JSON.stringify(s).toLowerCase().includes('miami')));
+test('quote prefixes isolated',()=>assert.notEqual(m.quotePrefix,s.quotePrefix));
+test('overlay has profile binary identity',()=>{require('child_process').execFileSync(process.execPath,['scripts/profile-cli.js','build-config','--profile','sample-brand'],{cwd:path.resolve(__dirname,'..')});const o=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../generated/tauri-profile-config.json'),'utf8'));assert.equal(o.mainBinaryName,s.executableName);assert.equal(o.identifier,s.appIdentifier)});
+test('runtime has no Miami database fallback',()=>{for(const f of ['www/services/persistence/sqlite-bootstrap.js','www/services/persistence/sqlite/sqlite-repository-provider.js'])assert.ok(!fs.readFileSync(path.resolve(__dirname,'..',f),'utf8').includes("|| 'miami-trailer-quote.sqlite3'"))});
+test('build output stays under dist profile',()=>{const source=fs.readFileSync(path.resolve(__dirname,'../scripts/profile-build.js'),'utf8');assert.ok(source.includes("path.resolve(root,'dist')"));assert.match(source,/output escapes workspace/)});
+test('backup manifest native model includes profile identity',()=>{const source=fs.readFileSync(path.resolve(__dirname,'../src-tauri/src/sqlite_backup.rs'),'utf8');assert.match(source,/profile_id/);assert.match(source,/app_identifier/)});
+test('text encoding check is wired',()=>assert.match(require('../package.json').scripts['profile:package:miami'],/profile-build/));
+if(!process.exitCode)console.log(`${passed} profile build isolation tests passed`);
