@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');global.window={};require('../www/data/provisional-catalog.js');
 const c=window.MIAMI_PROVISIONAL_CATALOG,root=path.resolve(__dirname,'../profiles/miami-trailer');
 const meta={schemaVersion:1,catalogVersion:'1.0.0',profileId:'miami-trailer',effectiveDate:null,currency:c.meta.currency,source:'provisional',updatedAt:c.meta.lastUpdated};
-const write=(rel,data)=>{const file=path.join(root,rel);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n')};
+const write=(rel,data)=>{const file=path.join(root,rel);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n','utf8')};
 write('catalog/trailers.json',{...meta,items:c.trailerSizes.map((x,i)=>({...x,code:x.id.replace(/^trailer-/,''),width:x.widthFt,length:x.lengthFt,category:'food-trailer',basePrice:x.provisionalBasePrice,currency:c.meta.currency,sortOrder:x.displayOrder,specifications:{recommendedWorkerCapacity:x.recommendedWorkerCapacity},tags:[],metadata:{source:'provisional',isProvisionalPrice:x.isProvisionalPrice}}))});
 write('catalog/equipment-categories.json',{...meta,items:c.equipmentCategories.map(x=>({...x,sortOrder:x.displayOrder,metadata:{source:'provisional'}}))});
 write('catalog/equipment.json',{...meta,items:c.equipment.map((x,i)=>({...x,sku:x.id.toUpperCase().replace(/-/g,'_'),unitPrice:x.provisionalPrice,currency:c.meta.currency,dimensions:x.dimensions,powerType:x.requiresGas?'gas':x.requiresElectricity?'electric':'none',ventilationRequired:x.requiresVentilation,fireSuppressionRequired:(x.dependencies||[]).includes('eq-fire-suppression'),sortOrder:(i+1)*10,metadata:{source:'provisional',isProvisionalPrice:x.isProvisionalPrice}}))});

@@ -1,4 +1,4 @@
-﻿# Miami Trailer Quote Migration Plan (Phases)
+# Miami Trailer Quote Migration Plan (Phases)
 
 ## Phase 0 - Backup and Baseline (Done)
 - Create full backup before any migration.
