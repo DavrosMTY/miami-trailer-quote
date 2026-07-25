@@ -81,7 +81,7 @@ pub fn run() {
                 "main",
                 tauri::WebviewUrl::App("index.html".into()),
             )
-            .title("Miami Trailer Quote")
+            .title("Quote Builder")
             .inner_size(1280.0, 860.0)
             .min_inner_size(1024.0, 700.0)
             .resizable(true)
@@ -90,5 +90,5 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running Miami Trailer Quote");
+        .expect("error while running Quote Builder");
 }

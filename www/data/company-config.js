@@ -17,7 +17,7 @@ window.companyConfig = {
   primaryLanguage: activeProfile.defaultLocale.split("-")[0],
   secondaryLanguage: activeProfile.supportedLocales[1]?.split("-")[0] || null,
   timezone: activeProfile.timezone,
-  logo: activeProfile.branding.logo.replace(/^assets\//, ""),
+  logo: window.brandingService.resolveBrandAsset("logo"),
   website: activeProfile.contact.website || "",
   mapsUrl: primaryBranch.mapsUrl || "",
   colors: activeProfile.branding.colors

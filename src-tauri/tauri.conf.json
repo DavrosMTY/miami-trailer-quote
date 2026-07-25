@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Miami Trailer Quote",
+  "productName": "Quote Builder",
   "version": "0.1.0",
   "identifier": "com.miamitrailer.quote",
   "build": {
@@ -13,7 +13,7 @@
         "label": "main",
         "create": false,
         "url": "index.html",
-        "title": "Miami Trailer Quote",
+        "title": "Quote Builder",
         "width": 1280,
         "height": 860,
         "minWidth": 1024,

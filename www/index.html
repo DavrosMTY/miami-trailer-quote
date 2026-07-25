@@ -6,9 +6,9 @@
 <meta name="application-mode" content="standard" data-demo-meta="mode">
 <meta name="demo-disclaimer" content="Demo mode uses fictional data and simulated actions when enabled." data-demo-meta="disclaimer">
 <meta name="robots" content="noindex,nofollow">
-<title>Miami Trailer Quote</title>
-<link rel="icon" type="image/svg+xml" href="logo-placeholder.svg">
-<link rel="shortcut icon" href="logo-placeholder.svg">
+<title>Quote Builder</title>
+<link rel="icon" type="image/png" href="generated/brand-assets/icon.png">
+<link rel="shortcut icon" href="generated/brand-assets/icon.png">
 <script>
 (function() {
   const key = 'miami-trailer-quote-theme-v2';
@@ -29,6 +29,11 @@
    DESIGN TOKENS
    ====================================================== */
 :root {
+  --brand-primary:#c1121f;--brand-secondary:#e5383b;--brand-accent:#8fb8ff;
+  --brand-background:#0d0d0d;--brand-surface:#1c1c1c;--brand-text:#e9ecef;--brand-muted-text:#c9ced3;
+  --brand-danger:#b03030;--brand-success:#2e7d52;--brand-warning:#f59e0b;--brand-border:#2e2e2e;
+  --brand-sidebar-background:#141414;--brand-sidebar-text:#e9ecef;--brand-header-background:#141414;
+  --brand-radius:5px;--brand-font-family:'Segoe UI',sans-serif;--brand-heading-font-family:'Bahnschrift',sans-serif;
   --black:     #0d0d0d;
   --dark:      #141414;
   --dark2:     #1c1c1c;
@@ -36,21 +41,21 @@
   --dark4:     #2e2e2e;
   --border:    #2e2e2e;
   --border2:   #3a3a3a;
-  --orange:    #c1121f;
-  --orange-lt: #e5383b;
+  --orange:    var(--brand-primary);
+  --orange-lt: var(--brand-secondary);
   --orange-dm: #6f1114;
   --orange-bg: rgba(193,18,31,.1);
   --white:     #f5f5f5;
-  --text:      #e9ecef;
-  --dim:       #c9ced3;
+  --text:      var(--brand-text);
+  --dim:       var(--brand-muted-text);
   --faint:     #a9b0b6;
-  --green:     #2e7d52;
+  --green:     var(--brand-success);
   --green-bg:  rgba(46,125,82,.12);
-  --red:       #b03030;
+  --red:       var(--brand-danger);
   --red-bg:    rgba(176,48,48,.1);
   --blue:      #8fb8ff;
   --blue-bg:   rgba(42,95,160,.1);
-  --r:5px; --rmd:8px; --rlg:12px;
+  --r:var(--brand-radius); --rmd:8px; --rlg:12px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;}
@@ -161,7 +166,7 @@ body.light-mode .topbar-branch-clock .time,
 body.light-mode .topbar-branch-clock .sub{
   color:#1c1612;
 }
-body{background:var(--black);color:var(--text);font-family:'Segoe UI',sans-serif;font-size:13.5px;line-height:1.55;min-height:100vh;overflow-x:hidden;}
+body{background:var(--brand-background);color:var(--text);font-family:var(--brand-font-family);font-size:13.5px;line-height:1.55;min-height:100vh;overflow-x:hidden;}
 body.dropdown-open{overflow:hidden;}
 .app-fx{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;z-index:2500;background:radial-gradient(900px 420px at 50% 50%, rgba(193,18,31,.22), rgba(0,0,0,.9));transition:opacity .46s cubic-bezier(.22,.61,.36,1);}
 .app-fx.open{opacity:1;}
@@ -2325,8 +2330,8 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
       <div class="home-brand">
         <div class="home-logo"><img src="logo-placeholder.svg" alt="Company Logo" data-company-logo></div>
         <div>
-          <div class="home-brand-title" data-company-name>Miami Food Trailer Company</div>
-          <div class="home-brand-sub" data-application-name>Miami Trailer Quote</div>
+          <div class="home-brand-title" data-company-name data-brand-welcome-title>Company</div>
+          <div class="home-brand-sub" data-application-name data-brand-tagline>Quote Builder</div>
         </div>
       </div>
       <div class="home-main-actions">
@@ -2394,8 +2399,8 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
     <div class="sidebar-brand">
       <div class="sidebar-logo"><img src="logo-placeholder.svg" alt="Company Logo" data-company-logo></div>
       <div class="sidebar-brand-text">
-        <div class="sidebar-app-name" data-application-name>Miami Trailer Quote</div>
-        <div class="sidebar-company" data-company-name>Miami Food Trailer Company</div>
+        <div class="sidebar-app-name" data-application-name>Quote Builder</div>
+        <div class="sidebar-company" data-company-name>Company</div>
       </div>
       <button class="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="appSidebar" onclick="toggleSidebarCollapse()">Ã¢â‚¬Â¹</button>
     </div>
@@ -3232,6 +3237,7 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
      ============================ -->
 <script src="generated/runtime-profile.js"></script>
 <script src="services/config/profile-loader.js"></script>
+<script src="services/config/branding-service.js"></script>
 <script src="data/company-config.js"></script>
 <script src="data/demo-config.js"></script>
 <script src="data/demo-data.js"></script>
