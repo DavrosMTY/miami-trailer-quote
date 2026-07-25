@@ -3,6 +3,8 @@ node_modules/
 target/
 dist/
 build/
+generated/
+www/generated/runtime-profile.js
 
 # Logs and runtime files
 *.log

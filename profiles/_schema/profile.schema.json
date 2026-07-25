@@ -1,0 +1,35 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"White-label profile",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schemaVersion","profileId","companyId","companyName","productName","shortName","appIdentifier","installerName","appDataSubdirectory","databaseFilename","quotePrefix","defaultLocale","supportedLocales","currency","timezone","country","brandingConfig","businessRulesConfig","featuresConfig","contactConfig","assetsDirectory"],
+  "properties":{
+    "schemaVersion":{"const":1},
+    "profileId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "companyId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "companyName":{"type":"string","minLength":1},
+    "legalName":{"type":["string","null"]},
+    "productName":{"type":"string","minLength":1},
+    "shortName":{"type":"string","minLength":1},
+    "appIdentifier":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*){2,}$"},
+    "installerName":{"type":"string","minLength":1},
+    "appDataSubdirectory":{"type":"string","pattern":"^[A-Za-z0-9._-]+$"},
+    "databaseFilename":{"type":"string","pattern":"^[A-Za-z0-9._-]+\\.sqlite3$"},
+    "quotePrefix":{"type":"string","pattern":"^[A-Z0-9]{2,8}$"},
+    "defaultLocale":{"type":"string","pattern":"^[a-z]{2,3}(?:-[A-Z]{2})?$"},
+    "supportedLocales":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z]{2,3}(?:-[A-Z]{2})?$"}},
+    "currency":{"type":"string","pattern":"^[A-Z]{3}$"},
+    "timezone":{"type":"string","pattern":"^[A-Za-z_]+(?:/[A-Za-z0-9_+-]+)+$"},
+    "country":{"type":"string","pattern":"^[A-Z]{2}$"},
+    "brandingConfig":{"$ref":"#/$defs/jsonPath"},
+    "businessRulesConfig":{"$ref":"#/$defs/jsonPath"},
+    "featuresConfig":{"$ref":"#/$defs/jsonPath"},
+    "contactConfig":{"$ref":"#/$defs/jsonPath"},
+    "assetsDirectory":{"$ref":"#/$defs/path"}
+  },
+  "$defs":{
+    "path":{"type":"string","pattern":"^(?![A-Za-z]:)(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"},
+    "jsonPath":{"type":"string","pattern":"^(?![A-Za-z]:)(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+\\.json$"}
+  }
+}

@@ -4,6 +4,16 @@
   "private": true,
   "description": "Desktop wrapper for Miami Trailer Quote.",
   "scripts": {
+    "pretest": "npm run profile:build-config",
+    "profile:list": "node scripts/profile-cli.js list",
+    "profile:validate": "node scripts/profile-cli.js validate",
+    "profile:show": "node scripts/profile-cli.js show",
+    "profile:build-config": "node scripts/profile-cli.js build-config",
+    "profile:clean": "node scripts/profile-clean.js",
+    "app:dev:profile": "npm run profile:build-config && tauri dev --config generated/tauri-profile-config.json",
+    "app:build:profile": "npm run profile:build-config && tauri build --config generated/tauri-profile-config.json",
+    "app:smoke:profile:dev": "node scripts/profile-smoke.js --dev",
+    "app:smoke:profile:release": "node scripts/profile-smoke.js",
     "app:dev": "tauri dev",
     "app:build": "tauri build",
     "app:smoke:release": "node scripts/tauri-cdp-smoke.js",
@@ -34,7 +44,8 @@
     "test:sqlite-provider-active": "node tests/active-persistence-provider.tests.js && node tests/sqlite-active-service.tests.js",
     "test:sqlite-backup": "node tests/sqlite-backup-service.tests.js",
     "test:sqlite-recovery": "node tests/sqlite-recovery-policy.tests.js && node tests/smoke-readiness.tests.js",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery"
+    "test:profiles": "node tests/profile-configuration.tests.js",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"
