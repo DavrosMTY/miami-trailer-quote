@@ -14,6 +14,8 @@
     "app:build:profile": "npm run profile:build-config && tauri build --config generated/tauri-profile-config.json",
     "app:smoke:profile:dev": "node scripts/profile-smoke.js --dev",
     "app:smoke:profile:release": "node scripts/profile-smoke.js",
+    "app:smoke:branding:dev": "node scripts/branding-smoke.js --dev",
+    "app:smoke:branding:release": "node scripts/branding-smoke.js",
     "app:dev": "tauri dev",
     "app:build": "tauri build",
     "app:smoke:release": "node scripts/tauri-cdp-smoke.js",
@@ -45,7 +47,8 @@
     "test:sqlite-backup": "node tests/sqlite-backup-service.tests.js",
     "test:sqlite-recovery": "node tests/sqlite-recovery-policy.tests.js && node tests/smoke-readiness.tests.js",
     "test:profiles": "node tests/profile-configuration.tests.js",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles"
+    "test:branding": "node tests/branding-configuration.tests.js",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"

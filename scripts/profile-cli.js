@@ -5,15 +5,20 @@ function generated(profile) {
   const dir=path.join(core.ROOT,'generated'); const webDir=path.join(core.ROOT,'www','generated'); fs.mkdirSync(dir,{recursive:true}); fs.mkdirSync(webDir,{recursive:true});
   const plain=JSON.parse(JSON.stringify(profile)); const source={generated:true,sourceProfile:profile.profileId,...plain};
   fs.writeFileSync(path.join(dir,'active-profile.json'),JSON.stringify(source,null,2)+'\n');
-  const tauri={"productName":profile.productName,"identifier":profile.appIdentifier,"app":{"windows":[{"label":"main","create":false,"url":"index.html","title":profile.productName,"width":1280,"height":860,"minWidth":1024,"minHeight":700,"resizable":true,"center":true,"fullscreen":false}]},"bundle":{"shortDescription":profile.installerName}};
+  const assets=core.validateBrandAssets(profile), assetDir=path.join(webDir,'brand-assets'), iconDir=path.join(dir,'tauri-icons'); fs.mkdirSync(assetDir,{recursive:true});fs.mkdirSync(iconDir,{recursive:true});
+  for(const asset of assets){const source=path.join(core.profileDirectory(profile.profileId),asset.relativePath);fs.copyFileSync(source,path.join(assetDir,path.basename(asset.relativePath)));}
+  fs.copyFileSync(path.join(core.profileDirectory(profile.profileId),profile.branding.appIcon),path.join(iconDir,'icon.png'));
+  fs.copyFileSync(path.join(core.profileDirectory(profile.profileId),profile.branding.installerIcon),path.join(iconDir,'icon.ico'));
+  const tauri={"productName":profile.productName,"identifier":profile.appIdentifier,"app":{"windows":[{"label":"main","create":false,"url":"index.html","title":profile.productName,"width":1280,"height":860,"minWidth":1024,"minHeight":700,"resizable":true,"center":true,"fullscreen":false}]},"bundle":{"shortDescription":profile.installerName,"icon":["../generated/tauri-icons/icon.png","../generated/tauri-icons/icon.ico"]}};
   fs.writeFileSync(path.join(dir,'tauri-profile-config.json'),JSON.stringify(tauri,null,2)+'\n');
   const js=`/* generated from ${profile.profileId}; do not edit */\nwindow.__ACTIVE_PROFILE__=${JSON.stringify(source)};\n`;
   fs.writeFileSync(path.join(dir,'runtime-profile.js'),js); fs.writeFileSync(path.join(webDir,'runtime-profile.js'),js);
+  fs.writeFileSync(path.join(dir,'branding-assets.json'),JSON.stringify({profileId:profile.profileId,assets},null,2)+'\n');
   return {dir,tauri};
 }
 try {
   if(command==='list'){for(const id of core.listProfiles()) console.log(id); process.exit(0);}
-  core.validateCollisions(); const profile=core.resolveProfile(profileId);
+  core.validateCollisions(); const profile=core.resolveProfile(profileId); core.validateBrandAssets(profile);
   if(command==='validate') console.log(`Profiles valid: ${core.listProfiles().length}; selected=${profileId}`);
   else if(command==='show') console.log(JSON.stringify(profile,null,2));
   else if(command==='build-config'){const out=generated(profile);console.log(`Generated profile=${profileId} at ${out.dir}`);}

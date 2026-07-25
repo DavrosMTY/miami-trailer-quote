@@ -1,0 +1,14 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","title":"Profile branding","type":"object",
+  "properties":{
+    "logo":{"$ref":"#/$defs/png"},"logoCompact":{"$ref":"#/$defs/png"},"logoDark":{"$ref":"#/$defs/png"},"logoLight":{"$ref":"#/$defs/png"},
+    "appIcon":{"$ref":"#/$defs/png"},"installerIcon":{"type":"string","pattern":"^assets/[A-Za-z0-9._-]+\\.ico$"},
+    "primaryColor":{"$ref":"#/$defs/color"},"secondaryColor":{"$ref":"#/$defs/color"},"accentColor":{"$ref":"#/$defs/color"},
+    "backgroundColor":{"$ref":"#/$defs/color"},"surfaceColor":{"$ref":"#/$defs/color"},"textColor":{"$ref":"#/$defs/color"},
+    "mutedTextColor":{"$ref":"#/$defs/color"},"dangerColor":{"$ref":"#/$defs/color"},"successColor":{"$ref":"#/$defs/color"},
+    "warningColor":{"$ref":"#/$defs/color"},"borderColor":{"$ref":"#/$defs/color"},"sidebarBackground":{"$ref":"#/$defs/color"},
+    "sidebarText":{"$ref":"#/$defs/color"},"headerBackground":{"$ref":"#/$defs/color"},
+    "companyDisplayName":{"type":"string"},"shortDisplayName":{"type":"string"},"tagline":{"type":"string"},"welcomeTitle":{"type":"string"},"welcomeMessage":{"type":"string"}
+  },
+  "$defs":{"color":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"png":{"type":"string","pattern":"^assets/[A-Za-z0-9._-]+\\.png$"}}
+}

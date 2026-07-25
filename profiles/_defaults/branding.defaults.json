@@ -1,1 +1,13 @@
-{"logo":"assets/logo-placeholder.svg","colors":{"primary":"#0077b6","primaryLight":"#00b4d8","danger":"#b03030","blue":"#48cae4","dark":"#101820","dark2":"#17212b"}}
+{
+  "logo":"assets/logo.png","logoCompact":"assets/logo-compact.png","logoDark":"assets/logo-dark.png","logoLight":"assets/logo-light.png",
+  "appIcon":"assets/icon.png","installerIcon":"assets/icon.ico",
+  "primaryColor":"#c1121f","secondaryColor":"#e5383b","accentColor":"#8fb8ff",
+  "backgroundColor":"#0d0d0d","surfaceColor":"#1c1c1c","textColor":"#e9ecef","mutedTextColor":"#c9ced3",
+  "dangerColor":"#b03030","successColor":"#2e7d52","warningColor":"#f59e0b","borderColor":"#2e2e2e",
+  "sidebarBackground":"#141414","sidebarText":"#e9ecef","headerBackground":"#141414",
+  "fontFamily":"Segoe UI, sans-serif","headingFontFamily":"Bahnschrift, sans-serif","borderRadius":"5px",
+  "companyDisplayName":"Company","shortDisplayName":"QB","tagline":"","welcomeTitle":"Quote Builder","welcomeMessage":"Create and manage quotes.",
+  "showLogo":true,"showTagline":true,"showContact":true,"showBranch":true,"compactSidebarBranding":false,
+  "light":{"backgroundColor":"#f0ece8","surfaceColor":"#ffffff","textColor":"#1a1410","mutedTextColor":"#6b5f55","borderColor":"#d8d2cb","sidebarBackground":"#ffffff","sidebarText":"#1a1410","headerBackground":"#ffffff"},
+  "dark":{}
+}
