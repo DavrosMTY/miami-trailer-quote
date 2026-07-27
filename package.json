@@ -18,6 +18,21 @@
     "profile:package:sample": "node scripts/profile-build.js package --profile sample-brand",
     "profile:isolation:validate": "node scripts/profile-build.js validate",
     "profile:isolation:smoke": "node scripts/isolation-smoke.js",
+    "release:validate": "node scripts/release-profile.mjs --dry-run",
+    "release:build": "node scripts/release-profile.mjs",
+    "release:package": "node scripts/release-profile.mjs",
+    "release:profile": "node scripts/release-profile.mjs",
+    "release:dry-run": "node scripts/release-profile.mjs --dry-run",
+    "release:miami": "node scripts/release-profile.mjs --profile miami-trailer",
+    "release:sample:qa": "node scripts/release-profile.mjs --profile sample-brand --channel qa",
+    "release:verify": "node scripts/release-smoke.mjs integrity",
+    "release:clean": "node scripts/release-cli.mjs clean",
+    "release:list": "node scripts/release-cli.mjs list",
+    "release:show": "node scripts/release-cli.mjs show",
+    "release:smoke:miami": "node scripts/release-cli.mjs smoke --profile miami-trailer",
+    "release:smoke:sample": "node scripts/release-cli.mjs smoke --profile sample-brand",
+    "release:smoke:failure": "node scripts/release-smoke.mjs failure",
+    "release:smoke:integrity": "node scripts/release-cli.mjs integrity",
     "build:clean:profile": "node scripts/profile-build.js clean",
     "build:show-identity": "node scripts/profile-build.js show",
     "text:encoding:check": "node scripts/check-text-encoding.mjs",
@@ -75,7 +90,8 @@
     "test:catalog": "node tests/catalog-profile.tests.js",
     "test:isolation": "node tests/profile-build-isolation.tests.js",
     "test:documents": "node tests/quote-document-service.tests.js",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents"
+    "test:release": "node tests/profile-release-pipeline.tests.mjs",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents && npm run test:release"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"
