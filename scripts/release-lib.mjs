@@ -68,9 +68,18 @@ export function run(command,args,{capture=false,env={}}={}){
   return capture?redact(r.stdout||''):'';
 }
 export function snapshot(files){
-  return files.map(file=>({file,exists:fs.existsSync(file),data:fs.existsSync(file)?fs.readFileSync(file):null}));
+  const capture=file=>{
+    if(!fs.existsSync(file))return {file,kind:'missing'};
+    const stat=fs.lstatSync(file);if(stat.isSymbolicLink())throw new Error(`temporary overlay symlink is forbidden: ${file}`);
+    if(stat.isDirectory())return {file,kind:'directory',children:fs.readdirSync(file).map(name=>capture(path.join(file,name)))};
+    return {file,kind:'file',data:fs.readFileSync(file)};
+  };
+  return files.map(capture);
 }
-export function restore(items){for(const item of items){if(item.exists){fs.mkdirSync(path.dirname(item.file),{recursive:true});fs.writeFileSync(item.file,item.data)}else fs.rmSync(item.file,{force:true,recursive:true})}}
+export function restore(items){
+  const apply=item=>{fs.rmSync(item.file,{force:true,recursive:true});if(item.kind==='file'){fs.mkdirSync(path.dirname(item.file),{recursive:true});fs.writeFileSync(item.file,item.data)}else if(item.kind==='directory'){fs.mkdirSync(item.file,{recursive:true});for(const child of item.children)apply(child)}};
+  for(const item of items)apply(item);
+}
 export function profileVersions(profile){
   return {catalog:profile.catalogVersion||profile.commercial?.catalogVersion||'unknown',branding:profile.brandingVersion||profile.branding?.version||'unknown',rules:profile.businessRulesVersion||profile.businessRules?.version||'unknown',documents:profile.documentsVersion||profile.documents?.version||'unknown'};
 }

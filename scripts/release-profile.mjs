@@ -33,7 +33,14 @@ try{
   await phase('10. validate catalog and documents',()=>{core.validateCommercial(profile);for(const name of ['quote-document.json','print-theme.json','terms.json'])if(!fs.existsSync(path.join(core.profileDirectory(options.profile),'documents',name)))throw new Error(`missing document config: ${name}`)});
   await phase('11. execute tests',()=>{if(options.skipTests){tests='SKIPPED';return}if(options.dryRun){tests='NOT_RUN';return}run('npm.cmd',['test']);tests='PASS'});
   await phase('12. execute smokes',()=>{if(options.skipSmokes){smokes='SKIPPED';return}if(options.dryRun){smokes='NOT_RUN';return}run(process.execPath,['scripts/release-smoke.mjs','profile','--profile',options.profile,'--release-dir',out]);smokes='PASS'});
-  await phase('13. compile release',()=>{if(options.dryRun)return;run('npm.cmd',['exec','--','tauri','build','--config','generated/tauri-profile-config.json'],{env:{APP_PROFILE:options.profile}})});
+  await phase('13. compile release',()=>{
+    if(options.dryRun)return;
+    run(process.execPath,['scripts/profile-cli.js','build-config','--profile',options.profile]);
+    const active=readJson(path.join(ROOT,'generated','active-profile.json')),overlay=readJson(path.join(ROOT,'generated','tauri-profile-config.json'));
+    if(active.profileId!==options.profile||active.appIdentifier!==identity.appIdentifier||overlay.identifier!==identity.appIdentifier||overlay.mainBinaryName!==identity.executableName)throw new Error('build overlay identity mismatch after tests');
+    overlay.version=options.version;writeJson(path.join(ROOT,'generated','tauri-profile-config.json'),overlay);
+    run('npm.cmd',['exec','--','tauri','build','--config','generated/tauri-profile-config.json'],{env:{APP_PROFILE:options.profile}});
+  });
   await phase('14. collect artifacts',()=>{if(options.dryRun)return;const base=path.join(ROOT,'src-tauri','target','release'),exe=path.join(base,identity.executableName+'.exe'),nsis=path.join(base,'bundle','nsis');const installers=fs.existsSync(nsis)?fs.readdirSync(nsis).filter(x=>x.endsWith('.exe')).map(x=>path.join(nsis,x)).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs):[];if(!fs.existsSync(exe)||!installers[0])throw new Error('expected executable or installer missing');for(const [type,source,name] of [['executable',exe,path.basename(exe)],['installer',installers[0],`${identity.executableName}-${options.version}-setup.exe`]]){const target=path.join(out,'artifacts',type,name);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(source,target);artifacts.push({type,path:rel(out,target),size:fs.statSync(target).size})}});
   await phase('15. generate checksums',()=>{for(const item of artifacts){const file=path.join(out,item.path);checksums[item.path]=sha256(file)}fs.writeFileSync(path.join(out,'SHA256SUMS.txt'),Object.entries(checksums).map(([file,hash])=>`${hash}  ${file}`).join('\n')+(artifacts.length?'\n':''),'utf8')});
   await phase('16. generate manifest',()=>{status=options.dryRun||options.skipTests||options.skipSmokes?'UNAPPROVED':'APPROVED';writeJson(path.join(out,'release-manifest.json'),manifestBase())});

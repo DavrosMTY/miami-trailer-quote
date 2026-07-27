@@ -25,7 +25,7 @@
     "release:dry-run": "node scripts/release-profile.mjs --dry-run",
     "release:miami": "node scripts/release-profile.mjs --profile miami-trailer",
     "release:sample:qa": "node scripts/release-profile.mjs --profile sample-brand --channel qa",
-    "release:verify": "node scripts/release-smoke.mjs integrity",
+    "release:verify": "node scripts/release-cli.mjs integrity",
     "release:clean": "node scripts/release-cli.mjs clean",
     "release:list": "node scripts/release-cli.mjs list",
     "release:show": "node scripts/release-cli.mjs show",
