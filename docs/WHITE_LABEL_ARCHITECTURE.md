@@ -19,3 +19,6 @@ The deterministic flow is:
 SQLite receives `databaseFilename` and `quotePrefix` from the resolved profile. `appDataSubdirectory` documents the profile's isolated storage namespace; the compile-time Tauri identifier remains the authority for the physical Windows AppData location. No schema or migration changes are made.
 
 Feature flags are queryable through `profileLoader.isFeatureEnabled(name)`. In 4A they do not redesign or hide modules.
+# Release pipeline boundary
+
+The profile resolver remains the source of identity, branding, commercial data, documents and storage isolation. `scripts/release-profile.mjs` is an orchestration boundary above it: it creates no new profile model and changes neither SQLite nor catalog/pricing data. Generated Tauri/runtime overlays are snapshotted and restored; immutable release evidence is stored under `dist/releases`.

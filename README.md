@@ -530,3 +530,12 @@ Current accessibility support:
 - Add a formal build/lint/typecheck toolchain if the project is migrated from static HTML to a bundled app.
 - Replace provisional document terms/contact data after legal and client approval; native unattended PDF export remains optional future work.
 - Perform a dedicated legal/compliance review for taxes, terms, and inspection language.
+# Profile release
+
+Create an auditable QA build with:
+
+```powershell
+npm.cmd run release:profile -- --profile miami-trailer --version 0.1.0 --channel qa
+```
+
+Results are written to `dist/releases/<profile>/<version>/<channel>/`. See `docs/WHITE_LABEL_RELEASE_PIPELINE.md` for prerequisites, options, approval rules and recovery.
