@@ -302,7 +302,9 @@
           const quoteNumber = existingQuote?.quoteNumber || input.quoteNumber || await provider.counters.getNextQuoteNumber();
           const normalized = normalizeQuote({ ...input, quoteNumber, customer: customerValidation.customer, status: mode }, localBlankStore()).quote;
           const existingCustomer = await provider.customers.getCustomerById(normalized.customer.id);
-          const customerResult = existingCustomer ? await provider.customers.updateCustomer(normalized.customer.id, normalized.customer) : await provider.customers.createCustomer(normalized.customer);
+          const customerResult = options.customerWrite === 'snapshot-only' && existingCustomer
+            ? { ok:true, customer:existingCustomer }
+            : existingCustomer ? await provider.customers.updateCustomer(normalized.customer.id, normalized.customer) : await provider.customers.createCustomer(normalized.customer);
           if (!customerResult.ok) return customerResult;
           normalized.customerId = normalized.customer.id;
           return existingQuote ? provider.quotes.updateQuote(existingQuote.id, normalized) : provider.quotes.createQuote(normalized);
