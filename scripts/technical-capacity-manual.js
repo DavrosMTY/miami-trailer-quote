@@ -13,7 +13,7 @@ const certification = require('./technical-capacity-certification-config');
 
 const ROOT = path.resolve(__dirname, '..');
 const VERSION = certification.releaseVersion;
-const BRANCH = 'fix/qa-runtime-new-quote-blocker';
+const BRANCH = 'fix/qa-runtime-scenario-persistence';
 const RELEASE = path.join(ROOT, 'dist', 'releases', 'miami-trailer', VERSION, 'qa');
 const CERT = path.join(RELEASE, 'manual-certification');
 const SESSION = path.join(CERT, 'certification-session.json');
@@ -164,6 +164,23 @@ function quoteObservation(session) {
     };
   } finally { db.close(); }
 }
+function scenarioObservation(session) {
+  const db=database(session.sqlitePath,true);
+  try {
+    const marker=fixtureMarker(db,session.sessionId);
+    const quoteId=marker?.activeQuoteId||null;
+    const row=quoteId?db.prepare('SELECT quote_number,full_snapshot_json FROM quotes WHERE id=? AND deleted_at IS NULL').get(quoteId):null;
+    const quote=row?JSON.parse(row.full_snapshot_json):null;
+    const guided=quote?.metadata?.guidedState||null,quoteScenario=guided?.qaScenario?.scenarioId||null,errors=[];
+    if(marker?.activeScenario&&!certification.allowedScenarioIds.includes(marker.activeScenario))errors.push('app_metadata.activeScenario is invalid');
+    if(Boolean(marker?.activeScenario)!==Boolean(marker?.activeQuoteId))errors.push('activeScenario and activeQuoteId must both be set or null');
+    if(marker?.activeQuoteId&&!quote)errors.push('activeQuoteId quote was not found');
+    if(quote&&quote.metadata?.qaCertification!==true)errors.push('quote.qaCertification is not true');
+    if(quote&&quote.metadata?.qaSessionId!==session.sessionId)errors.push('quote.qaSessionId does not match sessionId');
+    if((marker?.activeScenario||null)!==quoteScenario)errors.push('quote technicalCapacity QA scenario does not match app_metadata.activeScenario');
+    return {marker,quote,row,guided,activeScenario:marker?.activeScenario||null,activeQuoteId:marker?.activeQuoteId||null,scenarioPreparedAt:marker?.scenarioPreparedAt||null,scenarioVersion:marker?.scenarioVersion||null,quoteScenario,scenarioConsistent:errors.length===0,consistencyErrors:errors};
+  } finally {db.close()}
+}
 function prepare() {
   const verified = preflight();
   if (fs.existsSync(SESSION)) {
@@ -201,13 +218,17 @@ function status() {
   const session = loadSession();
   const processes = processRows().filter(p => p.executablePath && path.resolve(p.executablePath).toLowerCase() === path.resolve(session.installedExecutable).toLowerCase());
   let observed = null; try { observed = quoteObservation(session); } catch (_) {}
+  const scenario=scenarioObservation(session);
   const results = readJson(RESULTS);
   const pending = Object.entries(results).filter(([, value]) => value == null).map(([name]) => name);
   const missing = SCREENSHOTS.filter(name => !fs.existsSync(path.join(CERT, 'screenshots', name)));
   console.log(JSON.stringify({
     runtimeSupportAvailable: true, buildChannel: session.channel, sessionAuthorized: session.fixtureState === 'active',
     fixtureConsumed: processes.length > 0 && session.fixtureState === 'active', fixtureExpiresAt: session.fixture?.expiresAt || null,
-    activeScenario: observed?.scenarioId || null, qaQuoteIds: observed?.draftId ? [observed.draftId] : [],
+    activeScenario: scenario.activeScenario, activeQuoteId: scenario.activeQuoteId,
+    scenarioPreparedAt: scenario.scenarioPreparedAt, scenarioVersion: scenario.scenarioVersion,
+    quoteScenario: scenario.quoteScenario, scenarioConsistent: scenario.scenarioConsistent,
+    consistencyErrors: scenario.consistencyErrors, qaQuoteIds: observed?.draftId ? [observed.draftId] : [],
     runtimeBannerExpected: session.fixtureState === 'active', cleanupRequired: session.cleanupState !== 'completed',
     sessionId: session.sessionId, version: session.version, installedExecutable: session.installedExecutable,
     fixtureState: session.fixtureState, application: processes.length ? 'open' : 'closed',
@@ -215,6 +236,18 @@ function status() {
     quoteNumber: observed?.quoteNumber || session.quoteNumber, pendingResults: pending,
     missingScreenshots: missing, nextStep: observed ? 'Continue the checklist and record the next result.' : `Create and save the Draft containing ${session.sessionId}.`
   }, null, 2));
+}
+function diagnoseScenario(){
+  const session=loadSession(),value=scenarioObservation(session),now=Date.now(),expiresAt=value.marker?.expiresAt||null;
+  console.log(JSON.stringify({
+    sessionMarkerRaw:value.marker?{...value.marker,sessionId:`${String(value.marker.sessionId).slice(0,18)}...`}:null,
+    activeScenario:value.activeScenario,activeQuoteId:value.activeQuoteId,quoteFound:Boolean(value.quote),
+    quoteSessionMatch:value.quote?.metadata?.qaSessionId===session.sessionId,
+    guidedScenarioState:value.guided?.qaScenario||null,scenarioConsistency:value.scenarioConsistent,
+    consistencyErrors:value.consistencyErrors,expectedModal:value.activeScenario==='historical-analysis'?'Historical Analysis':value.activeScenario==='capacity-package-removal'?'Capacity package removal':null,
+    modalTriggerConditions:{savedHistoricalAnalysis:Boolean(value.guided?.technicalCapacity?.historicalAnalysis),historicalRulesVersion:value.guided?.technicalCapacity?.historicalAnalysis?.capacityRulesVersion||null,currentRulesVersion:null},
+    expiration:{expiresAt,expired:expiresAt?now>=Date.parse(expiresAt):null},buildChannel:session.channel
+  },null,2));
 }
 function captureBefore() {
   const session = loadSession();
@@ -385,9 +418,9 @@ function productionGuard({ channel, fixtureActive, testOnlyMode }) {
 }
 async function main() {
   const command = process.argv[2];
-  const commands = { prepare, status, 'capture-before': captureBefore, 'verify-process-closed': verifyClosed, 'capture-after': captureAfter, result: resultCli, validate, report, cleanup };
+  const commands = { prepare, status, 'scenario-diagnose':diagnoseScenario, 'capture-before': captureBefore, 'verify-process-closed': verifyClosed, 'capture-after': captureAfter, result: resultCli, validate, report, cleanup };
   if (!commands[command]) fail(`Usage: node scripts/technical-capacity-manual.js ${Object.keys(commands).join('|')}`);
   await commands[command]();
 }
 if (require.main === module) main().catch(error => { console.error(`Manual certification error: ${error.message}`); process.exitCode = 1; });
-module.exports = { BRANCH, CERT, DIRS, FIXTURE_KEY, RESULT_NAMES, SCREENSHOTS, assertInside, evidenceState, newSessionId, productionGuard, validSessionId };
+module.exports = { BRANCH, CERT, DIRS, FIXTURE_KEY, RESULT_NAMES, SCREENSHOTS, assertInside, evidenceState, newSessionId, productionGuard, validSessionId, scenarioObservation };

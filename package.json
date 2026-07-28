@@ -135,6 +135,7 @@
     "app:smoke:technical-capacity:installed:diagnose": "node scripts/technical-capacity-installed.js"
     ,"qa:capacity:manual:prepare": "node scripts/technical-capacity-manual.js prepare"
     ,"qa:capacity:manual:status": "node scripts/technical-capacity-manual.js status"
+    ,"qa:capacity:manual:scenario-diagnose": "node scripts/technical-capacity-manual.js scenario-diagnose"
     ,"qa:capacity:manual:capture-before": "node scripts/technical-capacity-manual.js capture-before"
     ,"qa:capacity:manual:verify-process-closed": "node scripts/technical-capacity-manual.js verify-process-closed"
     ,"qa:capacity:manual:capture-after": "node scripts/technical-capacity-manual.js capture-after"
@@ -144,6 +145,7 @@
     ,"qa:capacity:manual:cleanup": "node scripts/technical-capacity-manual.js cleanup"
     ,"app:smoke:capacity-qa-runtime:installed": "node scripts/capacity-qa-runtime-installed-smoke.js"
     ,"app:smoke:capacity-qa-new-quote:installed": "node scripts/capacity-qa-new-quote-installed-smoke.js"
+    ,"app:smoke:capacity-qa-scenario-persistence:installed": "node scripts/capacity-qa-scenario-persistence-installed-smoke.js"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"
