@@ -34,6 +34,10 @@ evidence is completed.
 
 The five-step Guided Builder foundation, SQLite drafts, autosave, restoration and Advanced fallback are implemented for Local Edition. Templates, technical-system automation, recommendations and Team Cloud remain deferred.
 
+## Phase 5B.2B
+
+Technical Capacity completes its commercial workflow, history, template/Advanced Builder reevaluation, Ready policy, dedicated QA fixtures, and UI smoke. Certified engineering and Team Cloud remain out of scope.
+
 ## Phase 5A.2
 
 Customer search/new-customer capture, advisory duplicate detection, profile-driven trailer cards, pricing-service resolution and deterministic basic recommendations are implemented. Advanced Equipment, templates and technical automation remain deferred.

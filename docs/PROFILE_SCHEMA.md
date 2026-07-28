@@ -17,3 +17,5 @@ Visual fields are described by `profiles/_schema/branding.schema.json`. Runtime 
 `profileId` and `companyId` are lowercase slugs. `appIdentifier` is a reverse-domain identifier. Database files are simple relative `.sqlite3` filenames. Quote prefixes are normalized uppercase alphanumerics of 2–8 characters. Asset and component paths must be relative, must not contain `..` or backslashes, and must remain within the selected profile.
 
 A future `schemaVersion` fails closed. Missing corporate information is represented by `null`, never invented.
+
+`technical-capacity/` may define domain packages, trailer capacities, calculation rules, active domains, version fields, and Ready policy. Incomplete packages remain data records only: runtime eligibility requires active status, complete metadata, valid capacity, profile ownership, and pricing resolution.

@@ -8,3 +8,5 @@
 - Plumbing detects fresh water, drain, and hot-water needs. Tank sizing remains disabled without trustworthy demand.
 
 Supported normalized units are inches, feet, pounds, watts, kilowatts, volts, amps, BTU/h, and gallons. Inputs reject strings, negative values, NaN, Infinity, overflow, and unsupported units while retaining source unit/value.
+
+Package price and delta inputs never come from the DOM. Price resolves through `profilePricingService`; totals remain safe integer cents and are presented as `Current total`, `Package change`, and `New estimated total`.

@@ -5,3 +5,5 @@ Automated coverage validates configuration, optional legacy metadata, unit safet
 Required real UI smoke must verify Cancel is read-only, package application is idempotent and priced by `profilePricingService`, changes reanalyze, autosave/reopen restores analysis and decisions, the quote number remains stable, and console errors, unhandled rejections, failed resources, CSP violations, and mojibake are zero.
 
 Miami currently has catalog dimensions but no trustworthy electrical load, BTU, weight, payload, clearances, or package capacity data. Those results are intentionally incomplete/review-required.
+
+Complete Apply coverage uses clearly named QA-only fixtures in tests; fixtures never enter Miami profile data or releases. The dedicated dev, release, and installed smoke paths must interact with Technical Capacity UI and report restart, restoration, duplicate count, pricing provenance, Advanced Builder differences, cleanup, and zero runtime errors.

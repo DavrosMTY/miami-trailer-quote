@@ -2,6 +2,8 @@
 
 Profile-driven Technical Systems recommendations are advisory company configuration; they do not guarantee inspection approval. See `docs/TECHNICAL_RULES_ARCHITECTURE.md`.
 
+Technical Capacity now presents six commercial planning domains, readable details, explicit Preview/Apply/Keep Current/Review Later/Remove decisions, history snapshots and Ready integration. Miami intentionally shows `No compatible package available` until a complete, active, priced package exists; QA-only fixtures validate Apply without changing production catalog data.
+
 New Quote includes conditional profile-isolated Draft continuation and accessible Change/Remove Template dialogs. Template smoke commands exercise visible UI controls rather than service-only calls.
 
 Phase 5B.1 adds reusable profile-driven food-concept templates with preview, estimated pricing, idempotent apply, merge/replace/remove behavior, favorites, recent use, and preserved manual overrides. See `docs/GUIDED_QUOTE_TEMPLATES.md`.

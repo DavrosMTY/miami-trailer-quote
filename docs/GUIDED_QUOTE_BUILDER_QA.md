@@ -21,3 +21,5 @@ UI smoke commands:
 - `npm.cmd run app:smoke:guided:installed`
 
 Release QA must confirm SQLite is active, the same MIA quote number resumes after restart, Advanced Builder opens without duplication, and console errors, unhandled rejections, failed resources and CSP violations remain zero. QA cleanup may delete only records created by the smoke run.
+
+Technical Capacity smoke additionally confirms six cards, missing data, no fictitious Miami package, disabled unavailable Apply, restored Review Later, Preview Cancel immutability, idempotent fixture Apply, history choice, and a real new PID for installed restart.

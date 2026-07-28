@@ -17,3 +17,5 @@ Customer search, validation and selection belong to the shared core. Customer re
 Equipment catalog navigation, filtering, selection and quantities belong to the core. Profile services supply categories, items and prices. Favorites and recent selections use profile-scoped SQLite settings and never become quote fields.
 
 Local Edition persists through `quoteService` and the active SQLite provider. Team Cloud, authentication, synchronization, licensing and updater work are deferred.
+
+Technical Capacity is part of the same Guided quote and autosave lifecycle. Preview is read-only; Apply, Keep Current, Review Later and Remove mutate only after an explicit action. Advanced Builder saves first, keeps quote identity, and returns a compact affected-domain difference rather than overwriting historical analysis.
