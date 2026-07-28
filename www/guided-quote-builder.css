@@ -21,3 +21,4 @@
 @media(max-width:900px){.guided-equipment-workspace{grid-template-columns:1fr}.guided-selected-equipment{position:static}}
 @media(max-width:800px){.guided-progress{overflow-x:auto;grid-template-columns:repeat(5,130px)}.guided-layout{grid-template-columns:1fr}.guided-summary{position:static}.guided-header{flex-wrap:wrap}}
 @media(max-width:760px){.guided-review-sections{grid-template-columns:1fr}}
+.guided-template-start{padding:24px;max-width:1100px;margin:0 auto}.guided-template-start-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}.guided-template-card{border:1px solid var(--border2);border-radius:8px;padding:16px;background:var(--dark3)}.guided-template-card button{margin-right:8px}.guided-template-card p{color:var(--muted)}#guidedTemplateBrowser{margin-top:20px}#guidedTemplatePreview{margin-top:16px}
