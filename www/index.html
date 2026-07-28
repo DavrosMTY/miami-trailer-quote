@@ -3271,6 +3271,7 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
 <script src="services/customer-quote-service.js"></script>
 <script src="services/templates/profile-template-service.js"></script>
 <script src="services/technical-rules/profile-technical-rules-service.js"></script>
+<script src="services/technical-data/profile-technical-data-registry-service.js"></script>
 <script src="services/technical-capacity/profile-technical-capacity-service.js"></script>
 <script src="services/qa/manual-certification-fixtures.js"></script>
 <script src="services/qa/manual-certification-runtime-service.js"></script>
@@ -5514,6 +5515,25 @@ function getCatalogCounts() {
     terms: catalogService.listQuoteTerms?.().length || 0
   };
 }
+function openTechnicalDataView(mode='missing'){
+  const target=document.getElementById('dashboardSecondaryView'),service=window.profileTechnicalDataRegistryService;
+  if(!target||!service)return;
+  const records=service.listTechnicalDataRecords(),conflicts=service.getTechnicalDataConflicts();
+  const rows=mode==='conflicts'?conflicts:records.filter(record=>service.validateTechnicalDataRecord(record).missingFields.length).map(record=>({entityType:record.entityType,entityId:record.entityId,status:record.status,missingFields:service.validateTechnicalDataRecord(record).missingFields,currentConfidence:record.status==='verified'?'verified-catalog':'incomplete',sourceState:record.provenance?.sourceId?'legacy/unverified':'missing',effect:'Technical Capacity remains incomplete'}));
+  target.innerHTML=renderSecondaryHeader({eyebrow:'Internal tools',title:mode==='conflicts'?'Technical Data Conflicts':'Missing Technical Data',description:'Review-only registry diagnostics. Commercial cards do not edit these specifications.',actions:'<button class="button button--outline" type="button" onclick="navigateApp(\'settings\')">Back to Settings</button>'})+`
+    <section class="content-card">
+      <div class="secondary-actions"><label>Entity <select id="technicalDataEntityFilter" onchange="filterTechnicalDataRows()"><option value="">All</option><option>equipment</option><option>trailer</option><option>package</option></select></label><label>Status <select id="technicalDataStatusFilter" onchange="filterTechnicalDataRows()"><option value="">All</option><option>incomplete</option><option>unverified</option><option>pending-review</option><option>verified</option></select></label></div>
+      <div class="secondary-list" id="technicalDataRows">${rows.map(row=>`<div class="secondary-item" data-entity="${dashboardEscape(row.entityType||'conflict')}" data-status="${dashboardEscape(row.status||'manual-review')}"><div><div class="secondary-item-title">${dashboardEscape(row.entityId||row.recordId||row.type)}</div><div class="secondary-item-meta">${dashboardEscape((row.missingFields||row.message||'Conflict requires manual review').toString())}</div><div class="secondary-item-meta">Confidence: ${dashboardEscape(row.currentConfidence||'manual-review')} · Source: ${dashboardEscape(row.sourceState||'review required')} · ${dashboardEscape(row.effect||'No automatic winner selected')}</div></div></div>`).join('')||'<p class="secondary-item-meta">No records in this view.</p>'}</div>
+    </section>`;
+}
+function filterTechnicalDataRows(){
+  const entity=document.getElementById('technicalDataEntityFilter')?.value||'',status=document.getElementById('technicalDataStatusFilter')?.value||'';
+  document.querySelectorAll('#technicalDataRows [data-entity]').forEach(row=>row.hidden=Boolean(entity&&row.dataset.entity!==entity||status&&row.dataset.status!==status));
+}
+function exportTechnicalDataReview(){
+  const service=window.profileTechnicalDataRegistryService,records=service?.listTechnicalDataRecords()||[],safe=value=>{let text=String(value??'');if(/^[=+\-@]/.test(text))text="'"+text;return `"${text.replace(/"/g,'""')}"`};
+  const lines=['recordId,entityType,entityId,status,missingFields',...records.map(record=>[record.recordId,record.entityType,record.entityId,record.status,service.validateTechnicalDataRecord(record).missingFields.join('; ')].map(safe).join(','))],blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='technical-data-review.csv';link.click();URL.revokeObjectURL(url);
+}
 async function renderSecondaryView(section) {
   const target = document.getElementById('secondaryContent');
   if (!target) return;
@@ -5660,6 +5680,8 @@ async function renderSecondaryView(section) {
   }
   if (section === 'settings') {
     const terms = window.catalogService ? catalogService.listQuoteTerms?.() || [] : [];
+    const technicalCoverage=window.profileTechnicalDataRegistryService?.getTechnicalDataCoverage?.(),technicalConflicts=window.profileTechnicalDataRegistryService?.getTechnicalDataConflicts?.()||[];
+    const technicalTypes=technicalCoverage?.types||{},technicalRecords=window.profileTechnicalDataRegistryService?.listTechnicalDataRecords?.()||[];
     const demoSettingsCard = demo ? `
         <section class="content-card">
           <div class="content-card__header"><h2 class="content-card__title">About Demo</h2><span class="status-badge provisional">Demo</span></div>
@@ -5676,6 +5698,19 @@ async function renderSecondaryView(section) {
     }) + `
       <div class="settings-grid">
         ${demoSettingsCard}
+        <section class="content-card">
+          <div class="content-card__header"><h2 class="content-card__title">Technical Data Coverage</h2><span class="status-badge provisional">Internal</span></div>
+          <div class="settings-row"><span>Equipment coverage</span><strong>${dashboardEscape(String(technicalTypes.equipment?.coveragePercentage||0))}%</strong></div>
+          <div class="settings-row"><span>Trailer coverage</span><strong>${dashboardEscape(String(technicalTypes.trailer?.coveragePercentage||0))}%</strong></div>
+          <div class="settings-row"><span>Package coverage</span><strong>${dashboardEscape(String(technicalTypes.package?.coveragePercentage||0))}%</strong></div>
+          <div class="settings-row"><span>Verified</span><strong>${secondaryCount(technicalRecords.filter(x=>x.status==='verified').length)}</strong></div>
+          <div class="settings-row"><span>Pending Review</span><strong>${secondaryCount(technicalRecords.filter(x=>x.status==='pending-review').length)}</strong></div>
+          <div class="settings-row"><span>Incomplete</span><strong>${secondaryCount(technicalRecords.filter(x=>x.status==='incomplete').length)}</strong></div>
+          <div class="settings-row"><span>Conflicting</span><strong>${secondaryCount(technicalConflicts.length)}</strong></div>
+          <div class="settings-row"><span>Last import</span><strong>${dashboardEscape(technicalCoverage?.lastImport||'Never')}</strong></div>
+          <div class="settings-row"><span>Data version</span><strong>${dashboardEscape(technicalCoverage?.dataVersion||'None')}</strong></div>
+          <div class="secondary-actions"><button class="button button--outline button--sm" type="button" onclick="openTechnicalDataView('missing')">View Missing Data</button><button class="button button--outline button--sm" type="button" onclick="openTechnicalDataView('conflicts')">View Conflicts</button><button class="button button--secondary button--sm" type="button" onclick="exportTechnicalDataReview()">Export Review File</button></div>
+        </section>
         <section class="content-card">
           <div class="content-card__header"><h2 class="content-card__title">Company</h2><span class="badge">Current</span></div>
           <div class="settings-row"><span>Name</span><strong>${dashboardEscape(displayCompanyName)}</strong></div>
