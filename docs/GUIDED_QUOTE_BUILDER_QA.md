@@ -1,5 +1,7 @@
 # Guided Quote Builder QA
 
+Installed template validation must terminate the process tree before starting a new process; Page reload is not equivalent evidence. See `QUOTE_TEMPLATE_QA.md`.
+
 Phase 5B.1 template tests and smoke commands are specified in `QUOTE_TEMPLATE_QA.md`.
 
 Phase 5A.4 adds pricing/review tests and real UI smoke commands for dev, release, and installed builds. Print destination selection remains a manual Windows action.

@@ -1,5 +1,7 @@
 # White-label roadmap
 
+Phase 5B.1B completes visual template controls, safe confirmation flows, Continue Draft, and template-specific runtime QA. Technical-system automation remains deferred to 5B.2 and Team Cloud remains deferred.
+
 Phase 5B.1 profile-driven guided templates are implemented. Automatic technical-system selection remains deferred to 5B.2.
 
 Phase 5A basic is complete. Reusable concept templates and technical automation are Phase 5B. Team Cloud remains deferred.
