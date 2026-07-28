@@ -8,6 +8,7 @@
     "profile:list": "node scripts/profile-cli.js list",
     "profile:validate": "node scripts/profile-cli.js validate",
     "profile:show": "node scripts/profile-cli.js show",
+    "profile:create": "node scripts/profile-create.mjs",
     "profile:build-config": "node scripts/profile-cli.js build-config",
     "profile:clean": "node scripts/profile-clean.js",
     "profile:build:miami": "node scripts/profile-build.js generate --profile miami-trailer",
@@ -33,6 +34,16 @@
     "release:smoke:sample": "node scripts/release-cli.mjs smoke --profile sample-brand",
     "release:smoke:failure": "node scripts/release-smoke.mjs failure",
     "release:smoke:integrity": "node scripts/release-cli.mjs integrity",
+    "security:scan": "node scripts/audit-cli.mjs security",
+    "hardcodes:scan": "node scripts/audit-cli.mjs hardcodes",
+    "profile:audit": "node scripts/audit-cli.mjs profile",
+    "isolation:audit": "node scripts/audit-cli.mjs isolation",
+    "sqlite:audit": "node scripts/audit-cli.mjs sqlite",
+    "runtime:audit": "node scripts/audit-cli.mjs runtime",
+    "documents:audit": "node scripts/audit-cli.mjs documents",
+    "release:audit": "node scripts/audit-cli.mjs release",
+    "readiness:report": "node scripts/audit-cli.mjs readiness",
+    "audit:all": "node scripts/audit-cli.mjs all",
     "build:clean:profile": "node scripts/profile-build.js clean",
     "build:show-identity": "node scripts/profile-build.js show",
     "text:encoding:check": "node scripts/check-text-encoding.mjs",
@@ -91,7 +102,8 @@
     "test:isolation": "node tests/profile-build-isolation.tests.js",
     "test:documents": "node tests/quote-document-service.tests.js",
     "test:release": "node tests/profile-release-pipeline.tests.mjs",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents && npm run test:release"
+    "test:final-audit": "node tests/white-label-final-audit.tests.mjs",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents && npm run test:release && npm run test:final-audit"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"
