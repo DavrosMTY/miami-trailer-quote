@@ -65,6 +65,10 @@
     mappings.forEach(([id, eventName]) => {
       bindOnce(document.getElementById(id), eventName, 'quoteUiBound', () => root.renderQuotesView());
     });
+    bindOnce(document.getElementById('quotesView'), 'click', 'guidedResumeBound', event => {
+      const button = event.target.closest('[data-guided-resume]');
+      if (button) root.guidedQuoteBuilder?.resumeGuidedDraft(button.dataset.guidedResume);
+    });
   }
 
   async function run() {
@@ -119,6 +123,14 @@
       status.currentStep = 'quote-ui';
       registerQuoteUi();
       complete('quote-ui');
+
+      status.currentStep = 'guided-quote-builder';
+      if (root.appProfile?.quoteBuilder?.guidedMode) {
+        if (!root.guidedQuoteBuilder) throw Object.assign(new Error('guided_quote_builder_unavailable'), { code:'guided_quote_builder_unavailable' });
+        await root.guidedQuoteBuilder.initialize();
+      }
+      status.guidedQuoteBuilder = 'ready';
+      complete('guided-quote-builder');
 
       status.currentStep = 'application';
       await root.init();

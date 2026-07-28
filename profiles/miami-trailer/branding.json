@@ -1,6 +1,6 @@
 {
-  "companyDisplayName":"Miami Food Trailer Company","shortDisplayName":"MTQ","tagline":"Miami Trailer Quote",
-  "welcomeTitle":"Miami Food Trailer Company","welcomeMessage":"Miami Trailer Quote",
+  "companyDisplayName":"Miami Food Trailer","shortDisplayName":"MTQ","tagline":"Miami Food Trailer Quote",
+  "welcomeTitle":"Miami Food Trailer","welcomeMessage":"Miami Food Trailer Quote",
   "logo":"assets/logo.png","logoCompact":"assets/logo-compact.png","logoLight":"assets/logo-light.png","logoDark":"assets/logo-dark.png",
   "appIcon":"assets/icon.png","installerIcon":"assets/icon.ico"
 }

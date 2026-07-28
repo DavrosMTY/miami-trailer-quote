@@ -9,6 +9,7 @@
 <title>Quote Builder</title>
 <link rel="icon" type="image/png" href="generated/brand-assets/icon.png">
 <link rel="shortcut icon" href="generated/brand-assets/icon.png">
+<link rel="stylesheet" href="guided-quote-builder.css">
 <script>
 (function() {
   const key = 'miami-trailer-quote-theme-v2';
@@ -3268,6 +3269,7 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
 <script src="services/persistence/sqlite-bootstrap.js"></script>
 <script src="services/persistence/active-persistence-provider.js"></script>
 <script src="services/customer-quote-service.js"></script>
+<script src="services/guided-quote-builder.js"></script>
 <script>
 if (!window.isDemoMode?.()) {
   document.write('<script src="data/catalog-data.js"><\\/script>');
@@ -5438,6 +5440,10 @@ async function navigateApp(section) {
   if (section === 'quote') {
     window.currentPlaceholderKey = '';
     currentEditingQuoteId = null;
+    if (window.appProfile?.quoteBuilder?.defaultMode === 'guided' && window.guidedQuoteBuilder) {
+      await window.guidedQuoteBuilder.createGuidedQuote();
+      return;
+    }
     showQuoteBuilder();
     if (!activeBranch) pickBranch(COMPANY_BRANCH_CODE);
     return;
@@ -6581,8 +6587,10 @@ async function renderQuotesView() {
     body.innerHTML = rows.map(q => {
       const name = quoteCustomerName(q);
       const trailer = quoteTrailerLabel(q);
+      const guided = q.metadata?.builderMode === 'guided';
+      const builderLabel = guided ? `Guided Draft · ${dashboardEscape(q.metadata?.currentStep || 'customer')}` : 'Advanced Draft';
       return `<tr>
-        <td><button class="mini-btn" type="button" onclick="renderQuoteDetail('${q.id}')">${dashboardEscape(q.quoteNumber)}</button></td>
+        <td><button class="mini-btn" type="button" onclick="renderQuoteDetail('${q.id}')">${dashboardEscape(q.quoteNumber)}</button><div class="record-muted">${builderLabel}</div></td>
         <td>${dashboardEscape(name)}</td>
         <td>${dashboardEscape(q.customer?.businessName || '')}</td>
         <td>${dashboardEscape(trailer)}</td>
@@ -6591,6 +6599,7 @@ async function renderQuotesView() {
         <td>${formatMoney(q.finalTotal)}</td>
         <td><span class="record-muted">${formatDateShort(q.updatedAt || q.createdAt)}</span></td>
         <td><div class="record-actions">
+          ${guided ? `<button class="mini-btn" type="button" data-guided-resume="${dashboardEscape(q.id)}">Continue</button>` : ''}
           <button class="mini-btn" onclick="renderQuoteDetail('${q.id}')">Open</button>
           <button class="mini-btn" onclick="editSavedQuote('${q.id}')">Edit</button>
           <button class="mini-btn" onclick="duplicateSavedQuote('${q.id}')">Duplicate</button>
@@ -6602,6 +6611,7 @@ async function renderQuotesView() {
     if (mobile) {
       mobile.innerHTML = rows.map(q => {
         const name = quoteCustomerName(q);
+        const guided = q.metadata?.builderMode === 'guided';
         return `<article class="record-card">
           <div class="record-card-head">
             <div><div class="record-card-title">${dashboardEscape(q.quoteNumber)}</div><div class="record-card-sub">${dashboardEscape(name)} · ${dashboardEscape(q.customer?.businessName || 'No business')}</div></div>
@@ -6614,6 +6624,7 @@ async function renderQuotesView() {
             <div class="record-card-field">Updated<strong>${formatDateShort(q.updatedAt || q.createdAt)}</strong></div>
           </div>
           <div class="record-actions">
+            ${guided ? `<button class="mini-btn" type="button" data-guided-resume="${dashboardEscape(q.id)}">Continue Guided Draft</button>` : ''}
             <button class="mini-btn" onclick="renderQuoteDetail('${q.id}')">Open</button>
             <button class="mini-btn" onclick="editSavedQuote('${q.id}')">Edit</button>
             <button class="mini-btn" onclick="duplicateSavedQuote('${q.id}')">Duplicate</button>

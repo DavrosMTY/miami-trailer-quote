@@ -35,7 +35,8 @@
     "contactConfig":{"$ref":"#/$defs/jsonPath"},
     "assetsDirectory":{"$ref":"#/$defs/path"},
     "documentsConfig":{"type":"object","additionalProperties":false,"required":["quoteDocument","printTheme","terms"],"properties":{"quoteDocument":{"$ref":"#/$defs/jsonPath"},"printTheme":{"$ref":"#/$defs/jsonPath"},"terms":{"$ref":"#/$defs/jsonPath"}}},
-    "commercialConfig":{"type":"object","additionalProperties":{"$ref":"#/$defs/jsonPath"}}
+    "commercialConfig":{"type":"object","additionalProperties":{"$ref":"#/$defs/jsonPath"}},
+    "quoteBuilder":{"type":"object","additionalProperties":false,"required":["guidedMode","advancedMode","defaultMode","steps","autoSaveDraft","autoSaveDelayMs","allowResumeDraft","showCompactSummary"],"properties":{"guidedMode":{"type":"boolean"},"advancedMode":{"type":"boolean"},"defaultMode":{"enum":["guided","advanced"]},"steps":{"type":"array","const":["customer","trailer","equipment","pricing","review"]},"autoSaveDraft":{"type":"boolean"},"autoSaveDelayMs":{"type":"integer","minimum":250,"maximum":10000},"allowResumeDraft":{"type":"boolean"},"showCompactSummary":{"type":"boolean"}}}
   },
   "$defs":{
     "path":{"type":"string","pattern":"^(?![A-Za-z]:)(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"},
