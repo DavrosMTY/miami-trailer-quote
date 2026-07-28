@@ -1,5 +1,7 @@
 # Guided Quote Builder QA
 
+Technical QA covers preview cancellation, idempotent apply, dismissal reason, restoration, trigger removal without silent deletion, Review, and Ready blocking.
+
 Installed template validation must terminate the process tree before starting a new process; Page reload is not equivalent evidence. See `QUOTE_TEMPLATE_QA.md`.
 
 Phase 5B.1 template tests and smoke commands are specified in `QUOTE_TEMPLATE_QA.md`.

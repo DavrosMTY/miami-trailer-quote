@@ -1,5 +1,7 @@
 # Profile schema
 
+Profiles may own JSON documents under `technical-rules/`; profile validation enforces isolation, bounded safe schema, cycles, and catalog references.
+
 `commercialConfig.templates` may reference one profile-confined JSON document with schema version 1, matching profile/currency, bounded items, and catalog-valid trailer/equipment references.
 
 Document references live in `documentsConfig` and resolve to the profile's `quote-document.json`, `print-theme.json`, and `terms.json`. All use schema version 1, local profile-confined paths and shared defaults; future versions and URL-like configuration fail closed. See `PROFILE_DOCUMENT_CONFIG.md`.

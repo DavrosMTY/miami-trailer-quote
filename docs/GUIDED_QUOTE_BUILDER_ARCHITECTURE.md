@@ -1,5 +1,7 @@
 # Guided Quote Builder Architecture
 
+The Equipment step consumes `profileTechnicalRulesService` for the Technical Systems panel and applies catalog/pricing snapshots after explicit acceptance.
+
 Phase 5B.1 routes profile template configuration exclusively through `profileTemplateService`. Preview and application reuse catalog, pricing, calculation, persistence, document, and Advanced Builder services.
 
 Pricing uses the shared calculation engine and active-profile services. Review projects saved snapshots and warnings without creating a second quote or document system.

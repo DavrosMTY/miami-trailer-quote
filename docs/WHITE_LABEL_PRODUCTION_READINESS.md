@@ -1,5 +1,7 @@
 # White-label production readiness
 
+Technical recommendations remain advisory; onboarding must validate active rules and targets and must not claim guaranteed inspection compliance.
+
 Guided templates require dev, release, and installed UI smoke, a real installed-process restart, physical installer identity validation, and SHA-256 evidence.
 
 Guided Pricing and Review are available in Local Edition with SQLite. Commercial data and provisional terms still require client approval; Team Cloud is deferred.

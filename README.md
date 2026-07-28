@@ -1,5 +1,7 @@
 # Miami Food Trailer Quote
 
+Profile-driven Technical Systems recommendations are advisory company configuration; they do not guarantee inspection approval. See `docs/TECHNICAL_RULES_ARCHITECTURE.md`.
+
 New Quote includes conditional profile-isolated Draft continuation and accessible Change/Remove Template dialogs. Template smoke commands exercise visible UI controls rather than service-only calls.
 
 Phase 5B.1 adds reusable profile-driven food-concept templates with preview, estimated pricing, idempotent apply, merge/replace/remove behavior, favorites, recent use, and preserved manual overrides. See `docs/GUIDED_QUOTE_TEMPLATES.md`.
