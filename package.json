@@ -143,6 +143,7 @@
     ,"qa:capacity:manual:report": "node scripts/technical-capacity-manual.js report"
     ,"qa:capacity:manual:cleanup": "node scripts/technical-capacity-manual.js cleanup"
     ,"app:smoke:capacity-qa-runtime:installed": "node scripts/capacity-qa-runtime-installed-smoke.js"
+    ,"app:smoke:capacity-qa-new-quote:installed": "node scripts/capacity-qa-new-quote-installed-smoke.js"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"
