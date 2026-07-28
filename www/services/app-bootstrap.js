@@ -43,7 +43,7 @@
   }
 
   function registerNavigation() {
-    document.querySelectorAll('.app-nav-btn[data-nav]').forEach(button => {
+    document.querySelectorAll('[data-nav]').forEach(button => {
       bindOnce(button, 'click', 'appNavBound', () => root.navigateApp(button.dataset.nav));
     });
   }

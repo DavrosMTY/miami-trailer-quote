@@ -13,7 +13,7 @@ const certification = require('./technical-capacity-certification-config');
 
 const ROOT = path.resolve(__dirname, '..');
 const VERSION = certification.releaseVersion;
-const BRANCH = 'fix/technical-capacity-qa-runtime-harness';
+const BRANCH = 'fix/qa-runtime-new-quote-blocker';
 const RELEASE = path.join(ROOT, 'dist', 'releases', 'miami-trailer', VERSION, 'qa');
 const CERT = path.join(RELEASE, 'manual-certification');
 const SESSION = path.join(CERT, 'certification-session.json');

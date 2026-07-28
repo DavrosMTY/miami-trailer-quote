@@ -7,7 +7,7 @@
   const SESSION=/^TCMC-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}$/;
   const EXACT=Object.freeze(['active','createdAt','expiresAt','fixtureType','profileId','releaseVersion','scenarioIds','schemaVersion','sessionId']);
   const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
-  let active=null,scenario=null,diagnostics=[];
+  let active=null,scenario=null,diagnostics=[],statusButton=null;
   const log=(code,detail={})=>diagnostics.push({code,at:new Date().toISOString(),...detail});
   function validateCertificationSession(value,now=new Date()){
     const errors=[];
@@ -26,15 +26,17 @@
   }
   function buildUi(){
     let banner=document.getElementById('qaManualCertificationBanner');
-    if(!banner){banner=document.createElement('aside');banner.id='qaManualCertificationBanner';banner.style.cssText='position:sticky;top:0;z-index:9000;background:#5b2100;color:#fff;padding:9px 14px;text-align:center;font:600 13px Segoe UI,sans-serif';document.body.prepend(banner)}
+    if(!banner){banner=document.createElement('aside');banner.id='qaManualCertificationBanner';banner.style.cssText='position:sticky;top:0;z-index:9000;background:#5b2100;color:#fff;padding:9px 14px;text-align:center;font:600 13px Segoe UI,sans-serif;pointer-events:none';document.body.prepend(banner)}
     banner.hidden=false;banner.innerHTML='';
     const label=document.createElement('span');label.textContent=`QA Manual Certification Active · ${active.sessionId.slice(0,18)}… · expires ${active.expiresAt} · ${active.profileId} · ${active.releaseVersion} `;
-    const button=document.createElement('button');button.id='qaManualCertificationStatusButton';button.type='button';button.textContent='View QA Status';button.addEventListener('click',()=>panel().showModal());
+    const button=document.createElement('button');button.id='qaManualCertificationStatusButton';button.type='button';button.textContent='View QA Status';button.style.pointerEvents='auto';button.addEventListener('click',()=>{statusButton=button;panel().showModal()});
     banner.append(label,button);
+    const syncOffset=()=>document.documentElement.style.setProperty('--qa-runtime-banner-height',`${banner.getBoundingClientRect().height}px`);
+    syncOffset();root.ResizeObserver&&new root.ResizeObserver(syncOffset).observe(banner);
   }
   function panel(){
     let dialog=document.getElementById('qaManualCertificationDialog');if(dialog)return dialog;
-    dialog=document.createElement('dialog');dialog.id='qaManualCertificationDialog';
+    dialog=document.createElement('dialog');dialog.id='qaManualCertificationDialog';dialog.addEventListener('close',()=>statusButton?.focus());
     const heading=document.createElement('h2');heading.textContent='QA Manual Certification Status';
     const status=document.createElement('p');status.id='qaManualCertificationStatus';status.textContent='Certification Status: session authorized';
     const make=(id,text,fn)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;b.addEventListener('click',fn);return b};
@@ -58,7 +60,7 @@
   function requireScenario(id){if(!active)throw new Error('qa_certification_session_required');if(!active.scenarioIds.includes(id))throw new Error('qa_scenario_not_authorized');return root.qaManualCertificationFixtures}
   function activateHistoricalScenario(){const f=requireScenario('historical-analysis').historical;scenario={scenarioId:f.scenarioId,sessionId:active.sessionId,quoteId:`${f.quoteIdPrefix}${active.sessionId}`,qaCertification:true,qaSessionId:active.sessionId,historicalVersion:f.historicalVersion,currentVersion:f.currentVersion,pricingDeltaCents:f.pricingDeltaCents,allowedDecisions:['cancel','keep-historical','recalculate']};document.getElementById('qaManualCertificationStatus').textContent='Certification Status: Historical Scenario prepared';return clone(scenario)}
   function activateRemovalScenario(){const f=requireScenario('capacity-package-removal').removal;scenario={scenarioId:f.scenarioId,sessionId:active.sessionId,quoteId:`${f.quoteIdPrefix}${active.sessionId}`,qaCertification:true,qaSessionId:active.sessionId,package:clone(f.package),triggerEquipmentId:f.triggerEquipmentId,allowedDecisions:['cancel','keep-package','review-later','remove-package']};document.getElementById('qaManualCertificationStatus').textContent='Certification Status: Removal Scenario prepared';return clone(scenario)}
-  function disableCertificationRuntime(){active=null;scenario=null;document.getElementById('qaManualCertificationBanner')?.remove();document.getElementById('qaManualCertificationDialog')?.remove();log('runtime_disabled');return true}
+  function disableCertificationRuntime(){active=null;scenario=null;statusButton=null;document.getElementById('qaManualCertificationBanner')?.remove();document.getElementById('qaManualCertificationDialog')?.remove();document.documentElement.style.removeProperty('--qa-runtime-banner-height');log('runtime_disabled');return true}
   const api=Object.freeze({initializeManualCertificationRuntime,getActiveCertificationSession:()=>clone(active),validateCertificationSession,listAllowedScenarios:()=>active?clone(active.scenarioIds):[],activateHistoricalScenario,activateRemovalScenario,getCertificationDiagnostics:()=>clone({buildChannel:root.appProfile?.buildChannel||'development',runtimeSupportAvailable:true,session:active,activeScenario:scenario,diagnostics}),disableCertificationRuntime});
   root.manualCertificationRuntimeService=api;
   if(typeof module!=='undefined'&&module.exports)module.exports={createForTest:(overrides={})=>{Object.assign(root,overrides);return api},...api};
