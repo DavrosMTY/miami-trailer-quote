@@ -111,6 +111,20 @@ function validateCommercial(p) {
   const unique=(items,field,label)=>{const values=(items||[]).map(x=>x[field]);if(values.some(x=>typeof x!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(x)))errors.push(`invalid ${label}`);if(new Set(values.map(x=>x.toLowerCase())).size!==values.length)errors.push(`duplicate ${label}`)};
   unique(c.trailers.items,'id','trailer ID');unique(c.equipment.items,'id','equipment ID');unique(c.equipment.items,'sku','SKU');unique(c.categories.items,'id','category ID');unique(c.additionalFeatures.items,'id','feature ID');unique(c.fees.items,'id','fee ID');unique(c.discounts.items,'id','discount ID');
   const cats=new Set(c.categories.items.map(x=>x.id));for(const x of c.equipment.items){if(!cats.has(x.categoryId))errors.push(`missing category ${x.categoryId}`)}
+  if(c.templates){
+    if(!Array.isArray(c.templates.items)||c.templates.items.length>100)errors.push('invalid templates collection');
+    const templateIds=new Set(),trailers=new Set(c.trailers.items.map(x=>x.id)),equipment=new Map(c.equipment.items.map(x=>[x.id,x]));
+    for(const t of c.templates.items||[]){
+      if(t?.schemaVersion!==1||t?.templateVersion!==1)errors.push(`unsupported template version ${t?.templateId||'<unknown>'}`);
+      if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t?.templateId||'')||templateIds.has(t.templateId))errors.push(`invalid or duplicate templateId ${t?.templateId||'<unknown>'}`);templateIds.add(t?.templateId);
+      if(t?.profileId!==p.profileId)errors.push(`template profile mismatch ${t?.templateId}`);
+      if(!Array.isArray(t?.equipmentItems)||t.equipmentItems.length>100)errors.push(`invalid template equipment ${t?.templateId}`);
+      const itemIds=new Set();for(const item of t?.equipmentItems||[]){const catalogItem=equipment.get(item?.equipmentId);if(!catalogItem||catalogItem.active===false||itemIds.has(item.equipmentId))errors.push(`invalid template equipment reference ${item?.equipmentId}`);itemIds.add(item?.equipmentId);if(!Number.isInteger(item?.quantity)||item.quantity<1||item.quantity>Math.min(99,catalogItem?.maxQty||99))errors.push(`invalid template quantity ${item?.equipmentId}`);if(Object.hasOwn(item||{},'price')||Object.hasOwn(item||{},'unitPrice'))errors.push(`template price is forbidden ${t?.templateId}`)}
+      for(const id of t?.recommendedTrailerIds||[])if(!trailers.has(id))errors.push(`invalid template trailer ${id}`);
+      if(t?.active&&(!t.name||!t.shortDescription||!t.businessConcept||!t.source))errors.push(`incomplete active template ${t?.templateId}`);
+      if(/<script|javascript:|__proto__|constructor|prototype/i.test(JSON.stringify(t)))errors.push(`unsafe template ${t?.templateId}`);
+    }
+  }
   const monetary=[...c.trailers.items.map(x=>x.basePrice),...c.equipment.items.map(x=>x.unitPrice),...c.additionalFeatures.items.map(x=>x.price),...c.fees.items.map(x=>x.amount),c.delivery.fixedFee].filter(x=>x!=null);
   for(const value of monetary){try{if(value<0)throw new Error();money.decimalToCents(value)}catch(_){errors.push(`invalid commercial money ${value}`)}}
   if(errors.length)throw new Error(`Invalid commercial config ${p.profileId}: ${[...new Set(errors)].join('; ')}`);

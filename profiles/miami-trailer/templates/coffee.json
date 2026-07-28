@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "templateVersion": 1,
+  "templateId": "coffee",
+  "profileId": "miami-trailer",
+  "name": "Coffee",
+  "shortDescription": "Draft concept pending approved coffee equipment.",
+  "businessConcept": "coffee",
+  "active": false,
+  "sortOrder": 40,
+  "tags": [
+    "coffee",
+    "beverages",
+    "draft"
+  ],
+  "recommendedTrailerIds": [
+    "trailer-10-ft",
+    "trailer-12-ft"
+  ],
+  "defaultTrailerId": "trailer-12-ft",
+  "minimumTrailerSize": 10,
+  "maximumWorkers": 2,
+  "equipmentItems": [
+    {
+      "equipmentId": "eq-worktop-refrigerator",
+      "quantity": 1,
+      "required": false,
+      "removable": true,
+      "categoryId": "cat-refrigeration"
+    },
+    {
+      "equipmentId": "eq-serving-window",
+      "quantity": 1,
+      "required": true,
+      "removable": true,
+      "categoryId": "cat-exterior"
+    }
+  ],
+  "additionalFeatures": [],
+  "defaultNotes": "Incomplete: espresso and beverage equipment are not present in the catalog.",
+  "pricingMetadata": {
+    "estimateOnly": true,
+    "incomplete": true
+  },
+  "warnings": [
+    "Inactive until approved coffee equipment exists."
+  ],
+  "source": "miami-profile",
+  "updatedAt": "2026-07-27"
+}

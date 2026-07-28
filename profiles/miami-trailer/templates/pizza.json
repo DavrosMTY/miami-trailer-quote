@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "templateVersion": 1,
+  "templateId": "pizza",
+  "profileId": "miami-trailer",
+  "name": "Pizza",
+  "shortDescription": "Draft concept pending an approved pizza oven catalog item.",
+  "businessConcept": "pizza",
+  "active": false,
+  "sortOrder": 30,
+  "tags": [
+    "pizza",
+    "draft"
+  ],
+  "recommendedTrailerIds": [
+    "trailer-16-ft",
+    "trailer-20-ft"
+  ],
+  "defaultTrailerId": "trailer-16-ft",
+  "minimumTrailerSize": 16,
+  "maximumWorkers": 3,
+  "equipmentItems": [
+    {
+      "equipmentId": "eq-sandwich-prep-table",
+      "quantity": 1,
+      "required": true,
+      "removable": true,
+      "categoryId": "cat-preparation"
+    },
+    {
+      "equipmentId": "eq-upright-refrigerator",
+      "quantity": 1,
+      "required": false,
+      "removable": true,
+      "categoryId": "cat-refrigeration"
+    }
+  ],
+  "additionalFeatures": [],
+  "defaultNotes": "Incomplete: approved pizza oven is not present in the catalog.",
+  "pricingMetadata": {
+    "estimateOnly": true,
+    "incomplete": true
+  },
+  "warnings": [
+    "Inactive until an approved oven exists."
+  ],
+  "source": "miami-profile",
+  "updatedAt": "2026-07-27"
+}

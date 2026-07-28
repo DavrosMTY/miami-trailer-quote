@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "templateVersion": 1,
+  "templateId": "ice-cream",
+  "profileId": "miami-trailer",
+  "name": "Ice Cream",
+  "shortDescription": "Cold-storage starting configuration for packaged ice cream service.",
+  "businessConcept": "ice-cream",
+  "active": true,
+  "sortOrder": 70,
+  "tags": [
+    "ice cream",
+    "dessert",
+    "cold storage"
+  ],
+  "recommendedTrailerIds": [
+    "trailer-10-ft",
+    "trailer-12-ft",
+    "trailer-14-ft"
+  ],
+  "defaultTrailerId": "trailer-12-ft",
+  "minimumTrailerSize": 10,
+  "maximumWorkers": 2,
+  "equipmentItems": [
+    {
+      "equipmentId": "eq-upright-freezer",
+      "quantity": 1,
+      "required": true,
+      "removable": true,
+      "categoryId": "cat-refrigeration"
+    },
+    {
+      "equipmentId": "eq-worktop-refrigerator",
+      "quantity": 1,
+      "required": false,
+      "removable": true,
+      "categoryId": "cat-refrigeration"
+    },
+    {
+      "equipmentId": "eq-serving-window",
+      "quantity": 1,
+      "required": true,
+      "removable": true,
+      "categoryId": "cat-exterior"
+    },
+    {
+      "equipmentId": "eq-air-conditioner",
+      "quantity": 1,
+      "required": false,
+      "removable": true,
+      "categoryId": "cat-electrical"
+    }
+  ],
+  "additionalFeatures": [],
+  "defaultNotes": "For packaged-product service; confirm any production equipment separately.",
+  "pricingMetadata": {
+    "estimateOnly": true
+  },
+  "warnings": [
+    "Confirm the intended ice cream service model."
+  ],
+  "source": "miami-profile",
+  "updatedAt": "2026-07-27"
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "profileId": "miami-trailer",
+  "currency": "USD",
+  "catalogVersion": "1.0.0",
+  "items": [
+    {
+      "schemaVersion": 1,
+      "templateVersion": 1,
+      "templateId": "burgers-and-fries",
+      "profileId": "miami-trailer",
+      "name": "Burgers & Fries",
+      "shortDescription": "A practical griddle-and-fryer starting configuration.",
+      "businessConcept": "burgers-and-fries",
+      "active": true,
+      "sortOrder": 10,
+      "tags": ["burgers", "fries", "griddle"],
+      "recommendedTrailerIds": ["trailer-14-ft", "trailer-16-ft"],
+      "defaultTrailerId": "trailer-16-ft",
+      "minimumTrailerSize": 14,
+      "maximumWorkers": 3,
+      "equipmentItems": [
+        {"equipmentId":"eq-griddle","quantity":1,"required":true,"removable":true,"reason":"Primary burger cooking surface","categoryId":"cat-cooking"},
+        {"equipmentId":"eq-fryer","quantity":1,"required":true,"removable":true,"reason":"Fries and fried sides","categoryId":"cat-cooking"},
+        {"equipmentId":"eq-sandwich-prep-table","quantity":1,"required":false,"removable":true,"categoryId":"cat-preparation"},
+        {"equipmentId":"eq-worktop-refrigerator","quantity":1,"required":false,"removable":true,"categoryId":"cat-refrigeration"}
+      ],
+      "additionalFeatures": [],
+      "defaultNotes": "Template starting point; verify layout and local compliance.",
+      "pricingMetadata": {"estimateOnly":true},
+      "warnings": ["Technical systems are not automatically included; review them separately."],
+      "source": "miami-profile",
+      "updatedAt": "2026-07-27"
+    },
+    {
+      "schemaVersion":1,"templateVersion":1,"templateId":"tacos","profileId":"miami-trailer","name":"Tacos","shortDescription":"Griddle, range, and cold-prep starting configuration.","businessConcept":"tacos","active":true,"sortOrder":20,"tags":["tacos","mexican","griddle"],"recommendedTrailerIds":["trailer-14-ft","trailer-16-ft","trailer-20-ft"],"defaultTrailerId":"trailer-16-ft","minimumTrailerSize":14,"maximumWorkers":3,
+      "equipmentItems":[{"equipmentId":"eq-griddle","quantity":1,"required":true,"removable":true,"categoryId":"cat-cooking"},{"equipmentId":"eq-four-burner-range","quantity":1,"required":false,"removable":true,"categoryId":"cat-cooking"},{"equipmentId":"eq-sandwich-prep-table","quantity":1,"required":true,"removable":true,"categoryId":"cat-preparation"},{"equipmentId":"eq-upright-refrigerator","quantity":1,"required":false,"removable":true,"categoryId":"cat-refrigeration"}],
+      "additionalFeatures":[],"defaultNotes":"Template starting point; verify menu and layout.","pricingMetadata":{"estimateOnly":true},"warnings":["Technical systems are not automatically included; review them separately."],"source":"miami-profile","updatedAt":"2026-07-27"
+    },
+    {
+      "schemaVersion":1,"templateVersion":1,"templateId":"pizza","profileId":"miami-trailer","name":"Pizza","shortDescription":"Draft concept pending an approved pizza oven catalog item.","businessConcept":"pizza","active":false,"sortOrder":30,"tags":["pizza","draft"],"recommendedTrailerIds":["trailer-16-ft","trailer-20-ft"],"defaultTrailerId":"trailer-16-ft","minimumTrailerSize":16,"maximumWorkers":3,
+      "equipmentItems":[{"equipmentId":"eq-sandwich-prep-table","quantity":1,"required":true,"removable":true,"categoryId":"cat-preparation"},{"equipmentId":"eq-upright-refrigerator","quantity":1,"required":false,"removable":true,"categoryId":"cat-refrigeration"}],
+      "additionalFeatures":[],"defaultNotes":"Incomplete: approved pizza oven is not present in the catalog.","pricingMetadata":{"estimateOnly":true,"incomplete":true},"warnings":["Inactive until an approved oven exists."],"source":"miami-profile","updatedAt":"2026-07-27"
+    },
+    {
+      "schemaVersion":1,"templateVersion":1,"templateId":"coffee","profileId":"miami-trailer","name":"Coffee","shortDescription":"Draft concept pending approved coffee equipment.","businessConcept":"coffee","active":false,"sortOrder":40,"tags":["coffee","beverages","draft"],"recommendedTrailerIds":["trailer-10-ft","trailer-12-ft"],"defaultTrailerId":"trailer-12-ft","minimumTrailerSize":10,"maximumWorkers":2,
+      "equipmentItems":[{"equipmentId":"eq-worktop-refrigerator","quantity":1,"required":false,"removable":true,"categoryId":"cat-refrigeration"},{"equipmentId":"eq-serving-window","quantity":1,"required":true,"removable":true,"categoryId":"cat-exterior"}],
+      "additionalFeatures":[],"defaultNotes":"Incomplete: espresso and beverage equipment are not present in the catalog.","pricingMetadata":{"estimateOnly":true,"incomplete":true},"warnings":["Inactive until approved coffee equipment exists."],"source":"miami-profile","updatedAt":"2026-07-27"
+    },
+    {
+      "schemaVersion":1,"templateVersion":1,"templateId":"wings","profileId":"miami-trailer","name":"Wings","shortDescription":"Fryer-forward wings and cold-storage starting configuration.","businessConcept":"wings","active":true,"sortOrder":50,"tags":["wings","fried","fryer"],"recommendedTrailerIds":["trailer-14-ft","trailer-16-ft","trailer-20-ft"],"defaultTrailerId":"trailer-16-ft","minimumTrailerSize":14,"maximumWorkers":3,
+      "equipmentItems":[{"equipmentId":"eq-fryer","quantity":2,"required":true,"removable":true,"categoryId":"cat-cooking"},{"equipmentId":"eq-worktop-refrigerator","quantity":1,"required":false,"removable":true,"categoryId":"cat-refrigeration"},{"equipmentId":"eq-upright-freezer","quantity":1,"required":false,"removable":true,"categoryId":"cat-refrigeration"}],
+      "additionalFeatures":[],"defaultNotes":"Template starting point; confirm fryer capacity.","pricingMetadata":{"estimateOnly":true},"warnings":["Technical systems are not automatically included; review them separately."],"source":"miami-profile","updatedAt":"2026-07-27"
+    },
+    {
+      "schemaVersion":1,"templateVersion":1,"templateId":"seafood","profileId":"miami-trailer","name":"Seafood","shortDescription":"Draft concept pending approved seafood-specific equipment.","businessConcept":"seafood","active":false,"sortOrder":60,"tags":["seafood","draft"],"recommendedTrailerIds":["trailer-16-ft","trailer-20-ft"],"defaultTrailerId":"trailer-20-ft","minimumTrailerSize":16,"maximumWorkers":4,
+      "equipmentItems":[{"equipmentId":"eq-fryer","quantity":1,"required":false,"removable":true,"categoryId":"cat-cooking"},{"equipmentId":"eq-upright-refrigerator","quantity":1,"required":true,"removable":true,"categoryId":"cat-refrigeration"},{"equipmentId":"eq-upright-freezer","quantity":1,"required":false,"removable":true,"categoryId":"cat-refrigeration"}],
+      "additionalFeatures":[],"defaultNotes":"Incomplete: validate menu-specific seafood equipment.","pricingMetadata":{"estimateOnly":true,"incomplete":true},"warnings":["Inactive pending catalog confirmation."],"source":"miami-profile","updatedAt":"2026-07-27"
+    },
+    {
+      "schemaVersion":1,"templateVersion":1,"templateId":"ice-cream","profileId":"miami-trailer","name":"Ice Cream","shortDescription":"Cold-storage starting configuration for packaged ice cream service.","businessConcept":"ice-cream","active":true,"sortOrder":70,"tags":["ice cream","dessert","cold storage"],"recommendedTrailerIds":["trailer-10-ft","trailer-12-ft","trailer-14-ft"],"defaultTrailerId":"trailer-12-ft","minimumTrailerSize":10,"maximumWorkers":2,
+      "equipmentItems":[{"equipmentId":"eq-upright-freezer","quantity":1,"required":true,"removable":true,"categoryId":"cat-refrigeration"},{"equipmentId":"eq-worktop-refrigerator","quantity":1,"required":false,"removable":true,"categoryId":"cat-refrigeration"},{"equipmentId":"eq-serving-window","quantity":1,"required":true,"removable":true,"categoryId":"cat-exterior"},{"equipmentId":"eq-air-conditioner","quantity":1,"required":false,"removable":true,"categoryId":"cat-electrical"}],
+      "additionalFeatures":[],"defaultNotes":"For packaged-product service; confirm any production equipment separately.","pricingMetadata":{"estimateOnly":true},"warnings":["Confirm the intended ice cream service model."],"source":"miami-profile","updatedAt":"2026-07-27"
+    }
+  ]
+}

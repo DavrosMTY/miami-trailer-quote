@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "templateVersion": 1,
+  "templateId": "seafood",
+  "profileId": "miami-trailer",
+  "name": "Seafood",
+  "shortDescription": "Draft concept pending approved seafood-specific equipment.",
+  "businessConcept": "seafood",
+  "active": false,
+  "sortOrder": 60,
+  "tags": [
+    "seafood",
+    "draft"
+  ],
+  "recommendedTrailerIds": [
+    "trailer-16-ft",
+    "trailer-20-ft"
+  ],
+  "defaultTrailerId": "trailer-20-ft",
+  "minimumTrailerSize": 16,
+  "maximumWorkers": 4,
+  "equipmentItems": [
+    {
+      "equipmentId": "eq-fryer",
+      "quantity": 1,
+      "required": false,
+      "removable": true,
+      "categoryId": "cat-cooking"
+    },
+    {
+      "equipmentId": "eq-upright-refrigerator",
+      "quantity": 1,
+      "required": true,
+      "removable": true,
+      "categoryId": "cat-refrigeration"
+    },
+    {
+      "equipmentId": "eq-upright-freezer",
+      "quantity": 1,
+      "required": false,
+      "removable": true,
+      "categoryId": "cat-refrigeration"
+    }
+  ],
+  "additionalFeatures": [],
+  "defaultNotes": "Incomplete: validate menu-specific seafood equipment.",
+  "pricingMetadata": {
+    "estimateOnly": true,
+    "incomplete": true
+  },
+  "warnings": [
+    "Inactive pending catalog confirmation."
+  ],
+  "source": "miami-profile",
+  "updatedAt": "2026-07-27"
+}

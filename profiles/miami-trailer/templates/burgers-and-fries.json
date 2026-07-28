@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "templateVersion": 1,
+  "templateId": "burgers-and-fries",
+  "profileId": "miami-trailer",
+  "name": "Burgers & Fries",
+  "shortDescription": "A practical griddle-and-fryer starting configuration.",
+  "businessConcept": "burgers-and-fries",
+  "active": true,
+  "sortOrder": 10,
+  "tags": [
+    "burgers",
+    "fries",
+    "griddle"
+  ],
+  "recommendedTrailerIds": [
+    "trailer-14-ft",
+    "trailer-16-ft"
+  ],
+  "defaultTrailerId": "trailer-16-ft",
+  "minimumTrailerSize": 14,
+  "maximumWorkers": 3,
+  "equipmentItems": [
+    {
+      "equipmentId": "eq-griddle",
+      "quantity": 1,
+      "required": true,
+      "removable": true,
+      "reason": "Primary burger cooking surface",
+      "categoryId": "cat-cooking"
+    },
+    {
+      "equipmentId": "eq-fryer",
+      "quantity": 1,
+      "required": true,
+      "removable": true,
+      "reason": "Fries and fried sides",
+      "categoryId": "cat-cooking"
+    },
+    {
+      "equipmentId": "eq-sandwich-prep-table",
+      "quantity": 1,
+      "required": false,
+      "removable": true,
+      "categoryId": "cat-preparation"
+    },
+    {
+      "equipmentId": "eq-worktop-refrigerator",
+      "quantity": 1,
+      "required": false,
+      "removable": true,
+      "categoryId": "cat-refrigeration"
+    }
+  ],
+  "additionalFeatures": [],
+  "defaultNotes": "Template starting point; verify layout and local compliance.",
+  "pricingMetadata": {
+    "estimateOnly": true
+  },
+  "warnings": [
+    "Technical systems are not automatically included; review them separately."
+  ],
+  "source": "miami-profile",
+  "updatedAt": "2026-07-27"
+}
