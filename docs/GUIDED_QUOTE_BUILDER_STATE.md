@@ -1,5 +1,7 @@
 # Guided Quote Builder State
 
+`pricing` stores integer-cent breakdown fields, adjustment mode/value/reason, currency, and calculation version. Formatted money is presentation only.
+
 `guidedQuoteState` is owned by `guided-quote-builder.js`. It contains quote identity, status, current/completed steps, customer, trailer, equipment, pricing, notes, warnings, dirty/save state, timestamps, schema version and source profile.
 
 The controlled API is `createGuidedQuote`, `loadGuidedQuote`, `updateGuidedQuoteSection`, `goToGuidedStep`, `saveGuidedDraft`, `resumeGuidedDraft`, `cancelGuidedQuote` and `getGuidedQuoteSummary`.

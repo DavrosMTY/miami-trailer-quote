@@ -1,5 +1,7 @@
 # White-label production readiness
 
+Guided Pricing and Review are available in Local Edition with SQLite. Commercial data and provisional terms still require client approval; Team Cloud is deferred.
+
 ## Status: READY_WITH_WARNINGS
 
 The repository-level phase 4G checks pass without a known static blocker. The status is not

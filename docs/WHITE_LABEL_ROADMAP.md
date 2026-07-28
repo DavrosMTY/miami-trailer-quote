@@ -1,5 +1,7 @@
 # White-label roadmap
 
+Phase 5A basic is complete. Reusable concept templates and technical automation are Phase 5B. Team Cloud remains deferred.
+
 Phase 4E supplies profile-driven quote models, printable HTML/PDF presentation, document isolation and Windows Print to PDF validation. Native unattended PDF export, signing and final legally approved terms remain future work.
 
 Phase 4D supplies isolated identifiers, executables, installers, AppData, SQLite, backup/recovery and outputs. Updater, licensing, signing and a real second client remain future work.

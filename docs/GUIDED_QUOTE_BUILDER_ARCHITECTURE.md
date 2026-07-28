@@ -1,5 +1,7 @@
 # Guided Quote Builder Architecture
 
+Pricing uses the shared calculation engine and active-profile services. Review projects saved snapshots and warnings without creating a second quote or document system.
+
 The Guided Quote Builder is a core, profile-configured workflow. Miami supplies identity, catalog, pricing, rules and the `quoteBuilder` configuration; the UI contains no Miami-only catalog decisions.
 
 Bootstrap order is DOM, active profile, branding/catalog, SQLite, domain services, navigation, Guided Builder, application. `window.__APP_BOOT_STATUS__.guidedQuoteBuilder` becomes `ready`; initialization failures use the normal visible fatal-startup path.

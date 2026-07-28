@@ -1,5 +1,7 @@
 # Miami Food Trailer Quote
 
+Phase 5A basic is complete: Customer, Trailer, Equipment, Pricing, Review, Draft persistence, and printable preview. Templates and technical automation belong to Phase 5B. Local Edition continues with SQLite; Team Cloud remains deferred.
+
 Quote documents are profile-driven through `documents/`: branding, visible sections, print theme, terms and safe filename patterns are resolved into a snapshot-based model. See `docs/WHITE_LABEL_DOCUMENTS.md` and run `npm.cmd run documents:samples` or `npm.cmd run test:documents`.
 
 Catalog, pricing and commercial rules are profile-driven through `catalog/`, `pricing/` and `rules/`. See `docs/WHITE_LABEL_CATALOG.md`, `docs/PROFILE_PRICING.md` and `docs/PROFILE_BUSINESS_RULES.md`.
