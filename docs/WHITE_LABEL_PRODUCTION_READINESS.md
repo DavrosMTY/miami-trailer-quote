@@ -33,3 +33,6 @@ The installed certification gate rejects repository release/dist executables, mi
 ## Technical Capacity final certification
 
 The production profile contains no QA capacity package. Release acceptance requires historical and removal dialogs, persisted decisions, previous snapshots, Ready behavior, real process restart evidence, zero console/unhandled/CSP/resource failures, UTF-8 checks, installer hash, and the existing audit pipeline.
+# Guardia de fixtures QA
+
+Una release production y `profile:validate` rechazan `TECHNICAL_CAPACITY_QA_FIXTURE` o `QA_TEST_ONLY_MODE`. La fixture manual vive en SQLite, ligada a Session ID, y nunca en `profiles/miami-trailer`.

@@ -9,6 +9,12 @@ export const core = require('./profile-core');
 export const ROOT = core.ROOT;
 export const RELEASES = path.join(ROOT, 'dist', 'releases');
 export const CHANNELS = ['development', 'qa', 'production'];
+export function rejectProductionTestModes(options, env = process.env) {
+  if (options.channel === 'production' && (env.TECHNICAL_CAPACITY_QA_FIXTURE || env.QA_TEST_ONLY_MODE)) {
+    throw new Error('production rejects active QA fixtures and test-only modes');
+  }
+  return true;
+}
 export const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 
 export function parseArgs(argv) {
@@ -30,6 +36,7 @@ export function parseArgs(argv) {
 }
 
 export function validateOptions(o) {
+  rejectProductionTestModes(o);
   if (!o.profile) throw new Error('--profile is required');
   if (path.isAbsolute(o.profile)||o.profile.includes('/')||o.profile.includes('\\')||o.profile.includes('..')||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.profile)) throw new Error('profile must be a safe profile id');
   if (!SEMVER.test(o.version||'')) throw new Error('--version must be valid SemVer');

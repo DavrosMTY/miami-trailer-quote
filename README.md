@@ -569,3 +569,6 @@ Equipment now supports profile categories, debounced local search, Add/Remove, s
 ### Technical Capacity installed QA
 
 Use `npm.cmd run app:smoke:technical-capacity:installed:diagnose` to inspect the expected `0.3.0-qa.6` NSIS artifact and installed application without changing QA data. `npm.cmd run app:smoke:technical-capacity:installed` is strict: it never substitutes `target/release`, `dist`, dev, or a manually opened WebView.
+# Technical Capacity manual QA
+
+Para certificar la aplicación instalada `0.3.0-qa.6`, empiece con `npm.cmd run qa:capacity:manual:prepare` y siga `docs/TECHNICAL_CAPACITY_MANUAL_CERTIFICATION.md`. No ejecute este flujo sobre production.

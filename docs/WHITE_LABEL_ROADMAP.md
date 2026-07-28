@@ -48,3 +48,6 @@ Customer search/new-customer capture, advisory duplicate detection, profile-driv
 
 Profile category browsing, equipment search, safe selection/quantities, selected-item review, snapshots, profile-scoped Favorites and Recent are implemented. Templates and automatic technical systems remain deferred.
 Technical Capacity 5B.2B final certification covers consent-gated historical recalculation and package removal. QA fixtures remain synthetic and test-only. Team Cloud, users, server, updater, licensing, and incomplete Miami packages remain out of scope.
+# Fase 5B.2B
+
+La certificación instalada de Technical Capacity dispone de flujo manual reproducible. Su estado continúa condicionado a evidencia real del operador; la implementación por sí sola no constituye PASS.

@@ -55,3 +55,4 @@ updates/staging/
 Thumbs.db
 .vscode/
 .idea/
+dist/releases/*/*/*/manual-certification/

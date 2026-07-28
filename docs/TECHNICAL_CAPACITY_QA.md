@@ -18,3 +18,6 @@ The test fixture remains test-only JavaScript state in `tests/technical-capacity
 ## Final UI certification
 
 QA fixtures remain test-only and never alter the Miami profile or packaged catalog. The UI suite covers Historical Cancel, Keep Historical restore, Recalculate preview/apply, previous snapshot, Remove Cancel, Keep Package restore, Review Later restore, Remove Package, pricing delta, equipment preservation, Ready updates, and manipulated identifiers. Installed evidence must contain an exited initial PID, a different new PID, the same draft ID and quote number, and restored decisions; a WebView reload is not accepted as process evidence.
+# Certificación instalada manual
+
+El cierre instalado de Technical Capacity se ejecuta con [TECHNICAL_CAPACITY_MANUAL_CERTIFICATION.md](TECHNICAL_CAPACITY_MANUAL_CERTIFICATION.md). Los smokes automáticos no sustituyen clics, cierre físico, PID nuevo ni restauración observada.

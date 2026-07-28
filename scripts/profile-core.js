@@ -43,6 +43,7 @@ function scanSecrets(value, current = 'profile') {
   return Object.entries(value).flatMap(([key, child]) => (SECRET_KEYS.test(key) ? [`${current}.${key}`] : []).concat(scanSecrets(child, `${current}.${key}`)));
 }
 function validateProfile(p) {
+  if (process.env.TECHNICAL_CAPACITY_QA_FIXTURE || process.env.QA_TEST_ONLY_MODE) throw new Error('profile validation rejects active QA fixtures and test-only modes');
   safeObject(p, 'profile');
   const errors = [];
   const required = ['schemaVersion','profileId','companyId','companyName','productName','shortName','appIdentifier','executableName','bundleName','installerName','installerFilename','appDataSubdirectory','databaseFilename','backupsSubdirectory','recoverySubdirectory','logsSubdirectory','updateChannelPlaceholder','quotePrefix','defaultLocale','supportedLocales','currency','timezone','country','brandingConfig','businessRulesConfig','featuresConfig','contactConfig','assetsDirectory','documentsConfig'];

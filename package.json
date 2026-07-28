@@ -128,11 +128,20 @@
     "app:smoke:technical-rules:dev": "node scripts/guided-smoke.js --dev --customer-trailer --equipment --pricing-review --technical-rules",
     "app:smoke:technical-rules:release": "node scripts/guided-smoke.js --release --customer-trailer --equipment --pricing-review --technical-rules",
     "app:smoke:technical-rules:installed": "node scripts/guided-smoke.js --installed --customer-trailer --equipment --pricing-review --technical-rules",
-    "test:technical-capacity": "node tests/technical-capacity.tests.js",
+    "test:technical-capacity": "node tests/technical-capacity.tests.js && node tests/technical-capacity-manual.tests.js",
     "app:smoke:technical-capacity:dev": "node scripts/guided-smoke.js --dev --customer-trailer --equipment --pricing-review --technical-rules --technical-capacity",
     "app:smoke:technical-capacity:release": "node scripts/guided-smoke.js --release --customer-trailer --equipment --pricing-review --technical-rules --technical-capacity",
     "app:smoke:technical-capacity:installed": "node scripts/guided-smoke.js --installed --customer-trailer --equipment --pricing-review --technical-rules --technical-capacity",
     "app:smoke:technical-capacity:installed:diagnose": "node scripts/technical-capacity-installed.js"
+    ,"qa:capacity:manual:prepare": "node scripts/technical-capacity-manual.js prepare"
+    ,"qa:capacity:manual:status": "node scripts/technical-capacity-manual.js status"
+    ,"qa:capacity:manual:capture-before": "node scripts/technical-capacity-manual.js capture-before"
+    ,"qa:capacity:manual:verify-process-closed": "node scripts/technical-capacity-manual.js verify-process-closed"
+    ,"qa:capacity:manual:capture-after": "node scripts/technical-capacity-manual.js capture-after"
+    ,"qa:capacity:manual:result": "node scripts/technical-capacity-manual.js result"
+    ,"qa:capacity:manual:validate": "node scripts/technical-capacity-manual.js validate"
+    ,"qa:capacity:manual:report": "node scripts/technical-capacity-manual.js report"
+    ,"qa:capacity:manual:cleanup": "node scripts/technical-capacity-manual.js cleanup"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"
