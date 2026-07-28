@@ -566,3 +566,6 @@ See `docs/GUIDED_QUOTE_BUILDER_ARCHITECTURE.md` and `docs/GUIDED_QUOTE_BUILDER_Q
 Customer now supports Existing/New workflows, search, recent records, duplicate warnings and compact optional details. Trailer selection is generated from the active profile, priced through the pricing service and can show deterministic concept/team-size recommendations.
 
 Equipment now supports profile categories, debounced local search, Add/Remove, safe quantities, selected-item subtotals, technical detail disclosure, profile-scoped Favorites and ten Recent selections.
+### Technical Capacity installed QA
+
+Use `npm.cmd run app:smoke:technical-capacity:installed:diagnose` to inspect the expected `0.3.0-qa.6` NSIS artifact and installed application without changing QA data. `npm.cmd run app:smoke:technical-capacity:installed` is strict: it never substitutes `target/release`, `dist`, dev, or a manually opened WebView.
