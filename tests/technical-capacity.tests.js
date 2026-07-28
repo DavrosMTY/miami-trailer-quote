@@ -2,6 +2,7 @@
 const assert=require('assert'),core=require('../scripts/profile-core.js');
 global.window=global;global.appProfile=core.resolveProfile('miami-trailer');require('../www/services/catalog/profile-catalog-service.js');
 const service=require('../www/services/technical-capacity/profile-technical-capacity-service.js');
+const installed=require('../scripts/technical-capacity-installed.js');
 let checks=0;const test=(name,fn)=>{fn();checks++;console.log(`PASS ${name}`)};
 const item=(id,technical,quantity=1)=>({equipmentId:id,quantity,snapshot:{id,technical}});
 const quote=(entries,trailer={})=>({sourceProfileId:'miami-trailer',trailer:{trailerId:'trailer-14-ft',snapshot:{technical:trailer}},equipment:{items:entries}});
@@ -51,4 +52,8 @@ test('Remove applies trusted package price delta and keeps quote identity',()=>w
 test('package decisions reject manipulated IDs and cross-profile quotes',()=>{const q=qaQuote();q.technicalCapacity.selectedPackages=[{packageId:'safe',domain:'electrical'}];assert.throws(()=>service.decidePackageRemoval(q,'__proto__','keep'),/Invalid/);assert.throws(()=>service.removeCapacityPackage({...q,sourceProfileId:'other'},'safe'),/another profile/)});
 test('metadata differences identify affected domain',()=>{const current={catalogVersion:'2',capacityRulesVersion:'2',electrical:{sourceVersions:['2']},gas:{sourceVersions:[]},ventilation:{sourceVersions:[]},space:{sourceVersions:[]},weight:{sourceVersions:[]},plumbing:{sourceVersions:[]}},historical={...current,catalogVersion:'1',capacityRulesVersion:'1',electrical:{sourceVersions:['1']}};const changes=service.detectMetadataChanges(historical,current);assert.ok(changes.some(x=>x.message==='Electrical metadata changed'));assert.ok(changes.some(x=>x.message==='Trailer capacity data changed'))});
 test('QA fixture never mutates Miami production catalog',()=>assert.equal(global.appProfile.technicalCapacity.packages.electrical.length,0));
+test('launch mode resolution is strict',()=>{assert.equal(installed.resolveLaunchMode(['--dev']),'dev');assert.equal(installed.resolveLaunchMode(['--release']),'release');assert.equal(installed.resolveLaunchMode(['--installed']),'installed');assert.throws(()=>installed.resolveLaunchMode([]),/Exactly one/);assert.throws(()=>installed.resolveLaunchMode(['--release','--installed']),/Exactly one/)});
+test('installed candidates do not fall back to release',()=>{const candidates=installed.installedCandidates({LOCALAPPDATA:'C:\\Users\\qa\\AppData\\Local'});assert.ok(candidates.length);assert.equal(candidates.some(x=>/target[\\/]release/i.test(x)),false)});
+test('installed path rejects release and dist artifacts',()=>{const root='C:\\repo';assert.equal(installed.forbiddenInstalledPath('C:\\repo\\src-tauri\\target\\release\\miami-trailer-quote.exe',root),true);assert.equal(installed.forbiddenInstalledPath('C:\\repo\\dist\\app.exe',root),true);assert.equal(installed.forbiddenInstalledPath('C:\\Users\\qa\\AppData\\Local\\Miami Food Trailer Quote\\miami-trailer-quote.exe',root),false)});
+test('missing installed executable fails instead of falling back',()=>assert.throws(()=>installed.resolveInstalledApplication({repoRoot:'C:\\repo',env:{LOCALAPPDATA:'C:\\definitely-missing'}}),/not found/));
 console.log(`Technical capacity checks: ${checks}`);
