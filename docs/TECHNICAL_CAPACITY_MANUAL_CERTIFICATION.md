@@ -1,5 +1,7 @@
 # Technical Capacity: certificación manual instalada
 
+> Release 0.3.0-qa.8 restores **New Quote** while the QA runtime banner is active. Confirm the banner does not overlap the topbar, close **View QA Status**, and verify focus returns to its opener before creating the QA Draft. The focal installed smoke does not complete this manual certification.
+
 Esta guía certifica exclusivamente `miami-trailer` `0.3.0-qa.6`, canal `qa`. No certifica `npm dev`, `target/release` ni ejecutables de `dist`. No continúe ante una diferencia: anote `FAIL`, describa lo observado y conserve la captura.
 
 ## Preparación

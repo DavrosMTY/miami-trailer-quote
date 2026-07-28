@@ -1,5 +1,9 @@
 # White-label production readiness
 
+## QA runtime isolation
+
+The 0.3.0-qa.8 certification runtime remains limited to the `miami-trailer` QA channel and an authorized, expiring fixture. Its banner is non-blocking outside its status control, its dialog leaves no body lock or backdrop after close, and session metadata is attached only to Drafts created under that session. No QA fixture or global quote restriction is introduced into production profiles.
+
 Technical recommendations remain advisory; onboarding must validate active rules and targets and must not claim guaranteed inspection compliance.
 
 Guided templates require dev, release, and installed UI smoke, a real installed-process restart, physical installer identity validation, and SHA-256 evidence.

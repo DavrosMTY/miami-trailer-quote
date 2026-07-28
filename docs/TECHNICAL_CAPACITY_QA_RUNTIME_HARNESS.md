@@ -1,5 +1,11 @@
 # Technical Capacity QA runtime harness
 
+## QA 0.3.0-qa.8 interaction fix
+
+The certification banner previously shared `position: sticky; top: 0` with the application topbar while using a higher stacking level. It covered the upper topbar hit area and intercepted the real **New Quote** click. The runtime now publishes the measured banner height through `--qa-runtime-banner-height`, offsets the topbar, and disables banner pointer events except on **View QA Status**. Closing the native dialog removes its backdrop and restores focus; disabling the runtime removes its dialog, banner, and offset.
+
+New Drafts created while an authorized fixture is active persist `qaCertification: true` and the exact `qaSessionId`. Draft creation, editing, continuation, navigation, and saving remain available. Run `npm.cmd run app:smoke:capacity-qa-new-quote:installed` for the installed coordinate-click check and session-scoped cleanup. This is support evidence, not completion of manual certification.
+
 The installed manual-certification workflow previously wrote `qa_technical_capacity_manual_fixture` to the `app_metadata` SQLite table, but only the Node certification scripts read it. The installed WebView therefore had no runtime path that could consume the authorization or expose the synthetic historical and removal scenarios.
 
 The harness is compiled for the `qa` build channel and reads the marker only through the active SQLite provider. The closed schema requires version 1, fixture type `technical-capacity-manual-certification`, a safe Session ID, profile `miami-trailer`, the exact release version, `active: true`, creation and expiration timestamps no more than eight hours apart, and only the two allowlisted scenario IDs. SQLite contains no executable content, paths, SQL, catalog records, or prices.

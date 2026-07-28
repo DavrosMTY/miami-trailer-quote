@@ -1,5 +1,7 @@
 # Miami Food Trailer Quote
 
+QA release `0.3.0-qa.8` fixes the Technical Capacity runtime banner overlapping the sticky topbar. Use `npm.cmd run app:smoke:capacity-qa-new-quote:installed` to verify a real installed-app New Quote click, linked QA Draft creation, modal cleanup, navigation recovery, and session-only cleanup. This focal smoke is not a PASS for the complete manual certification.
+
 Profile-driven Technical Systems recommendations are advisory company configuration; they do not guarantee inspection approval. See `docs/TECHNICAL_RULES_ARCHITECTURE.md`.
 
 Technical Capacity now presents six commercial planning domains, readable details, explicit Preview/Apply/Keep Current/Review Later/Remove decisions, history snapshots and Ready integration. Miami intentionally shows `No compatible package available` until a complete, active, priced package exists; QA-only fixtures validate Apply without changing production catalog data.
