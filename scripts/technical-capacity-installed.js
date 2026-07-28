@@ -68,7 +68,7 @@ function resolveInstalledApplication({ repoRoot, env = process.env, expectedVers
 }
 
 function findQaInstaller(repoRoot, version = EXPECTED.version) {
-  const releaseRoot = path.join(repoRoot, 'dist', 'releases', EXPECTED.profileId, version);
+  const releaseRoot = path.join(repoRoot, 'dist', 'releases', EXPECTED.profileId, version, 'qa');
   const inventoryPath = path.join(releaseRoot, 'artifact-inventory.json');
   assert.ok(fs.existsSync(inventoryPath), `Release inventory not found: ${inventoryPath}`);
   const inventory = JSON.parse(fs.readFileSync(inventoryPath, 'utf8'));
