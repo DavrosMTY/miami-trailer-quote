@@ -8,6 +8,7 @@ const repoRoot = path.resolve(__dirname, '..');
 const mode = process.argv.includes('--dev') ? 'dev' : 'release';
 const installedMode = process.argv.includes('--installed');
 const guidedMode = process.argv.includes('--guided');
+const customerTrailerMode = process.argv.includes('--customer-trailer');
 const port = Number(process.env.TAURI_CDP_PORT || (mode === 'dev' ? 9333 : 9334));
 const exeArgIndex = process.argv.indexOf('--exe');
 const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
@@ -314,13 +315,51 @@ async function main() {
       window.__guidedCspViolations = [];
       window.addEventListener('unhandledrejection', event => window.__guidedUnhandledRejections.push(String(event.reason)));
       document.addEventListener('securitypolicyviolation', event => window.__guidedCspViolations.push(event.violatedDirective));
+      const customerTrailerMode = ${customerTrailerMode ? 'true' : 'false'};
+      let seededCustomer = null;
+      if (customerTrailerMode) {
+        const staleQuotes = await window.quoteService.list({});
+        for (const quote of staleQuotes.filter(item => /^(Guided QA |Existing Guided QA)/.test(item.customer?.firstName || ''))) await window.quoteService.delete(quote.id);
+        const staleCustomers = await window.customerService.list({});
+        for (const customer of staleCustomers.filter(item => /^(Guided QA |Existing Guided QA)/.test(item.firstName || ''))) await window.activePersistenceProvider.getProvider().customers.deleteCustomer(customer.id);
+        const seeded = await window.customerService.save({firstName:'Existing Guided QA',businessName:'Existing QA Business',phone:'3055550199',email:'existing-guided-qa@example.com'});
+        seededCustomer = seeded.customer;
+      }
       await window.navigateApp('quote');
       const host = document.getElementById('guidedQuoteBuilder');
+      let existingSelected = false;
+      if (customerTrailerMode) {
+        document.querySelector('[data-customer-mode="existing"]').click();
+        const search = document.getElementById('guidedCustomerSearch');
+        search.value = 'Existing Guided QA';
+        search.dispatchEvent(new Event('input', { bubbles:true }));
+        await new Promise(resolve => setTimeout(resolve, 700));
+        document.querySelector('#guidedCustomerResults [data-customer-id]')?.click();
+        await new Promise(resolve => setTimeout(resolve, 200));
+        existingSelected = window.guidedQuoteBuilder.getState().customer.customerId === seededCustomer.id;
+        document.querySelector('[data-customer-mode="new"]').click();
+      }
       const customer = document.getElementById('guidedCustomerName');
       customer.value = 'Guided QA ' + Date.now();
       customer.dispatchEvent(new Event('input', { bubbles:true }));
+      if (customerTrailerMode) {
+        const business = document.getElementById('guidedBusinessName');
+        business.value = 'Guided QA Business';
+        business.dispatchEvent(new Event('input', { bubbles:true }));
+      }
       document.getElementById('guidedContinue').click();
+      let recommendationVisible = false;
+      if (customerTrailerMode) {
+        const concept = document.getElementById('guidedBusinessConcept');
+        concept.value = concept.options[1]?.value || '';
+        concept.dispatchEvent(new Event('change', { bubbles:true }));
+        const team = document.getElementById('guidedTeamSize');
+        team.value = '2';
+        team.dispatchEvent(new Event('input', { bubbles:true }));
+        recommendationVisible = !document.getElementById('guidedRecommendation').hidden;
+      }
       document.querySelector('[data-trailer-id]')?.click();
+      const trailerPrice = document.getElementById('guidedSummaryBase').textContent;
       document.getElementById('guidedContinue').click();
       const equipment = document.querySelector('[data-equipment-id]');
       equipment.checked = true;
@@ -339,6 +378,13 @@ async function main() {
         saveStatus: before.saveStatus,
         pricingText,
         builderMode: (await window.quoteService.getById(before.quoteId))?.metadata?.builderMode,
+        customerId: before.customer.customerId,
+        customerName: before.customer.snapshot.firstName,
+        trailerId: before.trailer.trailerId,
+        trailerPrice,
+        existingSelected,
+        recommendationVisible,
+        seededCustomerId: seededCustomer?.id || null,
         inlineHandlers: host.querySelectorAll('[onclick],[onchange],[onsubmit],[oninput]').length,
         provider: window.activePersistenceProvider.getProvider()?.type,
         consoleErrors: [],
@@ -355,6 +401,13 @@ async function main() {
       assert.strictEqual(guidedResult.provider, 'sqlite', 'guided draft should use SQLite');
       assert.strictEqual(guidedResult.inlineHandlers, 0, 'guided controls should have no inline handlers');
       assert.match(guidedResult.pricingText, /Total/, 'pricing step should display a total');
+      if (customerTrailerMode) {
+        assert.strictEqual(guidedResult.existingSelected, true, 'existing customer should be found and selected through UI');
+        assert.strictEqual(guidedResult.recommendationVisible, true, 'profile recommendation should be visible');
+        assert.ok(guidedResult.customerId, 'new customer should persist one customer ID');
+        assert.ok(guidedResult.trailerId, 'trailer selection should persist');
+        assert.match(guidedResult.trailerPrice, /\$/, 'base price should be shown');
+      }
     }
 
     const documentResult = process.env.SMOKE_DOCUMENTS === '1' ? await evaluate(cdp, `(async () => {
@@ -412,15 +465,21 @@ async function main() {
       await new Promise(resolve => setTimeout(resolve, 900));
       const advancedOpened = !document.getElementById('guidedQuoteBuilder').classList.contains('is-open');
       const quote = await window.quoteService.getById('${guidedResult.quoteId}');
+      const compatible = {customerId:quote?.customer?.id||quote?.customerId||null,customerName:quote?.customer?.firstName||'',trailerId:quote?.trailerConfiguration?.id||null,basePrice:quote?.trailerConfiguration?.basePrice||0};
       const deleted = await window.quoteService.delete('${guidedResult.quoteId}');
       const customerDeleted = quote?.customer?.id ? await window.activePersistenceProvider.getProvider().customers.deleteCustomer(quote.customer.id) : {ok:true};
-      return {continuePresent:Boolean(continueButton),quoteNumber:resumed.quoteNumber,currentStep:resumed.currentStep,advancedOpened,deleted:deleted.ok,customerDeleted:customerDeleted.ok,unhandledRejections:window.__guidedUnhandledRejections||[],cspViolations:window.__guidedCspViolations||[]};
+      const seededDeleted = '${guidedResult.seededCustomerId || ''}' ? await window.activePersistenceProvider.getProvider().customers.deleteCustomer('${guidedResult.seededCustomerId || ''}') : {ok:true};
+      return {continuePresent:Boolean(continueButton),quoteNumber:resumed.quoteNumber,currentStep:resumed.currentStep,resumedCustomerId:resumed.customer.customerId,resumedTrailerId:resumed.trailer.trailerId,advancedOpened,compatible,deleted:deleted.ok,customerDeleted:customerDeleted.ok,seededDeleted:seededDeleted.ok,unhandledRejections:window.__guidedUnhandledRejections||[],cspViolations:window.__guidedCspViolations||[]};
     })()`) : null;
     if (guidedReloadResult) {
       assert.strictEqual(guidedReloadResult.continuePresent, true, 'quote list should show Continue');
       assert.strictEqual(guidedReloadResult.quoteNumber, guidedResult.quoteNumber, 'resume should keep the quote number');
       assert.strictEqual(guidedReloadResult.currentStep, 'review', 'resume should restore the previous step');
       assert.strictEqual(guidedReloadResult.advancedOpened, true, 'Advanced Builder fallback should open');
+      assert.strictEqual(guidedReloadResult.resumedCustomerId, guidedResult.customerId, 'customer ID should restore');
+      assert.strictEqual(guidedReloadResult.resumedTrailerId, guidedResult.trailerId, 'trailer ID should restore');
+      assert.strictEqual(guidedReloadResult.compatible.customerId, guidedResult.customerId, 'Advanced-compatible quote should retain customer');
+      assert.strictEqual(guidedReloadResult.compatible.trailerId, guidedResult.trailerId, 'Advanced-compatible quote should retain trailer');
       assert.strictEqual(guidedReloadResult.deleted, true, 'guided QA quote should be cleaned up');
       assert.deepStrictEqual(guidedReloadResult.unhandledRejections, [], 'unhandled rejections should be zero');
       assert.deepStrictEqual(guidedReloadResult.cspViolations, [], 'CSP violations should be zero');
