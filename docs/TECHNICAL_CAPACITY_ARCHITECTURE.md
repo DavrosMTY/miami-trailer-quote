@@ -1,5 +1,7 @@
 # Technical Capacity Architecture
 
+Technical Capacity resolves historical quote snapshots first and current verified registry records second, then falls back to legacy metadata without changing empty-registry behavior. Source, version, confidence, missing/conflict context, and last verification date travel with results.
+
 `profileTechnicalRulesService` decides whether a system or review is needed. `profileTechnicalCapacityService` independently compares known demand with known profile capacity. The UI consumes only the service API.
 
 The analysis is deterministic, profile-isolated, limited to 500 equipment lines, and stored with its analysis, rules, catalog, source, and metadata versions. Historical analyses are retained; current metadata must not silently replace them.

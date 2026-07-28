@@ -1,5 +1,7 @@
 # Profile schema
 
+Profiles may include `technical-data/registry-index.json` with schemaVersion, profileId, dataVersion, records, sources, packageIds, and snapshots. Profile builds validate identity and embed the registry in the immutable runtime profile.
+
 Profiles may own JSON documents under `technical-rules/`; profile validation enforces isolation, bounded safe schema, cycles, and catalog references.
 
 `commercialConfig.templates` may reference one profile-confined JSON document with schema version 1, matching profile/currency, bounded items, and catalog-valid trailer/equipment references.

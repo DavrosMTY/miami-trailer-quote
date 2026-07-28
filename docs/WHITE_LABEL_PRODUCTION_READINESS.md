@@ -1,5 +1,7 @@
 # White-label production readiness
 
+Registry readiness requires reviewed sources and verified coverage. Miami currently has structural legacy coverage but zero verified records; missing capacities remain an explicit release risk, not an application error.
+
 ## QA runtime isolation
 
 The 0.3.0-qa.10 certification runtime remains limited to the `miami-trailer` QA channel and an authorized, expiring fixture. Multi-Draft diagnostics and structured technical save details remain QA-only; seller-visible errors omit SQL, paths, and stacks. Production bundles continue to exclude the harness.
