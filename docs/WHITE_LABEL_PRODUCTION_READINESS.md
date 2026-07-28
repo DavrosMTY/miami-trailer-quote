@@ -28,3 +28,6 @@ critical static control is absent; warnings prevent an unconditional `READY`.
 Phase 5A.1 adds profile-configured Guided drafts using the existing quote domain model and SQLite database. Production promotion still requires successful dev, release and installed UI smokes. Advanced Builder remains available as fallback.
 
 Technical Capacity promotion additionally requires the dedicated installed UI smoke and QA release evidence. Miami intentionally ships no invented capacity package; incomplete metadata is visible and does not become an active recommendation.
+## Technical Capacity final certification
+
+The production profile contains no QA capacity package. Release acceptance requires historical and removal dialogs, persisted decisions, previous snapshots, Ready behavior, real process restart evidence, zero console/unhandled/CSP/resource failures, UTF-8 checks, installer hash, and the existing audit pipeline.

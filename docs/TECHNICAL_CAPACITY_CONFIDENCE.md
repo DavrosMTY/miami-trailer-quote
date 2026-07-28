@@ -7,3 +7,5 @@ Statuses: `not-applicable` has no relevant equipment; `complete` has all domain 
 General missing metadata does not block Ready. Only configured mandatory review, insufficiency, or conflict can block it.
 
 `Review Later` remains pending and `Keep Current` retains any configured blocking condition. A Draft always remains saveable.
+
+Keep Historical retains the prior Ready state only while its saved blocking inputs remain valid. Recalculate and Remove recompute the displayed capacity state and may change Ready blocking. Package Review Later keeps a pending warning. Cancel never changes Ready.

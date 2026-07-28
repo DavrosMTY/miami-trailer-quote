@@ -23,3 +23,6 @@ Drafts use the existing quote format and include metadata:
 The serialized guided state is metadata inside the same quote record, allowing restoration without a new table or incompatible format. IDs, steps and profile ownership are validated before loading.
 
 `technicalCapacity` persists analysis/rules versions, last analysis, confidence, domain statuses, known/derived values, missing data, selected packages, recommendations, accepted/dismissed/pending IDs, blocking reviews, historical choice, metadata changes, decisions, and previous snapshots. Dialog-open state and filters are not persisted.
+## Technical Capacity history
+
+`technicalCapacity.historicalDecision` is `keep` or `recalculate`; `historicalDecisionVersion` suppresses the same resolved warning. `previousAnalysisSnapshots` retains the pre-recalculation or pre-removal state. Package decisions are recorded as `package-kept`, `package-review-later`, or `removed`. Cancel does not mutate state or schedule autosave.

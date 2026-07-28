@@ -45,3 +45,4 @@ Customer search/new-customer capture, advisory duplicate detection, profile-driv
 ## Phase 5A.3
 
 Profile category browsing, equipment search, safe selection/quantities, selected-item review, snapshots, profile-scoped Favorites and Recent are implemented. Templates and automatic technical systems remain deferred.
+Technical Capacity 5B.2B final certification covers consent-gated historical recalculation and package removal. QA fixtures remain synthetic and test-only. Team Cloud, users, server, updater, licensing, and incomplete Miami packages remain out of scope.
