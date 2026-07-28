@@ -29,3 +29,7 @@ The five-step Guided Builder foundation, SQLite drafts, autosave, restoration an
 ## Phase 5A.2
 
 Customer search/new-customer capture, advisory duplicate detection, profile-driven trailer cards, pricing-service resolution and deterministic basic recommendations are implemented. Advanced Equipment, templates and technical automation remain deferred.
+
+## Phase 5A.3
+
+Profile category browsing, equipment search, safe selection/quantities, selected-item review, snapshots, profile-scoped Favorites and Recent are implemented. Templates and automatic technical systems remain deferred.

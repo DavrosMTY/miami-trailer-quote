@@ -8,4 +8,6 @@ The builder is a dedicated view with Customer, Trailer, Equipment, Pricing and R
 
 Customer search, validation and selection belong to the shared core. Customer records and snapshots remain distinct through an explicit update scope. Trailer selection uses catalog snapshots while pricing is resolved independently through the active profile pricing service. Recommendations consume only profile service and capacity metadata.
 
+Equipment catalog navigation, filtering, selection and quantities belong to the core. Profile services supply categories, items and prices. Favorites and recent selections use profile-scoped SQLite settings and never become quote fields.
+
 Local Edition persists through `quoteService` and the active SQLite provider. Team Cloud, authentication, synchronization, licensing and updater work are deferred.

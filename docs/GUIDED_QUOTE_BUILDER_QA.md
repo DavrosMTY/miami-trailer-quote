@@ -4,6 +4,8 @@ Automated coverage is in `tests/guided-quote-builder.tests.js`. It checks identi
 
 Phase 5A.2 coverage is in `tests/guided-customer-trailer.tests.js`; see `GUIDED_CUSTOMER_TRAILER_QA.md`.
 
+Phase 5A.3 coverage is in `tests/guided-equipment.tests.js`; see `GUIDED_EQUIPMENT_QA.md`.
+
 UI smoke commands:
 
 - `npm.cmd run app:smoke:guided:dev`

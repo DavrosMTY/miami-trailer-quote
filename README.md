@@ -552,3 +552,5 @@ Miami Food Trailer Quote now defaults to a five-step Guided Quote Builder (Custo
 See `docs/GUIDED_QUOTE_BUILDER_ARCHITECTURE.md` and `docs/GUIDED_QUOTE_BUILDER_QA.md`.
 
 Customer now supports Existing/New workflows, search, recent records, duplicate warnings and compact optional details. Trailer selection is generated from the active profile, priced through the pricing service and can show deterministic concept/team-size recommendations.
+
+Equipment now supports profile categories, debounced local search, Add/Remove, safe quantities, selected-item subtotals, technical detail disclosure, profile-scoped Favorites and ten Recent selections.

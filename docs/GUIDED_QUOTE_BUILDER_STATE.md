@@ -6,6 +6,8 @@ The controlled API is `createGuidedQuote`, `loadGuidedQuote`, `updateGuidedQuote
 
 Customer state contains `customerId`, `snapshot`, `mode`, `validationStatus`, `updateScope` and advisory duplicate candidates. Trailer state contains `trailerId`, `snapshot`, `basePriceCents`, `recommendationContext`, `selectedAt` and `catalogVersion`.
 
+Equipment state contains `items`, `selectedCategory`, `searchQuery`, `subtotalCents`, `itemCount` and `catalogVersion`. Each item uses integer cents and retains its source snapshot. Favorites and Recent intentionally remain in profile settings rather than quote state.
+
 Drafts use the existing quote format and include metadata:
 
 ```json
