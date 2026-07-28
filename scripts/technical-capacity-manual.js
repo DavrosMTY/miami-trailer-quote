@@ -13,7 +13,7 @@ const certification = require('./technical-capacity-certification-config');
 
 const ROOT = path.resolve(__dirname, '..');
 const VERSION = certification.releaseVersion;
-const BRANCH = 'fix/qa-runtime-scenario-persistence';
+const BRANCH = 'fix/qa-runtime-multi-draft-save';
 const RELEASE = path.join(ROOT, 'dist', 'releases', 'miami-trailer', VERSION, 'qa');
 const CERT = path.join(RELEASE, 'manual-certification');
 const SESSION = path.join(CERT, 'certification-session.json');
@@ -38,7 +38,10 @@ function fail(message) { throw new Error(message); }
 function readJson(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
 function writeJson(file, value) {
   assertInside(file, CERT);
-  fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { encoding: 'utf8', flag: 'w' });
+  const temporary = `${file}.${process.pid}.tmp`;
+  assertInside(temporary, CERT);
+  fs.writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
+  fs.renameSync(temporary, file);
 }
 function sha256(file) {
   const hash = crypto.createHash('sha256');
@@ -164,6 +167,21 @@ function quoteObservation(session) {
     };
   } finally { db.close(); }
 }
+function sessionQuotes(session) {
+  const db = database(session.sqlitePath, true);
+  try {
+    return db.prepare(`SELECT id,quote_number,customer_id,status,full_snapshot_json
+      FROM quotes WHERE deleted_at IS NULL AND full_snapshot_json LIKE ? ORDER BY created_at`).all(`%${session.sessionId}%`).map(row => {
+      const quote = JSON.parse(row.full_snapshot_json);
+      return {
+        quoteId:row.id, quoteNumber:row.quote_number, customerId:row.customer_id,
+        saveStatus:quote.metadata?.guidedState?.saveStatus || 'Saved',
+        activeScenario:quote.metadata?.guidedState?.qaScenario?.scenarioId || null,
+        qaSessionId:quote.metadata?.qaSessionId || null
+      };
+    });
+  } finally { db.close(); }
+}
 function scenarioObservation(session) {
   const db=database(session.sqlitePath,true);
   try {
@@ -219,6 +237,7 @@ function status() {
   const processes = processRows().filter(p => p.executablePath && path.resolve(p.executablePath).toLowerCase() === path.resolve(session.installedExecutable).toLowerCase());
   let observed = null; try { observed = quoteObservation(session); } catch (_) {}
   const scenario=scenarioObservation(session);
+  const qaQuotes=sessionQuotes(session);
   const results = readJson(RESULTS);
   const pending = Object.entries(results).filter(([, value]) => value == null).map(([name]) => name);
   const missing = SCREENSHOTS.filter(name => !fs.existsSync(path.join(CERT, 'screenshots', name)));
@@ -228,14 +247,35 @@ function status() {
     activeScenario: scenario.activeScenario, activeQuoteId: scenario.activeQuoteId,
     scenarioPreparedAt: scenario.scenarioPreparedAt, scenarioVersion: scenario.scenarioVersion,
     quoteScenario: scenario.quoteScenario, scenarioConsistent: scenario.scenarioConsistent,
-    consistencyErrors: scenario.consistencyErrors, qaQuoteIds: observed?.draftId ? [observed.draftId] : [],
+    consistencyErrors: scenario.consistencyErrors, qaQuotes, qaQuoteIds:qaQuotes.map(row=>row.quoteId),
     runtimeBannerExpected: session.fixtureState === 'active', cleanupRequired: session.cleanupState !== 'completed',
     sessionId: session.sessionId, version: session.version, installedExecutable: session.installedExecutable,
     fixtureState: session.fixtureState, application: processes.length ? 'open' : 'closed',
-    pid: processes.map(p => p.pid), draftId: observed?.draftId || session.draftId,
-    quoteNumber: observed?.quoteNumber || session.quoteNumber, pendingResults: pending,
+    pid: processes.map(p => p.pid), evidenceDraftId:session.draftId||null,
+    currentOpenDraftId:null, activeScenarioQuoteId:scenario.activeQuoteId,
+    sessionQuoteIds:qaQuotes.map(row=>row.quoteId), draftId:session.draftId||null,
+    quoteNumber:session.quoteNumber||null, pendingResults: pending,
     missingScreenshots: missing, nextStep: observed ? 'Continue the checklist and record the next result.' : `Create and save the Draft containing ${session.sessionId}.`
   }, null, 2));
+}
+function saveDiagnose(){
+  const session=loadSession(),quotes=sessionQuotes(session),db=database(session.sqlitePath,true);
+  try{
+    const integrityResult=String(db.prepare('PRAGMA integrity_check').get().integrity_check);
+    const foreignKeys=db.prepare('PRAGMA foreign_key_check').all();
+    const current=quotes.at(-1)||null;
+    const customer=current?.customerId?db.prepare('SELECT id FROM customers WHERE id=? AND deleted_at IS NULL').get(current.customerId):null;
+    const duplicateItems=db.prepare('SELECT id,COUNT(*) count FROM quote_items GROUP BY id HAVING COUNT(*)>1').all();
+    console.log(JSON.stringify({
+      readOnly:true,sessionId:session.sessionId,currentQuoteDetected:current,
+      quotePersisted:Boolean(current),customerPersisted:Boolean(customer),customerId:current?.customerId||null,
+      quoteId:current?.quoteId||null,quoteNumber:current?.quoteNumber||null,
+      qaSessionMatch:current?.qaSessionId===session.sessionId,
+      validationErrors:[],repositoryResult:current?'persisted':'not-found',
+      lastSaveError:null,correlationId:null,sqliteIntegrity:integrityResult,
+      relatedConstraints:{foreignKeyViolations:foreignKeys,duplicateQuoteItemIds:duplicateItems}
+    },null,2));
+  }finally{db.close()}
 }
 function diagnoseScenario(){
   const session=loadSession(),value=scenarioObservation(session),now=Date.now(),expiresAt=value.marker?.expiresAt||null;
@@ -418,7 +458,7 @@ function productionGuard({ channel, fixtureActive, testOnlyMode }) {
 }
 async function main() {
   const command = process.argv[2];
-  const commands = { prepare, status, 'scenario-diagnose':diagnoseScenario, 'capture-before': captureBefore, 'verify-process-closed': verifyClosed, 'capture-after': captureAfter, result: resultCli, validate, report, cleanup };
+  const commands = { prepare, status, 'save-diagnose':saveDiagnose, 'scenario-diagnose':diagnoseScenario, 'capture-before': captureBefore, 'verify-process-closed': verifyClosed, 'capture-after': captureAfter, result: resultCli, validate, report, cleanup };
   if (!commands[command]) fail(`Usage: node scripts/technical-capacity-manual.js ${Object.keys(commands).join('|')}`);
   await commands[command]();
 }

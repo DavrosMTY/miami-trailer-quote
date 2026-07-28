@@ -292,22 +292,45 @@
       return store.quotes.find(q => q.id === id) || null;
     },
     async save(input, options = {}) {
+      const correlationId = `qa-save-${Date.now()}-${Math.random().toString(36).slice(2,10)}`;
+      const failure = (stage, code, entity, error, retryable = true) => {
+        const value = { ok:false, stage, code, entity, retryable, correlationId, error:`${stage}: ${code} (${entity}). ${retryable ? 'You can retry this save.' : 'Review the quote before retrying.'}` };
+        console.error('[qa-save-diagnostic]', { ...value, technicalDetail:String(error?.technicalDetail || error?.message || error || '') });
+        root.__QA_LAST_SAVE_ERROR__ = { ...value, technicalDetail:String(error?.technicalDetail || error?.message || error || ''), occurredAt:new Date().toISOString() };
+        return value;
+      };
       const mode = options.mode || input.status || 'Draft';
       const customerValidation = validateCustomer(input.customer || {}, { mode: mode === 'Draft' ? 'draft' : 'send' });
-      if (!customerValidation.ok) return { ok:false, errors:customerValidation.errors };
+      if (!customerValidation.ok) return { ...failure('customer-validation','CUSTOMER_RESOLUTION_FAILED','customer',customerValidation.errors,false), errors:customerValidation.errors };
       return enqueueWrite(async () => {
         const provider = activePersistence();
         if (provider?.type === 'sqlite') {
-          const existingQuote = input.id ? await provider.quotes.getQuoteById(input.id) : null;
-          const quoteNumber = existingQuote?.quoteNumber || input.quoteNumber || await provider.counters.getNextQuoteNumber();
-          const normalized = normalizeQuote({ ...input, quoteNumber, customer: customerValidation.customer, status: mode }, localBlankStore()).quote;
-          const existingCustomer = await provider.customers.getCustomerById(normalized.customer.id);
-          const customerResult = options.customerWrite === 'snapshot-only' && existingCustomer
-            ? { ok:true, customer:existingCustomer }
-            : existingCustomer ? await provider.customers.updateCustomer(normalized.customer.id, normalized.customer) : await provider.customers.createCustomer(normalized.customer);
-          if (!customerResult.ok) return customerResult;
-          normalized.customerId = normalized.customer.id;
-          return existingQuote ? provider.quotes.updateQuote(existingQuote.id, normalized) : provider.quotes.createQuote(normalized);
+          let createdCustomerId = null;
+          try {
+            const existingQuote = input.id ? await provider.quotes.getQuoteById(input.id) : null;
+            const quoteNumber = existingQuote?.quoteNumber || input.quoteNumber || await provider.counters.getNextQuoteNumber();
+            const normalized = normalizeQuote({ ...input, quoteNumber, customer: customerValidation.customer, status: mode }, localBlankStore()).quote;
+            const existingCustomer = await provider.customers.getCustomerById(normalized.customer.id);
+            const customerResult = options.customerWrite === 'snapshot-only' && existingCustomer
+              ? { ok:true, customer:existingCustomer }
+              : existingCustomer ? await provider.customers.updateCustomer(normalized.customer.id, normalized.customer) : await provider.customers.createCustomer(normalized.customer);
+            if (!customerResult.ok) return failure('customer-resolution','CUSTOMER_RESOLUTION_FAILED','customer',customerResult);
+            if (!existingCustomer) createdCustomerId = normalized.customer.id;
+            normalized.customerId = normalized.customer.id;
+            const quoteResult = existingQuote ? await provider.quotes.updateQuote(existingQuote.id, normalized) : await provider.quotes.createQuote(normalized);
+            if (!quoteResult?.ok) {
+              if (createdCustomerId) await provider.customers.deleteCustomer(createdCustomerId);
+              return failure(existingQuote?'quote-update':'quote-insert',quoteResult?.code==='SQLITE_CONSTRAINT_FAILED'?'SQLITE_CONSTRAINT_FAILED':existingQuote?'QUOTE_UPDATE_FAILED':'QUOTE_INSERT_FAILED','quote',quoteResult);
+            }
+            root.__QA_LAST_SAVE_ERROR__ = null;
+            return { ...quoteResult, correlationId };
+          } catch (error) {
+            if (createdCustomerId) {
+              try { await provider.customers.deleteCustomer(createdCustomerId); }
+              catch (rollbackError) { console.error('[qa-save-rollback-failed]', { correlationId, createdCustomerId, technicalDetail:String(rollbackError) }); }
+            }
+            return failure(input.id?'quote-update':'quote-insert',/constraint|unique|foreign key/i.test(String(error))?'SQLITE_CONSTRAINT_FAILED':input.id?'QUOTE_UPDATE_FAILED':'QUOTE_INSERT_FAILED','quote',error);
+          }
         }
         let store = await loadStore();
         const normalized = normalizeQuote({ ...input, customer:customerValidation.customer, status:mode }, store);

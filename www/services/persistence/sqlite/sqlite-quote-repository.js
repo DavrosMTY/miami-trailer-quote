@@ -20,7 +20,10 @@
     const fees = quote.fees || quote.domainModel?.fees || [];
     const discounts = quote.discounts || quote.domainModel?.discounts || [];
     for (const [index, item] of items.entries()) {
-      await tx.execute('INSERT INTO quote_items (id,quote_id,item_type,catalog_item_id,sku,name,description,quantity,unit_price_cents,subtotal_cents,taxable,discountable,sort_order,snapshot_json,notes,created_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)', [item.id || uid('item'), quote.id, item.itemType || item.kind || null, item.catalogItemId || null, item.sku || null, item.name || item.description || '', item.description || null, Number.isInteger(item.quantity) ? item.quantity : 1, item.unitPriceCents ?? cents(item.unitPrice ?? 0), item.subtotalCents ?? cents(item.subtotal ?? item.lineTotal ?? 0), item.taxable === false ? 0 : 1, item.discountable === false ? 0 : 1, item.sortOrder ?? item.position ?? index, json(item.snapshot || item), item.notes || null, item.createdAt || now, item.updatedAt || now]);
+      // Catalog ids identify products, not quote-item instances. Reusing a catalog
+      // item in another draft must never reuse quote_items.id (a global PK).
+      const instanceId = `${quote.id}-item-${index + 1}`;
+      await tx.execute('INSERT INTO quote_items (id,quote_id,item_type,catalog_item_id,sku,name,description,quantity,unit_price_cents,subtotal_cents,taxable,discountable,sort_order,snapshot_json,notes,created_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)', [instanceId, quote.id, item.itemType || item.kind || null, item.catalogItemId || item.id || null, item.sku || null, item.name || item.description || '', item.description || null, Number.isInteger(item.quantity) ? item.quantity : 1, item.unitPriceCents ?? cents(item.unitPrice ?? 0), item.subtotalCents ?? cents(item.subtotal ?? item.lineTotal ?? 0), item.taxable === false ? 0 : 1, item.discountable === false ? 0 : 1, item.sortOrder ?? item.position ?? index, json(item.snapshot || item), item.notes || null, item.createdAt || now, item.updatedAt || now]);
     }
     for (const [table, rows] of [['quote_fees', fees], ['quote_discounts', discounts]]) {
       for (const row of rows) {
@@ -46,7 +49,7 @@
       },
       async createQuote(quote) {
         try { await db.transaction(tx => insertQuote(tx, clone(quote))); return { ok: true, record: await this.getQuoteById(quote.id), quote: await this.getQuoteById(quote.id) }; }
-        catch (error) { if (/unique|primary key/i.test(String(error))) return { ok: false, code: 'DUPLICATE_ID_OR_QUOTE_NUMBER', error: 'Quote id or number already exists.' }; throw error; }
+        catch (error) { if (/unique|primary key|constraint/i.test(String(error))) return { ok: false, code: 'SQLITE_CONSTRAINT_FAILED', error: 'A quote persistence constraint was not satisfied.', technicalDetail:String(error) }; throw error; }
       },
       async updateQuote(id, changes) {
         const existing = await this.getQuoteById(id);

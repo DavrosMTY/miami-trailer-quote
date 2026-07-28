@@ -97,11 +97,11 @@
     state.saveStatus='Saving';renderStatus();
     const customerWrite=state.customer.mode==='existing'&&state.customer.updateScope==='snapshot'?'snapshot-only':'upsert';
     savePromise=root.quoteService.save(toQuote(),{mode:'Draft',customerWrite}).then(result=>{
-      if(!result?.ok)throw new Error(result?.error||'Unable to save draft.');
+      if(!result?.ok){const error=new Error(result?.error||'Unable to save draft.');Object.assign(error,result);throw error}
       const quote=result.quote||result.record;state.quoteId=quote?.id||state.quoteId;state.quoteNumber=quote?.quoteNumber||state.quoteNumber;
       const savedCustomer=quote?.customer;if(savedCustomer?.id){state.customer.customerId=savedCustomer.id;state.customer.snapshot.id=savedCustomer.id}
       state.dirty=false;state.updatedAt=quote?.updatedAt||now();state.saveStatus='Saved';render();return {ok:true,quote};
-    }).catch(error=>{state.saveStatus='Error';state.warnings=[...new Set([...state.warnings,clean(error.message,300)])];render();return {ok:false,error:error.message}}).finally(()=>{savePromise=null});
+    }).catch(error=>{state.saveStatus='Error';const visible=[error.stage,error.code,error.entity,error.retryable===false?'Review required':'Retry available',error.correlationId].filter(Boolean).join(' · ')||clean(error.message,300);state.warnings=[...new Set([...state.warnings,clean(visible,300)])];render();return {ok:false,error:error.message,stage:error.stage,code:error.code,entity:error.entity,retryable:error.retryable,correlationId:error.correlationId}}).finally(()=>{savePromise=null});
     return savePromise;
   }
   async function createGuidedQuote(){cancelled=false;state=initialState();templatePreview=null;templateAction='start';render();open();el('guidedStartOptions').hidden=false;el('guidedQuoteWorkspace').hidden=true;await Promise.all([renderRecentCustomers(),renderDraftChoices()]);renderTemplates();return state}

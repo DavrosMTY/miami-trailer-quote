@@ -1,7 +1,7 @@
 'use strict';
 
 module.exports = Object.freeze({
-  releaseVersion: '0.3.0-qa.9',
+  releaseVersion: '0.3.0-qa.10',
   profileId: 'miami-trailer',
   fixtureType: 'technical-capacity-manual-certification',
   fixtureKey: 'qa_technical_capacity_manual_fixture',
