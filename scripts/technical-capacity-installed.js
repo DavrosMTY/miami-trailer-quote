@@ -86,7 +86,7 @@ function diagnose(repoRoot) {
     installerPath: null,
     installedApplication: null,
     processes: [],
-    fixtureState: 'disabled',
+    fixtureState: 'disabled', runtimeSupportAvailable: version === '0.3.0-qa.7',
     qaDraftDetectable: 'requires UI/database inspection',
     blockers: []
   };

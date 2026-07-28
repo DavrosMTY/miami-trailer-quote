@@ -9,15 +9,16 @@ const readline = require('readline/promises');
 const { execFileSync } = require('child_process');
 const { DatabaseSync } = require('node:sqlite');
 const installed = require('./technical-capacity-installed');
+const certification = require('./technical-capacity-certification-config');
 
 const ROOT = path.resolve(__dirname, '..');
-const VERSION = '0.3.0-qa.6';
-const BRANCH = 'qa/technical-capacity-manual-certification';
+const VERSION = certification.releaseVersion;
+const BRANCH = 'fix/technical-capacity-qa-runtime-harness';
 const RELEASE = path.join(ROOT, 'dist', 'releases', 'miami-trailer', VERSION, 'qa');
 const CERT = path.join(RELEASE, 'manual-certification');
 const SESSION = path.join(CERT, 'certification-session.json');
 const RESULTS = path.join(CERT, 'manual-results.json');
-const FIXTURE_KEY = 'qa_technical_capacity_manual_fixture';
+const FIXTURE_KEY = certification.fixtureKey;
 const RESULT_NAMES = Object.freeze([
   'historicalCancel', 'keepHistorical', 'keepHistoricalRestored', 'recalculatePreview',
   'recalculateCancel', 'recalculateApply', 'previousSnapshotPreserved', 'removeCancel',
@@ -120,12 +121,13 @@ function fixtureMarker(db, sessionId) {
   return value;
 }
 function setFixture(db, sessionId) {
+  const createdAt = new Date();
   const value = {
-    testOnly: true, channel: 'qa', profileId: 'miami-trailer', sessionId,
-    active: true, arbitraryCatalogInjection: false,
-    trailerId: 'trailer-16-ft', equipmentId: 'eq-air-conditioner',
-    package: { domain: 'electrical', packageId: 'qa-electrical-12k', priceCents: 250000, capacity: 12000 },
-    analysisVersion: 'manual-qa-current-2'
+    schemaVersion: certification.schemaVersion, fixtureType: certification.fixtureType,
+    sessionId, profileId: certification.profileId, releaseVersion: VERSION, active: true,
+    createdAt: createdAt.toISOString(),
+    expiresAt: new Date(createdAt.getTime() + certification.sessionDurationHours * 60 * 60 * 1000).toISOString(),
+    scenarioIds: [...certification.allowedScenarioIds]
   };
   db.prepare('INSERT OR REPLACE INTO app_metadata(key,value_json,updated_at) VALUES(?,?,?)')
     .run(FIXTURE_KEY, JSON.stringify(value), new Date().toISOString());
@@ -193,7 +195,7 @@ function prepare() {
   };
   writeJson(SESSION, value);
   writeJson(RESULTS, Object.fromEntries(RESULT_NAMES.map(name => [name, null])));
-  console.log(`Manual certification prepared.\n\nSession ID: ${sessionId}\nInstalled executable: ${verified.executable}\nSQLite backup: ${backup}\n\nNEXT STEP:\nOpen the installed Miami Food Trailer Quote application.\nChoose New Quote > Start from Scratch. Create customer ${sessionId}, select ${fixture.trailerId}, add ${fixture.equipmentId}, and save the Draft.`);
+  console.log(`Manual certification runtime prepared (this is not a certification PASS).\n\nSession ID: ${sessionId}\nExpires: ${fixture.expiresAt}\nInstalled executable: ${verified.executable}\nSQLite backup: ${backup}\n\nNEXT STEPS:\n1. Open the installed Miami Food Trailer Quote application.\n2. Confirm the QA Manual Certification Active banner.\n3. Select View QA Status.\n4. Select Prepare Historical Scenario.`);
 }
 function status() {
   const session = loadSession();
@@ -203,6 +205,10 @@ function status() {
   const pending = Object.entries(results).filter(([, value]) => value == null).map(([name]) => name);
   const missing = SCREENSHOTS.filter(name => !fs.existsSync(path.join(CERT, 'screenshots', name)));
   console.log(JSON.stringify({
+    runtimeSupportAvailable: true, buildChannel: session.channel, sessionAuthorized: session.fixtureState === 'active',
+    fixtureConsumed: processes.length > 0 && session.fixtureState === 'active', fixtureExpiresAt: session.fixture?.expiresAt || null,
+    activeScenario: observed?.scenarioId || null, qaQuoteIds: observed?.draftId ? [observed.draftId] : [],
+    runtimeBannerExpected: session.fixtureState === 'active', cleanupRequired: session.cleanupState !== 'completed',
     sessionId: session.sessionId, version: session.version, installedExecutable: session.installedExecutable,
     fixtureState: session.fixtureState, application: processes.length ? 'open' : 'closed',
     pid: processes.map(p => p.pid), draftId: observed?.draftId || session.draftId,

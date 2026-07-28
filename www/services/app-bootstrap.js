@@ -112,6 +112,11 @@
       }
       complete('services');
 
+      status.currentStep = 'qa-manual-certification';
+      await root.manualCertificationRuntimeService?.initializeManualCertificationRuntime?.();
+      status.qaManualCertification = root.manualCertificationRuntimeService?.getCertificationDiagnostics?.() || null;
+      complete('qa-manual-certification');
+
       status.currentStep = 'navigation';
       registerNavigation();
       complete('navigation');

@@ -4,7 +4,7 @@ import { parseArgs,validateOptions,safeReleasePath,ROOT,core,writeJson,readJson,
 
 const started=Date.now(), phases=[], artifacts=[], checksums={};
 let options, out, logFile, profile, identity, status='FAILED', tests='NOT_RUN', smokes='NOT_RUN', encoding='NOT_RUN', consoleErrors=0, failedResources=0, mojibake=0;
-const overlayFiles=['generated/active-profile.json','generated/tauri-profile-config.json','generated/runtime-profile.js','generated/branding-assets.json','generated/build-identity.json','generated/storage-layout.json','generated/tauri-icons','www/generated/runtime-profile.js','www/generated/brand-assets'].map(x=>path.join(ROOT,x));
+const overlayFiles=['www/index.html','www/services/qa/manual-certification-fixtures.js','www/services/qa/manual-certification-runtime-service.js','generated/active-profile.json','generated/tauri-profile-config.json','generated/runtime-profile.js','generated/branding-assets.json','generated/build-identity.json','generated/storage-layout.json','generated/tauri-icons','www/generated/runtime-profile.js','www/generated/brand-assets'].map(x=>path.join(ROOT,x));
 let overlaySnapshot=[];
 function log(message){const line=`[${new Date().toISOString()}] ${redact(message)}`;console.log(line);if(logFile){fs.mkdirSync(path.dirname(logFile),{recursive:true});fs.appendFileSync(logFile,line+'\n','utf8')}}
 async function phase(name,fn){const at=Date.now();log(`>>> ${name}`);try{await fn();phases.push({name,status:'PASS',durationMs:Date.now()-at});log(`<<< ${name} PASS (${Date.now()-at} ms)`)}catch(error){phases.push({name,status:'FAIL',durationMs:Date.now()-at,error:redact(error.message)});log(`<<< ${name} FAIL: ${error.message}`);throw error}}
@@ -27,7 +27,7 @@ try{
   await phase('4. validate collisions',()=>core.validateCollisions());
   await phase('5. validate UTF-8',()=>{run('npm.cmd',['run','text:encoding:check']);encoding='PASS'});
   await phase('6. clean profile outputs',()=>{if(options.dryRun)return;const staging=path.join(out,'.staging');fs.rmSync(staging,{recursive:true,force:true});fs.mkdirSync(staging,{recursive:true})});
-  await phase('7. generate configuration',()=>{run(process.execPath,['scripts/profile-cli.js','build-config','--profile',options.profile]);const resolved=readJson(path.join(ROOT,'generated','active-profile.json'));if(resolved.profileId!==options.profile)throw new Error('resolved config profile mismatch');writeJson(path.join(out,'config','resolved-profile.json'),resolved)});
+  await phase('7. generate configuration',()=>{run(process.execPath,['scripts/profile-cli.js','build-config','--profile',options.profile],{env:{BUILD_CHANNEL:options.channel,BUILD_VERSION:options.version}});const resolved=readJson(path.join(ROOT,'generated','active-profile.json'));if(resolved.profileId!==options.profile)throw new Error('resolved config profile mismatch');writeJson(path.join(out,'config','resolved-profile.json'),resolved)});
   await phase('8. generate Tauri overlay',()=>{const overlay=readJson(path.join(ROOT,'generated','tauri-profile-config.json'));overlay.version=options.version;writeJson(path.join(out,'config','tauri-profile-config.json'),overlay)});
   await phase('9. prepare branding',()=>core.validateBrandAssets(profile));
   await phase('10. validate catalog and documents',()=>{core.validateCommercial(profile);for(const name of ['quote-document.json','print-theme.json','terms.json'])if(!fs.existsSync(path.join(core.profileDirectory(options.profile),'documents',name)))throw new Error(`missing document config: ${name}`)});
@@ -35,10 +35,17 @@ try{
   await phase('12. execute smokes',()=>{if(options.skipSmokes){smokes='SKIPPED';return}if(options.dryRun){smokes='NOT_RUN';return}run(process.execPath,['scripts/release-smoke.mjs','profile','--profile',options.profile,'--release-dir',out]);smokes='PASS'});
   await phase('13. compile release',()=>{
     if(options.dryRun)return;
-    run(process.execPath,['scripts/profile-cli.js','build-config','--profile',options.profile]);
+    run(process.execPath,['scripts/profile-cli.js','build-config','--profile',options.profile],{env:{BUILD_CHANNEL:options.channel,BUILD_VERSION:options.version}});
     const active=readJson(path.join(ROOT,'generated','active-profile.json')),overlay=readJson(path.join(ROOT,'generated','tauri-profile-config.json'));
     if(active.profileId!==options.profile||active.appIdentifier!==identity.appIdentifier||overlay.identifier!==identity.appIdentifier||overlay.mainBinaryName!==identity.executableName)throw new Error('build overlay identity mismatch after tests');
     overlay.version=options.version;writeJson(path.join(ROOT,'generated','tauri-profile-config.json'),overlay);
+    const runtimeFiles=['www/services/qa/manual-certification-fixtures.js','www/services/qa/manual-certification-runtime-service.js'].map(x=>path.join(ROOT,x));
+    if(options.channel==='production'){
+      const index=path.join(ROOT,'www','index.html');
+      const source=fs.readFileSync(index,'utf8').replace(/^<script src="services\/qa\/manual-certification-(?:fixtures|runtime-service)\.js"><\/script>\r?\n/gm,'');
+      fs.writeFileSync(index,source,'utf8');for(const file of runtimeFiles)fs.rmSync(file);
+      if(runtimeFiles.some(fs.existsSync)||/manual-certification-runtime-service/.test(source))throw new Error('production bundle contains QA runtime harness');
+    }else if(options.channel!=='qa')throw new Error('runtime harness releases require qa channel');
     run('npm.cmd',['exec','--','tauri','build','--config','generated/tauri-profile-config.json'],{env:{APP_PROFILE:options.profile}});
   });
   await phase('14. collect artifacts',()=>{if(options.dryRun)return;const base=path.join(ROOT,'src-tauri','target','release'),exe=path.join(base,identity.executableName+'.exe'),nsis=path.join(base,'bundle','nsis');const installers=fs.existsSync(nsis)?fs.readdirSync(nsis).filter(x=>x.endsWith('.exe')).map(x=>path.join(nsis,x)).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs):[];if(!fs.existsSync(exe)||!installers[0])throw new Error('expected executable or installer missing');for(const [type,source,name] of [['executable',exe,path.basename(exe)],['installer',installers[0],`${identity.executableName}-${options.version}-setup.exe`]]){const target=path.join(out,'artifacts',type,name);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(source,target);artifacts.push({type,path:rel(out,target),size:fs.statSync(target).size})}});

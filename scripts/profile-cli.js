@@ -3,7 +3,9 @@ const fs=require('fs'); const path=require('path'); const core=require('./profil
 const command=process.argv[2]||'validate'; const profileArg=process.argv.indexOf('--profile'); const profileId=profileArg>=0?process.argv[profileArg+1]:(process.env.APP_PROFILE||'miami-trailer');
 function generated(profile) {
   const dir=path.join(core.ROOT,'generated'); const webDir=path.join(core.ROOT,'www','generated'); fs.mkdirSync(dir,{recursive:true}); fs.mkdirSync(webDir,{recursive:true});
-  const plain=JSON.parse(JSON.stringify(profile)); const source={generated:true,sourceProfile:profile.profileId,...plain};
+  const plain=JSON.parse(JSON.stringify(profile)); const channel=process.env.BUILD_CHANNEL||'development',releaseVersion=process.env.BUILD_VERSION||core.resolveBuildIdentity(profile).version;
+  if(!['development','qa','production'].includes(channel))throw new Error('invalid BUILD_CHANNEL');
+  const source={generated:true,sourceProfile:profile.profileId,buildChannel:channel,releaseVersion,...plain};
   fs.writeFileSync(path.join(dir,'active-profile.json'),JSON.stringify(source,null,2)+'\n','utf8');
   const assets=core.validateBrandAssets(profile), assetDir=path.join(webDir,'brand-assets'), iconDir=path.join(dir,'tauri-icons'); fs.mkdirSync(assetDir,{recursive:true});fs.mkdirSync(iconDir,{recursive:true});
   for(const asset of assets){const source=path.join(core.profileDirectory(profile.profileId),asset.relativePath);fs.copyFileSync(source,path.join(assetDir,path.basename(asset.relativePath)));}
