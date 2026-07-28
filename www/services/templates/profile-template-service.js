@@ -62,7 +62,7 @@
     if(!['replace','merge'].includes(mode))throw new Error('Application mode must be replace or merge.');
     next.equipment=next.equipment||{items:[]};next.equipment.items=Array.isArray(next.equipment.items)?next.equipment.items:[];
     if(mode==='replace'&&previous.templateId)next.equipment.items=next.equipment.items.filter(x=>x.origin!=='template-provided'||x.userModified);
-    for(const incoming of preview.equipmentItems){const existing=next.equipment.items.find(x=>x.equipmentId===incoming.equipmentId);if(!existing)next.equipment.items.push(incoming)}
+    for(const incoming of preview.equipmentItems){const existing=next.equipment.items.find(x=>x.equipmentId===incoming.equipmentId);if(!existing&&!(previous.removedItemIds||[]).includes(incoming.equipmentId))next.equipment.items.push(incoming)}
     if(preview.template.defaultTrailerId&&(!next.trailer?.trailerId||options.replaceTrailer)){next.trailer=next.trailer||{};next.trailer.trailerId=preview.template.defaultTrailerId;next.trailer.snapshot=clone(preview.trailer);next.trailer.basePriceCents=pricing().getTrailerBasePrice(preview.template.defaultTrailerId).cents}
     const supplied=preview.equipmentItems.map(x=>x.equipmentId);
     next.template={templateId:preview.template.templateId,templateName:preview.template.name,templateVersion:preview.template.templateVersion,appliedAt:new Date().toISOString(),applicationMode:mode,sourceProfileId:preview.template.profileId,providedItemIds:supplied,modifiedItemIds:next.equipment.items.filter(x=>x.userModified).map(x=>x.equipmentId),removedItemIds:previous.removedItemIds||[],snapshot:clone(preview.template)};
@@ -72,6 +72,7 @@
     const next=clone(quoteState),mode=options.mode||'keep';
     if(!['keep','remove-unchanged'].includes(mode))throw new Error('Removal mode must be keep or remove-unchanged.');
     if(mode==='remove-unchanged'&&Array.isArray(next.equipment?.items))next.equipment.items=next.equipment.items.filter(x=>x.origin!=='template-provided'||x.userModified);
+    if(Array.isArray(next.equipment?.items))next.equipment.items=next.equipment.items.map(x=>({...x,origin:'user-added',userModified:false}));
     next.template=null;return next;
   }
   function getTemplateDiagnostics(){const rows=all(),errors=rows.flatMap(t=>(t.validation?.errors||[]).map(error=>({templateId:t.templateId,error})));return {profileId:root.appProfile.profileId,total:rows.length,active:rows.filter(x=>x.active).length,errors}}
