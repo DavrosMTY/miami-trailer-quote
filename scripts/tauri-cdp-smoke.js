@@ -3,24 +3,31 @@ const { spawn, spawnSync } = require('child_process');
 const http = require('http');
 const path = require('path');
 const { waitForAppReadiness } = require('./smoke-readiness.js');
+const { resolveInstalledApplication, resolveLaunchMode } = require('./technical-capacity-installed.js');
 
 const repoRoot = path.resolve(__dirname, '..');
-const mode = process.argv.includes('--dev') ? 'dev' : 'release';
-const installedMode = process.argv.includes('--installed');
+const technicalCapacityRequested = process.argv.includes('--technical-capacity');
+const mode = technicalCapacityRequested
+  ? resolveLaunchMode(process.argv.slice(2))
+  : process.argv.includes('--dev') ? 'dev' : process.argv.includes('--installed') ? 'installed' : 'release';
+const installedMode = mode === 'installed';
 const guidedMode = process.argv.includes('--guided');
 const customerTrailerMode = process.argv.includes('--customer-trailer');
 const equipmentMode = process.argv.includes('--equipment');
 const pricingReviewMode = process.argv.includes('--pricing-review');
 const templateMode = process.argv.includes('--templates');
 const technicalRulesMode = process.argv.includes('--technical-rules');
-const technicalCapacityMode = process.argv.includes('--technical-capacity');
+const technicalCapacityMode = technicalCapacityRequested;
 const port = Number(process.env.TAURI_CDP_PORT || (mode === 'dev' ? 9333 : 9334));
 const exeArgIndex = process.argv.indexOf('--exe');
-const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
+const explicitExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
   ? path.resolve(process.argv[exeArgIndex + 1])
-  : installedMode
-    ? path.resolve(process.env.SMOKE_INSTALLED_EXE || path.join(process.env.LOCALAPPDATA || '', 'Miami Food Trailer Quote', 'miami-trailer-quote.exe'))
-    : path.join(repoRoot, 'src-tauri', 'target', 'release', 'miami-trailer-quote.exe');
+  : null;
+if (installedMode && explicitExe) throw new Error('--exe is not accepted in installed mode; resolve the NSIS installation instead');
+const installedApplication = installedMode ? resolveInstalledApplication({ repoRoot }) : null;
+const releaseExe = installedMode
+  ? installedApplication.executablePath
+  : explicitExe || path.join(repoRoot, 'src-tauri', 'target', 'release', 'miami-trailer-quote.exe');
 
 function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -665,6 +672,8 @@ async function main() {
 
     const report = {
       mode,
+      launchMode: mode,
+      installedApplication,
       url,
       title,
       readyState,

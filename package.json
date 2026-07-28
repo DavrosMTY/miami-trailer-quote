@@ -131,7 +131,8 @@
     "test:technical-capacity": "node tests/technical-capacity.tests.js",
     "app:smoke:technical-capacity:dev": "node scripts/guided-smoke.js --dev --customer-trailer --equipment --pricing-review --technical-rules --technical-capacity",
     "app:smoke:technical-capacity:release": "node scripts/guided-smoke.js --release --customer-trailer --equipment --pricing-review --technical-rules --technical-capacity",
-    "app:smoke:technical-capacity:installed": "node scripts/guided-smoke.js --installed --customer-trailer --equipment --pricing-review --technical-rules --technical-capacity"
+    "app:smoke:technical-capacity:installed": "node scripts/guided-smoke.js --installed --customer-trailer --equipment --pricing-review --technical-rules --technical-capacity",
+    "app:smoke:technical-capacity:installed:diagnose": "node scripts/technical-capacity-installed.js"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"
