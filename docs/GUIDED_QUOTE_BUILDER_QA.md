@@ -27,3 +27,11 @@ Technical Capacity smoke additionally confirms six cards, missing data, no ficti
 For Technical Capacity, `dev`, `release`, and `installed` are strict launch modes. Installed certification must use the executable registered by the NSIS installation and must fail if only a release artifact is available. A WebView reload is not a process restart.
 
 The final certification requires real clicks on Historical Cancel/Keep/Recalculate and Package Cancel/Keep/Review Later/Remove. Installed JSON evidence records both PIDs, process exit, draft and quote identity, restored decisions, console errors, unhandled rejections, failed resources, CSP violations, and fixture exclusion.
+# QA multi-Draft save
+
+QA 0.3.0-qa.10 fixes reuse of catalog equipment across Drafts. `quote_items.id`
+identifies a quote-local instance; `catalog_item_id` identifies the product.
+Selecting a Possible existing customer switches to Existing Customer, retains its
+ID and snapshot, and does not insert another customer. Save failures display a
+controlled stage/code/entity/retry/correlation tuple; technical details remain in
+QA logs. New-customer creation is compensated if quote persistence fails.

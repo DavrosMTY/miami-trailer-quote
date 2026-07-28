@@ -1,6 +1,6 @@
 # Technical Capacity: certificación manual instalada
 
-> Release 0.3.0-qa.9 persists Historical and Removal scenario selection. Success is displayed only after marker and Draft read-back. `scenario-diagnose` is read-only and reports marker/quote/session consistency. The focal installed smoke does not complete this manual certification.
+> Release 0.3.0-qa.10 also permits multiple QA Drafts per session and reusing an Existing Customer. Success is displayed only after marker and Draft read-back. `scenario-diagnose` and `save-diagnose` are read-only. The focal installed smoke does not complete this manual certification.
 
 Esta guía certifica exclusivamente `miami-trailer` `0.3.0-qa.6`, canal `qa`. No certifica `npm dev`, `target/release` ni ejecutables de `dist`. No continúe ante una diferencia: anote `FAIL`, describa lo observado y conserve la captura.
 

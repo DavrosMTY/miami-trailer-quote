@@ -2,7 +2,7 @@
 
 ## Runtime interaction boundary
 
-The QA runtime tags a new Draft with `qaCertification` and `qaSessionId`. Version 0.3.0-qa.9 also links the active controlled scenario in guided state and in the session marker. Historical and Removal values are closed enums; arbitrary scenario names are rejected. Reset clears both links but preserves session authorization.
+The QA runtime tags every new Draft with `qaCertification` and `qaSessionId`. Version 0.3.0-qa.10 permits several Drafts per session and an Existing Customer to own several Drafts. Historical and Removal values are closed enums; arbitrary scenario names are rejected. Reset clears scenario links only and preserves session authorization, quote/customer links, and all Drafts.
 
 Automated coverage validates configuration, optional legacy metadata, unit safety, confidence/status vocabulary, electrical voltage groups and dedicated circuits, gas BTU, ventilation clearances, space placement, known weight, plumbing review, profile isolation, preview immutability, apply validation, diagnostics, and UTF-8.
 

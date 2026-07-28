@@ -1,6 +1,6 @@
 # Miami Food Trailer Quote
 
-QA release `0.3.0-qa.9` persists the active Technical Capacity certification scenario in SQLite `app_metadata` and links it to the QA Draft guided state. Use `qa:capacity:manual:status` and `qa:capacity:manual:scenario-diagnose` for read-only consistency checks. The installed persistence smoke must use real UI clicks and never implies a PASS for the complete manual certification.
+QA release `0.3.0-qa.10` supports multiple QA Drafts in one Technical Capacity certification session. Quote-item instance IDs are scoped to their quote, Existing Customer remains snapshot-only, failed new-customer saves are compensated, and structured QA save errors include stage, controlled code, retryability, entity, and correlation ID. Use `qa:capacity:manual:status`, `qa:capacity:manual:scenario-diagnose`, and the read-only `qa:capacity:manual:save-diagnose`. The installed smoke does not imply a PASS for the complete manual certification.
 
 Profile-driven Technical Systems recommendations are advisory company configuration; they do not guarantee inspection approval. See `docs/TECHNICAL_RULES_ARCHITECTURE.md`.
 

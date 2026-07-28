@@ -1,6 +1,18 @@
 # Technical Capacity QA runtime harness
 
-## QA 0.3.0-qa.9 scenario persistence
+## QA 0.3.0-qa.10 multi-Draft persistence
+
+The session marker authorizes any number of individually tagged QA Drafts. `status`
+reports `qaQuotes`, `qaQuoteIds`, `evidenceDraftId`, `currentOpenDraftId`,
+`activeScenarioQuoteId`, and `sessionQuoteIds` without treating historical evidence
+as the currently open Draft. `save-diagnose` performs read-only SQLite integrity,
+foreign-key, customer, quote, session-link, and constraint observations.
+
+The qa.9 failure occurred at `QUOTE_INSERT`: guided equipment used its catalog ID as
+the global `quote_items.id`, so the same equipment in a second Draft violated the
+primary key. qa.10 derives a stable quote-scoped instance ID while retaining the
+catalog ID in `catalog_item_id`. A newly created customer is compensated if the
+quote insert fails. Existing Customer uses the selected ID and snapshot-only mode.
 
 The prior prepare handlers changed only the WebView-local `scenario` variable and the dialog label. They never wrote the Draft or SQLite, while the CLI attempted to infer a nonexistent `quoteObservation.scenarioId`; this produced the false “prepared” confirmation with `activeScenario: null`.
 

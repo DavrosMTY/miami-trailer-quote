@@ -2,7 +2,7 @@
 
 ## QA runtime isolation
 
-The 0.3.0-qa.9 certification runtime remains limited to the `miami-trailer` QA channel and an authorized, expiring fixture. Scenario persistence is confined to the QA marker and the individually tagged QA Draft; production bundles continue to exclude the harness.
+The 0.3.0-qa.10 certification runtime remains limited to the `miami-trailer` QA channel and an authorized, expiring fixture. Multi-Draft diagnostics and structured technical save details remain QA-only; seller-visible errors omit SQL, paths, and stacks. Production bundles continue to exclude the harness.
 
 Technical recommendations remain advisory; onboarding must validate active rules and targets and must not claim guaranteed inspection compliance.
 
