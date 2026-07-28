@@ -1,0 +1,22 @@
+[
+  {
+    "priceRecordId": "",
+    "itemId": "",
+    "profileId": "miami-trailer",
+    "amount": null,
+    "currency": "USD",
+    "priceType": "provisionalEstimate",
+    "status": "pending-review",
+    "sourceId": null,
+    "capturedAt": null,
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "taxIncluded": false,
+    "shippingIncluded": false,
+    "installationIncluded": false,
+    "region": null,
+    "confidence": "pending-review",
+    "notes": null,
+    "version": 1
+  }
+]

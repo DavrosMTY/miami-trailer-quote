@@ -1,0 +1,2 @@
+itemId,profileId,entityType,name,commercialDescription,category,subcategory,manufacturer,model,internalSku,active,available,favorite,tags,priceBookReference,technicalDataReference,sourceReference,version
+,miami-trailer,equipment,,,,,,,,true,true,false,[],,,,1

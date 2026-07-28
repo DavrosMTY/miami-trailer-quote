@@ -2540,9 +2540,9 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
     <section class="catalog-view" id="catalogView" aria-labelledby="catalogTitle">
       <div class="page-header">
         <div>
-          <div class="page-header__eyebrow">Provisional Data Repository</div>
-          <h1 class="page-header__title" id="catalogTitle">Catalog</h1>
-          <p class="page-header__description">Demo-only commercial data for Miami. Prices are provisional placeholders and can be replaced from the centralized data files.</p>
+          <div class="page-header__eyebrow">Commercial Catalog Registry</div>
+          <h1 class="page-header__title" id="catalogTitle">Catalog &amp; Pricing</h1>
+          <p class="page-header__description">Search commercial items, review current selling prices and provisional status, and prepare normalized pricing research without exposing internal costs in customer documents.</p>
         </div>
         <span class="status-badge provisional">Provisional Prices</span>
       </div>
@@ -2553,6 +2553,20 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
         </select>
       </div>
       <div class="catalog-grid" id="catalogSummaryGrid"></div>
+      <div class="catalog-section content-card" id="commercialPricingManager">
+        <div class="panel-head">
+          <div><div class="panel-title">Pricing Manager</div><div class="muted">Markup is profit divided by cost. Margin is profit divided by selling price. Advanced controls stay hidden until requested.</div></div>
+          <span class="status-badge provisional">Internal</span>
+        </div>
+        <details>
+          <summary>Advanced pricing controls</summary>
+          <p>Supports item, category, fixed-amount, markup, margin, and direct final-price adjustments. Internal cost, supplier references, market URLs, margin, and markup are excluded from customer PDFs.</p>
+        </details>
+        <div class="panel-head" style="margin-top:12px">
+          <div><div class="panel-title">Price Research Queue</div><div class="muted">Review missing supplier/model data and record references manually. No browser, scraping, or automatic web requests are included.</div></div>
+          <button class="button" type="button" onclick="window.alert('Use npm run commercial-data:export-review to export the normalized research list.')">Export Research List</button>
+        </div>
+      </div>
       <div class="catalog-section content-card">
         <div class="panel-head">
           <div class="panel-title">Trailer Sizes</div>
@@ -3245,6 +3259,7 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
 <script src="data/demo-data.js"></script>
 <script src="data/provisional-catalog.js"></script>
 <script src="services/catalog/profile-catalog-service.js"></script>
+<script src="services/catalog/commercial-catalog-registry-service.js"></script>
 <script src="services/catalog-service.js"></script>
 <script src="services/quote-calculation-engine.js"></script>
 <script src="services/quote-domain-model-v2.js"></script>
@@ -3253,6 +3268,7 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
 <script src="services/persistence/persistence-provider.js"></script>
 <script src="services/persistence/sqlite/sqlite-money.js"></script>
 <script src="services/pricing/profile-pricing-service.js"></script>
+<script src="services/pricing/profile-price-book-service.js"></script>
 <script src="services/rules/business-rules-service.js"></script>
 <script src="services/documents/quote-document-service.js"></script>
 <script src="services/persistence/sqlite/sqlite-database.js"></script>

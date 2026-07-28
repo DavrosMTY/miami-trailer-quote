@@ -1,0 +1,2 @@
+priceRecordId,itemId,profileId,amount,currency,priceType,status,sourceId,capturedAt,effectiveFrom,effectiveUntil,taxIncluded,shippingIncluded,installationIncluded,region,confidence,notes,version
+,,miami-trailer,,USD,provisionalEstimate,pending-review,,,,,false,false,false,,pending-review,,1

@@ -1,0 +1,60 @@
+'use strict';
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const catalogLib=require('../www/services/catalog/commercial-catalog-registry-service.js'),priceLib=require('../www/services/pricing/profile-price-book-service.js');
+const ROOT=path.resolve(__dirname,'..'),BASE=path.join(ROOT,'imports','commercial-data'),MAX_BYTES=5*1024*1024,MAX_ROWS=10000;
+const TYPES={equipment:'equipment',trailers:'trailer-model','trailer-options':'trailer-option',packages:'package',services:'service'};
+const command=process.argv[2]||'validate',arg=name=>{const index=process.argv.indexOf(name);return index<0?null:process.argv[index+1]},flag=name=>process.argv.includes(name),profileId=arg('--profile')||'miami-trailer';
+function safePath(file,base=BASE){const resolved=path.resolve(file);if(resolved!==base&&!resolved.startsWith(base+path.sep))throw new Error('Path traversal blocked.');return resolved}
+function atomicWrite(file,text){safePath(file);fs.mkdirSync(path.dirname(file),{recursive:true});const temporary=`${file}.tmp-${process.pid}`;fs.writeFileSync(temporary,text,'utf8');fs.renameSync(temporary,file)}
+function read(file){safePath(file);const stat=fs.statSync(file);if(stat.size>MAX_BYTES)throw new Error('Import exceeds 5 MB.');return fs.readFileSync(file,'utf8')}
+function parseCsv(text){
+  const rows=[];let row=[],cell='',quoted=false;
+  for(let index=0;index<text.length;index++){const char=text[index],next=text[index+1];if(quoted&&char==='"'&&next==='"'){cell+='"';index++}else if(char==='"')quoted=!quoted;else if(!quoted&&char===','){row.push(cell);cell=''}else if(!quoted&&(char==='\n'||char==='\r')){if(char==='\r'&&next==='\n')index++;row.push(cell);cell='';if(row.some(value=>value!==''))rows.push(row);row=[]}else cell+=char}
+  if(cell||row.length){row.push(cell);rows.push(row)}if(quoted)throw new Error('Malformed CSV.');if(rows.length>MAX_ROWS+1)throw new Error('Too many import rows.');
+  const headers=rows.shift()||[];if(new Set(headers).size!==headers.length)throw new Error('Duplicate CSV headers.');
+  return rows.map(values=>Object.fromEntries(headers.map((header,index)=>[header,decode(values[index]??'')])));
+}
+function decode(value){const text=String(value).trim();if(text==='')return null;if(['true','false'].includes(text.toLowerCase()))return text.toLowerCase()==='true';if(/^-?\d+(?:\.\d+)?$/.test(text)){const number=Number(text);if(!Number.isFinite(number))throw new Error('NaN or Infinity blocked.');return number}if((text.startsWith('{')&&text.endsWith('}'))||(text.startsWith('[')&&text.endsWith(']')))return JSON.parse(text);return text}
+function loadFile(file){const text=read(file),extension=path.extname(file).toLowerCase();if(extension==='.json'){const parsed=JSON.parse(text);return Array.isArray(parsed)?parsed:parsed.records||[]}if(extension==='.csv')return parseCsv(text);throw new Error('Only CSV and JSON are supported.')}
+const csvSafe=value=>{let text=typeof value==='object'&&value!==null?JSON.stringify(value):String(value??'');if(/^[=+\-@\t\r]/.test(text))text="'"+text;if(/[",\r\n]/.test(text))text='"'+text.replace(/"/g,'""')+'"';return text};
+function sourceTemplate(){return{sourceId:'',profileId,sourceType:'unknown',title:'',manufacturer:null,model:null,sourceUrl:null,consultedAt:null,effectiveUntil:null,shippingExcluded:true,taxExcluded:true,notes:null}}
+function itemTemplate(entityType){return{itemId:'',profileId,entityType,name:'',commercialDescription:'',category:'',subcategory:'',manufacturer:null,model:null,internalSku:null,active:true,available:true,favorite:false,tags:[],priceBookReference:null,technicalDataReference:null,sourceReference:null,version:1}}
+function priceTemplate(){return{priceRecordId:'',itemId:'',profileId,amount:null,currency:'USD',priceType:'provisionalEstimate',status:'pending-review',sourceId:null,capturedAt:null,effectiveFrom:null,effectiveUntil:null,taxIncluded:false,shippingIncluded:false,installationIncluded:false,region:null,confidence:'pending-review',notes:null,version:1}}
+function template(){
+  const definitions={equipment:itemTemplate('equipment'),trailers:itemTemplate('trailer-model'),'trailer-options':itemTemplate('trailer-option'),packages:itemTemplate('package'),services:itemTemplate('service'),prices:priceTemplate(),sources:sourceTemplate()};
+  for(const [name,value] of Object.entries(definitions)){const folder=name==='trailer-options'?'trailers':name,file=path.join(BASE,folder,`${name}-template.csv`),headers=Object.keys(value);atomicWrite(file,headers.join(',')+'\n'+headers.map(key=>csvSafe(value[key])).join(',')+'\n');atomicWrite(file.replace(/\.csv$/,'.json'),JSON.stringify([value],null,2)+'\n')}
+  for(const folder of ['staging','reports'])atomicWrite(path.join(BASE,folder,'.gitkeep'),'');console.log(JSON.stringify({profileId,generated:Object.keys(definitions),xlsxDependency:false},null,2));
+}
+function files(){if(!fs.existsSync(BASE))return[];return fs.readdirSync(BASE,{recursive:true}).map(name=>path.join(BASE,name)).filter(file=>/\.(csv|json)$/i.test(file)&&!/-template\./.test(file)&&!file.includes(path.sep+'reports'+path.sep)&&!file.includes(path.sep+'staging'+path.sep))}
+function classify(file){const relative=path.relative(BASE,file).replace(/\\/g,'/');if(relative.startsWith('prices/'))return'prices';if(relative.startsWith('sources/'))return'sources';return Object.keys(TYPES).find(type=>relative.startsWith((type==='trailer-options'?'trailers':type)+'/')&&path.basename(file).startsWith(type))||Object.keys(TYPES).find(type=>relative.startsWith(type+'/'))}
+function loadState(){const file=path.join(BASE,'registry.json');return fs.existsSync(file)?JSON.parse(read(file)):{schemaVersion:1,profileId,items:[],prices:[],sources:[],catalogHistory:[],priceHistory:[],imports:[]}}
+function validateSource(source){const errors=[];const allowed=['internal-excel','internal-price-list','supplier-price-list','supplier-website','market-research','legacy-catalog','manual-entry','unknown'];if(!source||source.profileId!==profileId)errors.push('source profile mismatch');if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(source?.sourceId||''))errors.push('invalid sourceId');if(!allowed.includes(source?.sourceType))errors.push('invalid sourceType');if(source?.sourceUrl&&!/^https?:\/\/[^\s<>"'`]+$/i.test(source.sourceUrl))errors.push('unsafe source URL');return errors}
+function collect(){
+  const state=loadState(),incoming={items:[],prices:[],sources:[]},errors=[];
+  for(const file of files()){try{const type=classify(file);if(!type)continue;for(const row of loadFile(file)){if(type==='prices')incoming.prices.push(row);else if(type==='sources')incoming.sources.push(row);else incoming.items.push({...row,entityType:row.entityType||TYPES[type]})}}catch(error){errors.push({file:path.relative(ROOT,file),message:error.message})}}
+  const itemIds=new Set([...state.items,...incoming.items].map(row=>row.itemId)),sourceIds=new Set([...state.sources,...incoming.sources].map(row=>row.sourceId));
+  const catalog=catalogLib.createIsolatedRegistry();try{catalog.initializeCommercialCatalog({profileId,records:[...state.items,...incoming.items]})}catch(error){errors.push({scope:'catalog',message:error.message})}
+  const prices=priceLib.createIsolatedPriceBook();prices.initializePriceBook({profileId,records:state.prices,sources:[...state.sources,...incoming.sources]});
+  incoming.sources.forEach(row=>errors.push(...validateSource(row).map(message=>({sourceId:row.sourceId,message}))));
+  incoming.prices.forEach(row=>{const result=prices.validatePriceRecord(row,{profileId,itemIds,sourceIds});errors.push(...result.errors.map(message=>({priceRecordId:row.priceRecordId,message})))});
+  const duplicate=(rows,key,label)=>{const seen=new Set();for(const row of rows){if(seen.has(row[key]))errors.push({scope:label,message:`Duplicate ${key}: ${row[key]}`});seen.add(row[key])}};
+  duplicate([...state.items,...incoming.items],'itemId','catalog');duplicate([...state.prices,...incoming.prices],'priceRecordId','prices');duplicate([...state.sources,...incoming.sources],'sourceId','sources');
+  return{state,incoming,errors,catalog,prices};
+}
+function preview(){
+  const result=collect(),report={profileId,dryRun:flag('--dry-run'),items:result.incoming.items.length,prices:result.incoming.prices.length,sources:result.incoming.sources.length,errors:result.errors,willCreateBackup:true,willPreserveHistory:true};console.log(JSON.stringify({preview:report},null,2));return{...result,report}
+}
+function writeReport(name,payload){const file=path.join(BASE,'reports',`${name}-${Date.now()}.json`);atomicWrite(file,JSON.stringify(payload,null,2)+'\n');return file}
+function doImport(){
+  const result=preview();if(result.errors.length)throw new Error('Import blocked by validation/conflicts.');if(flag('--dry-run'))return;
+  const registry=path.join(BASE,'registry.json'),backup=path.join(BASE,'staging',`registry-${Date.now()}.backup.json`);if(fs.existsSync(registry))atomicWrite(backup,read(registry));
+  const now=new Date().toISOString(),next={...result.state,profileId,items:[...result.state.items,...result.incoming.items],prices:[...result.state.prices,...result.incoming.prices],sources:[...result.state.sources,...result.incoming.sources],imports:[...(result.state.imports||[]),{importId:crypto.randomUUID(),createdAt:now,backup:path.relative(BASE,backup),counts:{items:result.incoming.items.length,prices:result.incoming.prices.length,sources:result.incoming.sources.length}}]};
+  atomicWrite(registry,JSON.stringify(next,null,2)+'\n');console.log(`Imported atomically. Report: ${writeReport('import',{...result.report,backup,sha256:crypto.createHash('sha256').update(JSON.stringify(next)).digest('hex')})}`);
+}
+function rollback(){const state=loadState(),last=state.imports?.at(-1);if(!last?.backup)throw new Error('No rollback backup available.');const backup=safePath(path.join(BASE,last.backup));if(!fs.existsSync(backup))throw new Error('Rollback backup is missing.');atomicWrite(path.join(BASE,'registry.json'),read(backup));console.log(`Rolled back ${last.importId}. Historical backup retained.`)}
+function services(){const state=loadState(),catalog=catalogLib.createIsolatedRegistry(),prices=priceLib.createIsolatedPriceBook();catalog.initializeCommercialCatalog({profileId,records:state.items,history:state.catalogHistory});prices.initializePriceBook({profileId,records:state.prices,history:state.priceHistory,sources:state.sources});return{state,catalog,prices}}
+function validate(){const result=collect();console.log(JSON.stringify({profileId,valid:!result.errors.length,items:result.state.items.length,prices:result.state.prices.length,sources:result.state.sources.length,errors:result.errors},null,2));if(result.errors.length)process.exitCode=1}
+function coverage(){const {state,prices}=services();console.log(JSON.stringify(prices.getCoverage(state.items.map(row=>row.itemId)),null,2))}
+function conflicts(){const {catalog,prices}=services(),rows=[...catalog.getConflicts(),...prices.getConflicts()];console.log(JSON.stringify({profileId,count:rows.length,conflicts:rows},null,2));if(rows.length)process.exitCode=1}
+function exportReview(){const {state,prices}=services(),headers=['itemId','name','category','currentPrice','priceStatus','lastReviewed','sourceState','needsMarketResearch','priority'],queue=new Map(prices.getResearchQueue(state.items.map(row=>row.itemId)).map(row=>[row.itemId,row])),rows=state.items.map(item=>({...item,...queue.get(item.itemId)})),text=headers.join(',')+'\n'+rows.map(row=>headers.map(key=>csvSafe(row[key])).join(',')).join('\n')+'\n',file=path.join(BASE,'reports','commercial-pricing-review.csv');atomicWrite(file,text);console.log(`Review: ${file}`)}
+try{if(command==='template')template();else if(command==='validate')validate();else if(command==='preview')preview();else if(command==='import')doImport();else if(command==='rollback')rollback();else if(command==='coverage')coverage();else if(command==='conflicts')conflicts();else if(command==='export-review')exportReview();else throw new Error('Unknown commercial-data command.')}catch(error){console.error(error.message);process.exit(1)}

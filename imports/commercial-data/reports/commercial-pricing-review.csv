@@ -1,0 +1,43 @@
+itemId,name,category,currentPrice,priceStatus,lastReviewed,sourceState,needsMarketResearch,priority
+eq-griddle,Griddle,cat-cooking,1850,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-fryer,Fryer,cat-cooking,1450,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-four-burner-range,Four-Burner Range,cat-cooking,2100,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-sandwich-prep-table,Sandwich Prep Table,cat-preparation,2450,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-worktop-refrigerator,Worktop Refrigerator,cat-refrigeration,2300,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-upright-refrigerator,Upright Refrigerator,cat-refrigeration,2800,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-upright-freezer,Upright Freezer,cat-refrigeration,2950,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-chef-base,Chef Base,cat-refrigeration,3200,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-three-compartment-sink,Three-Compartment Sink,cat-sinks-plumbing,1850,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-hand-sink,Hand Sink,cat-sinks-plumbing,650,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-water-heater,Water Heater,cat-sinks-plumbing,850,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-vent-hood,Vent Hood,cat-ventilation,4200,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-exhaust-fan,Exhaust Fan,cat-ventilation,1250,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-fire-suppression,Fire Suppression System,cat-fire-suppression,4800,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-air-conditioner,Air Conditioner,cat-electrical,2400,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-serving-window,Serving Window,cat-exterior,1800,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-exterior-shelf,Exterior Shelf,cat-exterior,550,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+eq-generator-connection,Generator Connection,cat-electrical,950,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+trailer-10-ft,10 ft,food-trailer,29500,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+trailer-12-ft,12 ft,food-trailer,32500,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+trailer-14-ft,14 ft,food-trailer,36500,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+trailer-16-ft,16 ft,food-trailer,40500,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+trailer-20-ft,20 ft,food-trailer,48500,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+trailer-23-ft,23 ft,food-trailer,54500,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+feature-custom-exterior-color,Custom exterior color,uncategorized,1800,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+feature-exterior-wrap,Exterior wrap,uncategorized,4200,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+feature-additional-serving-window,Additional serving window,uncategorized,1800,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+feature-additional-exterior-shelf,Additional exterior shelf,uncategorized,550,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+feature-generator-connection,Generator connection,uncategorized,950,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+feature-delivery,Delivery,uncategorized,1200,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+feature-extended-warranty,Extended warranty,uncategorized,2500,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+feature-custom-interior-layout,Custom interior layout,uncategorized,1500,pending-review,2026-07-12T00:00:00.000Z,known,true,normal
+concept-burgers-fries,Burgers and Fries,uncategorized,,missing,,missing,true,high
+concept-tacos-mexican,Tacos and Mexican Food,uncategorized,,missing,,missing,true,high
+concept-wings,Wings,uncategorized,,missing,,missing,true,high
+concept-soul-food,Soul Food,uncategorized,,missing,,missing,true,high
+concept-jamaican-food,Jamaican Food,uncategorized,,missing,,missing,true,high
+concept-pizza,Pizza,uncategorized,,missing,,missing,true,high
+concept-ice-cream,Ice Cream,uncategorized,,missing,,missing,true,high
+concept-coffee,Coffee,uncategorized,,missing,,missing,true,high
+concept-desserts,Desserts,uncategorized,,missing,,missing,true,high
+concept-custom,Custom Concept,uncategorized,,missing,,missing,true,high

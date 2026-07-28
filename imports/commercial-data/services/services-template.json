@@ -1,0 +1,22 @@
+[
+  {
+    "itemId": "",
+    "profileId": "miami-trailer",
+    "entityType": "service",
+    "name": "",
+    "commercialDescription": "",
+    "category": "",
+    "subcategory": "",
+    "manufacturer": null,
+    "model": null,
+    "internalSku": null,
+    "active": true,
+    "available": true,
+    "favorite": false,
+    "tags": [],
+    "priceBookReference": null,
+    "technicalDataReference": null,
+    "sourceReference": null,
+    "version": 1
+  }
+]
