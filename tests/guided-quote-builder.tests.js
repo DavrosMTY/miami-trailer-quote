@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('assert'),fs=require('fs'),path=require('path');
+const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8');
+let passed=0;
+function test(name,fn){try{fn();passed++;console.log(`PASS ${name}`)}catch(error){console.error(`FAIL ${name}: ${error.message}`);process.exitCode=1}}
+const core=require('../scripts/profile-core.js'),profile=core.resolveProfile('miami-trailer');
+const source=read('www/services/guided-quote-builder.js'),html=read('www/index.html'),bootstrap=read('www/services/app-bootstrap.js');
+test('Miami visible identity is updated',()=>{assert.equal(profile.companyName,'Miami Food Trailer');assert.equal(profile.productName,'Miami Food Trailer Quote');assert.equal(profile.branding.companyDisplayName,'Miami Food Trailer')});
+test('stable Miami storage identity is unchanged',()=>{assert.equal(profile.profileId,'miami-trailer');assert.equal(profile.appIdentifier,'com.miamitrailer.quote');assert.equal(profile.databaseFilename,'miami-trailer-quote.sqlite3');assert.equal(profile.quotePrefix,'MIA')});
+test('shared defaults and Miami guided configuration resolve',()=>{assert.equal(profile.quoteBuilder.defaultMode,'guided');assert.equal(profile.quoteBuilder.autoSaveDelayMs,800);assert.deepEqual(profile.quoteBuilder.steps,['customer','trailer','equipment','pricing','review'])});
+test('central state has required fields',()=>['quoteId','quoteNumber','status','currentStep','completedSteps','customer','trailer','equipment','pricing','notes','warnings','dirty','createdAt','updatedAt','schemaVersion','sourceProfileId'].forEach(x=>assert.match(source,new RegExp(`${x}[:}]`))));
+test('controlled API is exposed',()=>['createGuidedQuote','loadGuidedQuote','updateGuidedQuoteSection','goToGuidedStep','saveGuidedDraft','resumeGuidedDraft','cancelGuidedQuote','getGuidedQuoteSummary'].forEach(x=>assert.match(source,new RegExp(x))));
+test('five steps and progress are present',()=>['customer','trailer','equipment','pricing','review'].forEach(step=>assert.match(source,new RegExp(`data-guided-panel=\"${step}\"`))));
+test('Back Continue and compact summary are present',()=>{assert.match(source,/id="guidedBack"/);assert.match(source,/id="guidedContinue"/);assert.match(source,/guidedSummaryTotal/)});
+test('minimum customer and profile catalog paths are used',()=>{assert.match(source,/guidedCustomerName/);assert.match(source,/profileCatalogService\.listTrailers/);assert.match(source,/profileCatalogService\.listEquipment/)});
+test('existing services persist a single debounced draft',()=>{assert.match(source,/setTimeout\(\(\)=>saveGuidedDraft\(\)/);assert.match(source,/root\.quoteService\.save/);assert.match(source,/if\(savePromise\)return savePromise/)});
+test('metadata and profile isolation are enforced',()=>{assert.match(source,/builderMode:'guided'/);assert.match(source,/guidedBuilderVersion:'1\.0'/);assert.match(source,/belongs to another profile/)});
+test('guided UI has no inline event handlers',()=>{assert.doesNotMatch(source,/\son(?:click|change|submit|input)=/i);assert.match(source,/addEventListener/)});
+test('bootstrap reports guided builder ready',()=>{assert.match(bootstrap,/status\.guidedQuoteBuilder = 'ready'/);assert.match(bootstrap,/guided-quote-builder/)});
+test('quote list distinguishes and resumes guided drafts',()=>{assert.match(html,/Guided Draft/);assert.match(html,/data-guided-resume/)});
+test('advanced builder fallback remains',()=>{assert.match(source,/Open Advanced Builder/);assert.match(source,/root\.showQuoteBuilder/)});
+test('UTF-8 files contain no replacement character',()=>{for(const file of ['www/services/guided-quote-builder.js','www/guided-quote-builder.css'])assert.doesNotMatch(read(file),/\uFFFD/)});
+if(!process.exitCode)console.log(`Guided Quote Builder: ${passed} checks passed.`);

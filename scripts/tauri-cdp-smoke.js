@@ -7,6 +7,7 @@ const { waitForAppReadiness } = require('./smoke-readiness.js');
 const repoRoot = path.resolve(__dirname, '..');
 const mode = process.argv.includes('--dev') ? 'dev' : 'release';
 const installedMode = process.argv.includes('--installed');
+const guidedMode = process.argv.includes('--guided');
 const port = Number(process.env.TAURI_CDP_PORT || (mode === 'dev' ? 9333 : 9334));
 const exeArgIndex = process.argv.indexOf('--exe');
 const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
@@ -308,6 +309,54 @@ async function main() {
     assert.strictEqual(servicePersistenceResult.domainSchemaVersion, 2, 'new saved quotes should include domainModel schemaVersion 2');
     if (process.env.SMOKE_PROFILE === '1') assert.match(servicePersistenceResult.quoteNumber, new RegExp(`^${process.env.SMOKE_EXPECTED_PREFIX || 'MIA'}-\\d{4}-\\d{4}$`));
 
+    const guidedResult = guidedMode ? await evaluate(cdp, `(async () => {
+      window.__guidedUnhandledRejections = [];
+      window.__guidedCspViolations = [];
+      window.addEventListener('unhandledrejection', event => window.__guidedUnhandledRejections.push(String(event.reason)));
+      document.addEventListener('securitypolicyviolation', event => window.__guidedCspViolations.push(event.violatedDirective));
+      await window.navigateApp('quote');
+      const host = document.getElementById('guidedQuoteBuilder');
+      const customer = document.getElementById('guidedCustomerName');
+      customer.value = 'Guided QA ' + Date.now();
+      customer.dispatchEvent(new Event('input', { bubbles:true }));
+      document.getElementById('guidedContinue').click();
+      document.querySelector('[data-trailer-id]')?.click();
+      document.getElementById('guidedContinue').click();
+      const equipment = document.querySelector('[data-equipment-id]');
+      equipment.checked = true;
+      equipment.dispatchEvent(new Event('change', { bubbles:true }));
+      document.getElementById('guidedContinue').click();
+      const pricingText = document.getElementById('guidedPricing').textContent;
+      document.getElementById('guidedContinue').click();
+      document.getElementById('guidedReviewSave').click();
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      const before = window.guidedQuoteBuilder.getState();
+      return {
+        opened: host.classList.contains('is-open'),
+        step: before.currentStep,
+        quoteId: before.quoteId,
+        quoteNumber: before.quoteNumber,
+        saveStatus: before.saveStatus,
+        pricingText,
+        builderMode: (await window.quoteService.getById(before.quoteId))?.metadata?.builderMode,
+        inlineHandlers: host.querySelectorAll('[onclick],[onchange],[onsubmit],[oninput]').length,
+        provider: window.activePersistenceProvider.getProvider()?.type,
+        consoleErrors: [],
+        unhandledRejections: window.__guidedUnhandledRejections,
+        cspViolations: window.__guidedCspViolations
+      };
+    })()`) : null;
+    if (guidedResult) {
+      assert.strictEqual(guidedResult.opened, true, 'New Quote should open Guided Builder');
+      assert.strictEqual(guidedResult.step, 'review', 'guided navigation should reach Review');
+      assert.match(guidedResult.quoteNumber, /^MIA-\d{4}-\d{4}$/, 'guided quote should use the Miami counter');
+      assert.strictEqual(guidedResult.saveStatus, 'Saved', 'guided draft should save');
+      assert.strictEqual(guidedResult.builderMode, 'guided', 'guided metadata should persist');
+      assert.strictEqual(guidedResult.provider, 'sqlite', 'guided draft should use SQLite');
+      assert.strictEqual(guidedResult.inlineHandlers, 0, 'guided controls should have no inline handlers');
+      assert.match(guidedResult.pricingText, /Total/, 'pricing step should display a total');
+    }
+
     const documentResult = process.env.SMOKE_DOCUMENTS === '1' ? await evaluate(cdp, `(async () => {
       const model = await window.quoteDocumentService.buildQuoteDocumentModel('${servicePersistenceResult.quoteId}');
       const html = window.quoteDocumentService.renderQuoteDocument(model);
@@ -352,6 +401,29 @@ async function main() {
     if (process.env.SMOKE_CATALOG === '1') {
       assert.strictEqual(servicePersistenceResult.catalogItemSnapshot.sourceProfile, process.env.SMOKE_EXPECTED_PROFILE || 'miami-trailer');
       assert.deepStrictEqual(serviceReloadResult.catalogItemSnapshot, servicePersistenceResult.catalogItemSnapshot);
+    }
+    const guidedReloadResult = guidedResult ? await evaluate(cdp, `(async () => {
+      await window.navigateApp('quotes');
+      const continueButton = document.querySelector('[data-guided-resume="${guidedResult.quoteId}"]');
+      continueButton?.click();
+      await new Promise(resolve => setTimeout(resolve, 300));
+      const resumed = window.guidedQuoteBuilder.getState();
+      document.getElementById('guidedAdvanced')?.click();
+      await new Promise(resolve => setTimeout(resolve, 900));
+      const advancedOpened = !document.getElementById('guidedQuoteBuilder').classList.contains('is-open');
+      const quote = await window.quoteService.getById('${guidedResult.quoteId}');
+      const deleted = await window.quoteService.delete('${guidedResult.quoteId}');
+      const customerDeleted = quote?.customer?.id ? await window.activePersistenceProvider.getProvider().customers.deleteCustomer(quote.customer.id) : {ok:true};
+      return {continuePresent:Boolean(continueButton),quoteNumber:resumed.quoteNumber,currentStep:resumed.currentStep,advancedOpened,deleted:deleted.ok,customerDeleted:customerDeleted.ok,unhandledRejections:window.__guidedUnhandledRejections||[],cspViolations:window.__guidedCspViolations||[]};
+    })()`) : null;
+    if (guidedReloadResult) {
+      assert.strictEqual(guidedReloadResult.continuePresent, true, 'quote list should show Continue');
+      assert.strictEqual(guidedReloadResult.quoteNumber, guidedResult.quoteNumber, 'resume should keep the quote number');
+      assert.strictEqual(guidedReloadResult.currentStep, 'review', 'resume should restore the previous step');
+      assert.strictEqual(guidedReloadResult.advancedOpened, true, 'Advanced Builder fallback should open');
+      assert.strictEqual(guidedReloadResult.deleted, true, 'guided QA quote should be cleaned up');
+      assert.deepStrictEqual(guidedReloadResult.unhandledRejections, [], 'unhandled rejections should be zero');
+      assert.deepStrictEqual(guidedReloadResult.cspViolations, [], 'CSP violations should be zero');
     }
     const serviceCleanupResult = await evaluate(cdp, `(async () => {
       const quoteDeleted = await window.quoteService.delete('${servicePersistenceResult.quoteId}');
@@ -416,6 +488,8 @@ async function main() {
       servicePersistenceResult,
       documentResult,
       serviceReloadResult,
+      guidedResult,
+      guidedReloadResult,
       serviceCleanupResult,
       jsonFetchResult,
       offlineResult,
@@ -425,6 +499,8 @@ async function main() {
         canceled: item.canceled
       })),
       consoleErrors: errors,
+      unhandledRejections: guidedReloadResult?.unhandledRejections || [],
+      cspViolations: guidedReloadResult?.cspViolations || [],
       childOutputTail: childOutput.slice(-2000)
     };
 

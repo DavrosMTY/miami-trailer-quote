@@ -70,6 +70,9 @@
     "app:smoke:interactive:dev": "node scripts/tauri-cdp-smoke.js --dev --interactive",
     "app:smoke:interactive:release": "node scripts/tauri-cdp-smoke.js --interactive",
     "app:smoke:interactive:installed": "node scripts/tauri-cdp-smoke.js --interactive --installed",
+    "app:smoke:guided:dev": "node scripts/guided-smoke.js --dev",
+    "app:smoke:guided:release": "node scripts/guided-smoke.js --release",
+    "app:smoke:guided:installed": "node scripts/guided-smoke.js --installed",
     "app:smoke:sqlite:release": "node scripts/tauri-sqlite-bootstrap-smoke.js",
     "app:smoke:sqlite:dev": "node scripts/tauri-sqlite-bootstrap-smoke.js --dev",
     "app:smoke:sqlite-repositories:release": "node scripts/tauri-sqlite-repositories-smoke.js",
@@ -103,7 +106,8 @@
     "test:documents": "node tests/quote-document-service.tests.js",
     "test:release": "node tests/profile-release-pipeline.tests.mjs",
     "test:final-audit": "node tests/white-label-final-audit.tests.mjs",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents && npm run test:release && npm run test:final-audit"
+    "test:guided": "node tests/guided-quote-builder.tests.js",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents && npm run test:release && npm run test:final-audit && npm run test:guided"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"

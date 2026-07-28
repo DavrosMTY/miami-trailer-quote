@@ -3,7 +3,7 @@ const assert=require('assert'),fs=require('fs'),path=require('path'),core=requir
 const root=path.resolve(__dirname,'..');let passed=0;const test=(n,f)=>{try{f();passed++;console.log(`PASS ${n}`)}catch(e){console.error(`FAIL ${n}: ${e.stack||e}`);process.exitCode=1}};
 const miami=core.resolveProfile('miami-trailer'),sample=core.resolveProfile('sample-brand'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 test('branding defaults are complete',()=>{const b=core.loadDefaults().branding;for(const k of ['logo','logoCompact','logoDark','logoLight','appIcon','installerIcon','primaryColor','secondaryColor','accentColor','backgroundColor','surfaceColor','textColor','mutedTextColor','dangerColor','successColor','warningColor','borderColor','sidebarBackground','sidebarText','headerBackground','fontFamily','headingFontFamily','borderRadius','companyDisplayName','shortDisplayName','tagline','welcomeTitle','welcomeMessage'])assert.ok(Object.hasOwn(b,k),k)});
-test('Miami overrides identity',()=>assert.equal(miami.branding.companyDisplayName,'Miami Food Trailer Company'));
+test('Miami overrides identity',()=>assert.equal(miami.branding.companyDisplayName,'Miami Food Trailer'));
 test('sample fixture differs',()=>{assert.notEqual(sample.branding.primaryColor,miami.branding.primaryColor);assert.notEqual(sample.databaseFilename,miami.databaseFilename)});
 test('CSS variables declared',()=>assert.match(read('www/index.html'),/--brand-primary/));
 test('light overrides exist',()=>assert.equal(miami.branding.light.backgroundColor,'#f0ece8'));

@@ -15,7 +15,7 @@ test('discount snapshot retained',async()=>assert.equal((await load().service.bu
 test('tax snapshot retained',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).taxes[0].amount,0));
 test('financing snapshot retained',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).financedAmount,27750));
 test('terms are versioned',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).termsVersion,'1.0.0'));
-test('branding comes from profile',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).branding.companyName,'Miami Food Trailer Company'));
+test('branding comes from profile',async()=>assert.equal((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).branding.companyName,'Miami Food Trailer'));
 test('local logo path',async()=>assert.match((await load().service.buildQuoteDocumentModel('miami-trailer-document-qa')).branding.logo,/^generated\/brand-assets\//));
 test('logo fallback stays local',async()=>{const h=load('miami-trailer',x=>x,p=>{p.branding.logo='';return p});assert.equal((await h.service.buildQuoteDocumentModel(h.record.id)).branding.logo,'generated/brand-assets/logo.png')});
 test('safe deterministic filename',()=>{const h=load();assert.equal(h.service.generateQuoteFilename(h.record),'MIA-2026-0001-Isolation-Document-QA.pdf')});

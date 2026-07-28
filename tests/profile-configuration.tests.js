@@ -2,7 +2,7 @@
 const assert=require('assert');const fs=require('fs');const path=require('path');const vm=require('vm');const {spawnSync}=require('child_process');const core=require('../scripts/profile-core');
 let passed=0;function test(name,fn){try{fn();passed++;console.log(`PASS ${name}`)}catch(e){console.error(`FAIL ${name}: ${e.stack||e}`);process.exitCode=1}}
 function invalid(change){const p=JSON.parse(JSON.stringify(core.resolveProfile('miami-trailer')));change(p);return p}
-test('Miami profile is valid',()=>assert.equal(core.resolveProfile('miami-trailer').productName,'Miami Trailer Quote'));
+test('Miami profile is valid',()=>assert.equal(core.resolveProfile('miami-trailer').productName,'Miami Food Trailer Quote'));
 test('shared defaults load',()=>assert.equal(core.loadDefaults().features.backups,true));
 test('overrides replace arrays and merge objects',()=>{const x=core.mergeProfileWithDefaults({app:{supportedLocales:['en-US']},branding:{colors:{a:1,b:2}},businessRules:{},features:{},contact:{branches:[{code:'X'}]}},{profile:{supportedLocales:['es-MX']},branding:{colors:{b:3}},businessRules:{},features:{},contact:{branches:[]}});assert.deepEqual(x.supportedLocales,['es-MX']);assert.deepEqual(x.branding.colors,{a:1,b:3});assert.deepEqual(x.contact.branches,[])});
 test('runtime config deeply frozen',()=>{const p=core.resolveProfile('miami-trailer');assert.ok(Object.isFrozen(p)&&Object.isFrozen(p.features)&&Object.isFrozen(p.contact.branches))});
