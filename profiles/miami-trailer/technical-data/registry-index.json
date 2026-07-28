@@ -1,0 +1,1597 @@
+{
+  "schemaVersion": 1,
+  "profileId": "miami-trailer",
+  "dataVersion": "1.0.0",
+  "lastImport": null,
+  "records": [
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-griddle-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-griddle",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 36,
+        "depth": 30,
+        "height": 16,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": false,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": true,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": true,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-fryer-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-fryer",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 16,
+        "depth": 30,
+        "height": 45,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": false,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": true,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": true,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-four-burner-range-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-four-burner-range",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 24,
+        "depth": 30,
+        "height": 36,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": false,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": true,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": true,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-sandwich-prep-table-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-sandwich-prep-table",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 48,
+        "depth": 30,
+        "height": 43,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": true,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-worktop-refrigerator-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-worktop-refrigerator",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 48,
+        "depth": 30,
+        "height": 36,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": true,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-upright-refrigerator-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-upright-refrigerator",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 29,
+        "depth": 32,
+        "height": 82,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": true,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-upright-freezer-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-upright-freezer",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 29,
+        "depth": 32,
+        "height": 82,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": true,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-chef-base-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-chef-base",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 48,
+        "depth": 32,
+        "height": 26,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": true,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-three-compartment-sink-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-three-compartment-sink",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 72,
+        "depth": 24,
+        "height": 43,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": false,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-hand-sink-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-hand-sink",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 15,
+        "depth": 15,
+        "height": 15,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": false,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-water-heater-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-water-heater",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 14,
+        "depth": 14,
+        "height": 20,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": true,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-vent-hood-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-vent-hood",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 96,
+        "depth": 48,
+        "height": 24,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": true,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-exhaust-fan-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-exhaust-fan",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 24,
+        "depth": 24,
+        "height": 24,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": true,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-fire-suppression-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-fire-suppression",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 0,
+        "depth": 0,
+        "height": 0,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": false,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-air-conditioner-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-air-conditioner",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 30,
+        "depth": 40,
+        "height": 16,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": true,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-serving-window-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-serving-window",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 72,
+        "depth": 4,
+        "height": 36,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": false,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-exterior-shelf-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-exterior-shelf",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 72,
+        "depth": 12,
+        "height": 2,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": false,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-equipment-eq-generator-connection-v1",
+      "profileId": "miami-trailer",
+      "entityType": "equipment",
+      "entityId": "eq-generator-connection",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "width": 0,
+        "depth": 0,
+        "height": 0,
+        "unit": "in"
+      },
+      "weight": {
+        "value": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "required": true,
+        "voltage": null,
+        "phase": null,
+        "frequencyHz": null,
+        "watts": null,
+        "amps": null,
+        "dedicatedCircuit": null,
+        "plugType": null
+      },
+      "gas": {
+        "required": false,
+        "fuelTypes": [],
+        "inputBtuPerHour": null,
+        "manifoldPressure": null
+      },
+      "ventilation": {
+        "underHoodRequired": false,
+        "hoodType": null,
+        "minimumHoodLength": null,
+        "clearanceFront": null,
+        "clearanceRear": null,
+        "clearanceSides": null
+      },
+      "plumbing": {
+        "waterRequired": null,
+        "drainRequired": null,
+        "waterConnection": null,
+        "drainConnection": null
+      },
+      "operational": {
+        "heatProducing": null,
+        "openFlame": null,
+        "greaseProducing": null
+      },
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy values are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-10-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-10-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 10,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-12-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-12-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 12,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-14-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-14-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 14,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-16-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-16-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 16,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-20-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-20-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 20,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-23-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-23-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 23,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "sourceId": "source-miami-legacy-catalog",
+      "sourceType": "legacy-existing-data",
+      "title": "Existing Miami profile catalog",
+      "manufacturer": null,
+      "model": null,
+      "documentVersion": "1.0.0",
+      "publishedAt": null,
+      "receivedAt": "2026-07-28",
+      "fileReference": "catalog/equipment.json and catalog/trailers.json",
+      "pageReference": null,
+      "notes": "Values are preserved exactly and remain unverified."
+    }
+  ],
+  "packageIds": [],
+  "snapshots": []
+}

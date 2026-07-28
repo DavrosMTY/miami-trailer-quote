@@ -142,6 +142,11 @@
       quoteNumber = generated.quoteNumber;
       nextStore = generated.store;
     }
+    const technicalDataSnapshot=input.technicalDataSnapshot||root.profileTechnicalDataRegistryService?.createTechnicalDataSnapshot?.({
+      equipmentIds:(input.equipment||[]).map(item=>item.equipmentId||item.catalogItemId||item.id).filter(Boolean),
+      trailerId:input.trailerConfiguration?.trailerId||input.trailerConfiguration?.id||null,
+      packageIds:input.technicalPackageIds||[]
+    })||null;
     const legacyQuote = {
         id: input.id || makeId('quote'),
         schemaVersion: input.schemaVersion,
@@ -158,6 +163,7 @@
         trailerConfiguration: clone(input.trailerConfiguration || {}),
         businessConcept: clone(input.businessConcept || {}),
         equipment: clone(input.equipment || []),
+        technicalDataSnapshot: clone(technicalDataSnapshot),
         additionalFeatures: clone(input.additionalFeatures || []),
         fees: clone(input.fees || []),
         discounts: clone(input.discounts || []),

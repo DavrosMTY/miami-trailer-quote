@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 1,
+  "profileId": "miami-trailer",
+  "records": [
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-10-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-10-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 10,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-12-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-12-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 12,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-14-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-14-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 14,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-16-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-16-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 16,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-20-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-20-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 20,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "technical-trailer-trailer-23-ft-v1",
+      "profileId": "miami-trailer",
+      "entityType": "trailer",
+      "entityId": "trailer-23-ft",
+      "technicalDataVersion": "1.0.0",
+      "status": "incomplete",
+      "dimensions": {
+        "exteriorLength": 23,
+        "exteriorWidth": 8,
+        "unit": "ft",
+        "usableInteriorLength": null,
+        "usableInteriorWidth": null,
+        "usableInteriorHeight": null
+      },
+      "weight": {
+        "curbWeight": null,
+        "gvwr": null,
+        "payload": null,
+        "axleCount": null,
+        "axleRating": null,
+        "floorLoadLimit": null,
+        "unit": "lb"
+      },
+      "electrical": {
+        "service": null,
+        "panelCount": null,
+        "maximumKnownAmperage": null,
+        "voltage": null,
+        "phase": null,
+        "generatorCompatibility": null
+      },
+      "gas": {
+        "capacity": null,
+        "unit": null
+      },
+      "ventilation": {
+        "compatiblePackageIds": []
+      },
+      "plumbing": {
+        "freshWaterCapacity": null,
+        "greyWaterCapacity": null,
+        "unit": "gal"
+      },
+      "constraints": {
+        "roofEquipment": [],
+        "serviceWindows": [],
+        "usableLayoutZones": []
+      },
+      "ratingType": "unknown",
+      "provenance": {
+        "sourceId": "source-miami-legacy-catalog"
+      },
+      "verification": {
+        "status": "unverified",
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "verificationMethod": null,
+        "rejectionReason": null,
+        "supersededBy": null,
+        "reviewNotes": "Legacy exterior dimensions are not verified."
+      }
+    }
+  ]
+}

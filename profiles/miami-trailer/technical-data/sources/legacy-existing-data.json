@@ -1,0 +1,13 @@
+{
+  "sourceId": "source-miami-legacy-catalog",
+  "sourceType": "legacy-existing-data",
+  "title": "Existing Miami profile catalog",
+  "manufacturer": null,
+  "model": null,
+  "documentVersion": "1.0.0",
+  "publishedAt": null,
+  "receivedAt": "2026-07-28",
+  "fileReference": "catalog/equipment.json and catalog/trailers.json",
+  "pageReference": null,
+  "notes": "Values are preserved exactly and remain unverified."
+}
