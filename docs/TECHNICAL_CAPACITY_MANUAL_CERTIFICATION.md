@@ -6,7 +6,7 @@ Esta guía certifica exclusivamente `miami-trailer` `0.3.0-qa.6`, canal `qa`. No
 
 1. Cierre Miami Food Trailer Quote.
 2. Abra PowerShell en `C:\Development\MiamiTrailerQuote`.
-3. Ejecute `npm.cmd run qa:capacity:manual:prepare`.
+3. Ejecute `npm.cmd run qa:capacity:manual:prepare`. Abra la aplicación instalada, confirme la franja **QA Manual Certification Active**, pulse **View QA Status** y luego **Prepare Historical Scenario**.
 4. Copie el Session ID mostrado. Ejecute `npm.cmd run qa:capacity:manual:status`.
 5. Abra `C:\Users\josea\AppData\Local\Miami Food Trailer Quote\miami-trailer-quote.exe`.
 6. Use exactamente el trailer y Equipment impresos por `prepare`. Todos los clientes de prueba deben contener el Session ID. No use datos de clientes reales.
@@ -40,7 +40,7 @@ Guarde todas las capturas PNG en `dist\releases\miami-trailer\0.3.0-qa.6\qa\manu
 
 ## Recorrido 4: Remove Cancel
 
-1. Cree una cotización QA con el paquete de fixture. Quite por UI el Equipment que originó la necesidad.
+1. En **View QA Status**, pulse **Prepare Removal Scenario**. Quite por UI el Equipment que originó la necesidad. Use **Reset Current QA Scenario** antes de repetir un escenario.
 2. Debe aparecer **Capacity package may no longer be required.** Capture `07-remove-modal.png`.
 3. Pulse **Cancel**. Verifique paquete, Equipment, Pricing y MIA conservados. Capture `08-remove-cancel-result.png` y registre `removeCancel`.
 
@@ -70,4 +70,3 @@ Guarde todas las capturas PNG en `dist\releases\miami-trailer\0.3.0-qa.6\qa\manu
 3. Ejecute primero `npm.cmd run qa:capacity:manual:cleanup -- --dry-run`; revise los conteos.
 4. Ejecute `npm.cmd run qa:capacity:manual:cleanup`, escriba el Session ID exacto y conserve evidencia/reportes.
 5. Ejecute otra vez `npm.cmd run qa:capacity:manual:report`. La fixture debe figurar desactivada.
-

@@ -572,3 +572,6 @@ Use `npm.cmd run app:smoke:technical-capacity:installed:diagnose` to inspect the
 # Technical Capacity manual QA
 
 Para certificar la aplicación instalada `0.3.0-qa.6`, empiece con `npm.cmd run qa:capacity:manual:prepare` y siga `docs/TECHNICAL_CAPACITY_MANUAL_CERTIFICATION.md`. No ejecute este flujo sobre production.
+# QA runtime harness
+
+Technical Capacity installed manual certification uses the QA-only, expiring runtime harness documented in `docs/TECHNICAL_CAPACITY_QA_RUNTIME_HARNESS.md`. It is not part of production and does not imply a certification PASS.

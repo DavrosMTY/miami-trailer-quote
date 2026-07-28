@@ -1,0 +1,15 @@
+# Technical Capacity QA runtime harness
+
+The installed manual-certification workflow previously wrote `qa_technical_capacity_manual_fixture` to the `app_metadata` SQLite table, but only the Node certification scripts read it. The installed WebView therefore had no runtime path that could consume the authorization or expose the synthetic historical and removal scenarios.
+
+The harness is compiled for the `qa` build channel and reads the marker only through the active SQLite provider. The closed schema requires version 1, fixture type `technical-capacity-manual-certification`, a safe Session ID, profile `miami-trailer`, the exact release version, `active: true`, creation and expiration timestamps no more than eight hours apart, and only the two allowlisted scenario IDs. SQLite contains no executable content, paths, SQL, catalog records, or prices.
+
+Synthetic IDs, package data and integer-cent pricing live in `www/services/qa/manual-certification-fixtures.js`. They never modify `profiles/miami-trailer`, cannot appear without a valid session, and must be removed from a production bundle. The QA price is test-only and scoped to the QA quote/session.
+
+When authorization is valid, the non-dismissible banner says **QA Manual Certification Active** and shows the abbreviated session, expiration, profile, release, and **View QA Status**. The dialog offers only **Prepare Historical Scenario**, **Prepare Removal Scenario**, and **Reset Current QA Scenario**. No free-form IDs, prices, files, expressions, or SQL are accepted.
+
+Cleanup deletes the authorization marker and only customers/quotes containing the exact Session ID. Evidence and reports remain. Restart the app after cleanup and verify the banner is absent.
+
+A production release temporarily excludes the QA modules and script references before compilation, inspects that exclusion, and restores the working overlay afterward. `buildChannel` and `releaseVersion` originate in generated build metadata, not the DOM or DevTools.
+
+This harness enables manual execution; it is not evidence that the manual certification passed.
