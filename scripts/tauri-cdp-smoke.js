@@ -11,6 +11,7 @@ const guidedMode = process.argv.includes('--guided');
 const customerTrailerMode = process.argv.includes('--customer-trailer');
 const equipmentMode = process.argv.includes('--equipment');
 const pricingReviewMode = process.argv.includes('--pricing-review');
+const templateMode = process.argv.includes('--templates');
 const port = Number(process.env.TAURI_CDP_PORT || (mode === 'dev' ? 9333 : 9334));
 const exeArgIndex = process.argv.indexOf('--exe');
 const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
@@ -312,7 +313,52 @@ async function main() {
     assert.strictEqual(servicePersistenceResult.domainSchemaVersion, 2, 'new saved quotes should include domainModel schemaVersion 2');
     if (process.env.SMOKE_PROFILE === '1') assert.match(servicePersistenceResult.quoteNumber, new RegExp(`^${process.env.SMOKE_EXPECTED_PREFIX || 'MIA'}-\\d{4}-\\d{4}$`));
 
-    const guidedResult = guidedMode ? await evaluate(cdp, `(async () => {
+    const templateResult = templateMode ? await evaluate(cdp, `(async () => {
+      window.__guidedUnhandledRejections=[];window.__guidedCspViolations=[];
+      window.addEventListener('unhandledrejection',event=>window.__guidedUnhandledRejections.push(String(event.reason)));
+      document.addEventListener('securitypolicyviolation',event=>window.__guidedCspViolations.push(event.violatedDirective));
+      const eligible=async()=> (await window.quoteService.list({status:'Draft'})).filter(q=>q?.metadata?.builderMode==='guided'&&q.metadata.sourceProfileId===window.appProfile.profileId);
+      const clickText=(selector,text)=>{const node=[...document.querySelectorAll(selector)].find(x=>x.textContent.includes(text));if(!node)throw new Error('Missing UI control: '+text);node.click();return node};
+      for(const q of await eligible())if((q.customer?.firstName||'').startsWith('Template QA '))await window.quoteService.delete(q.id);
+      await window.navigateApp('quote');await new Promise(r=>setTimeout(r,300));
+      const draftCountBefore=(await eligible()).length,stateBefore=JSON.stringify(window.guidedQuoteBuilder.getState());
+      document.getElementById('guidedStartTemplates').click();
+      const search=document.getElementById('guidedTemplateSearch');search.value='Burgers & Fries';search.dispatchEvent(new Event('input',{bubbles:true}));
+      clickText('[data-template-preview]','Preview');
+      const previewVisible=!document.getElementById('guidedTemplatePreview').hidden;
+      document.getElementById('guidedCancelTemplatePreview').click();
+      const cancelPreviewUnchanged=JSON.stringify(window.guidedQuoteBuilder.getState())===stateBefore;
+      clickText('[data-template-preview]','Preview');
+      const draftCountAfterPreview=(await eligible()).length;
+      document.getElementById('guidedApplyTemplate').click();await new Promise(r=>setTimeout(r,1300));
+      let applied=window.guidedQuoteBuilder.getState(),applyQuoteNumber=applied.quoteNumber;
+      const duplicateAfterApply=applied.equipment.items.length-new Set(applied.equipment.items.map(x=>x.equipmentId)).size;
+      const firstTemplateId=applied.equipment.items[0].equipmentId;
+      document.querySelector('[data-equipment-quantity="'+firstTemplateId+'"]').value='2';
+      document.querySelector('[data-equipment-quantity="'+firstTemplateId+'"]').dispatchEvent(new Event('input',{bubbles:true}));
+      const manualId='eq-serving-window';document.querySelector('[data-equipment-action="add"][data-equipment-id="'+manualId+'"]')?.click();
+      window.guidedQuoteBuilder.goToGuidedStep('review');
+      const customer=document.getElementById('guidedCustomerName');customer.value='Template QA '+Date.now();customer.dispatchEvent(new Event('input',{bubbles:true}));
+      document.getElementById('guidedChangeTemplate').click();await new Promise(r=>setTimeout(r,100));
+      const changeBeforeCancel=JSON.stringify(window.guidedQuoteBuilder.getState());document.querySelector('[data-template-dialog-cancel]').click();
+      const cancelChangeUnchanged=JSON.stringify(window.guidedQuoteBuilder.getState())===changeBeforeCancel;
+      document.getElementById('guidedChangeTemplate').click();search.value='Tacos';search.dispatchEvent(new Event('input',{bubbles:true}));clickText('[data-template-preview]','Preview');clickText('[data-template-submit]','Merge');await new Promise(r=>setTimeout(r,1300));
+      const merged=window.guidedQuoteBuilder.getState(),mergePass=merged.template.templateId==='tacos',userAddedPreserved=merged.equipment.items.some(x=>x.equipmentId===manualId),userModifiedPreserved=merged.equipment.items.some(x=>x.equipmentId===firstTemplateId&&x.quantity===2);
+      document.getElementById('guidedChangeTemplate').click();search.value='Wings';search.dispatchEvent(new Event('input',{bubbles:true}));clickText('[data-template-preview]','Preview');clickText('[data-template-submit]','Replace');await new Promise(r=>setTimeout(r,1300));
+      const replaced=window.guidedQuoteBuilder.getState(),replacePass=replaced.template.templateId==='wings'&&replaced.equipment.items.some(x=>x.equipmentId===manualId);
+      const metadataRestored=Boolean((await window.quoteService.getById(replaced.quoteId))?.metadata?.guidedState?.template?.templateId==='wings');
+      document.getElementById('guidedRemoveTemplate').click();const removeBeforeCancel=JSON.stringify(window.guidedQuoteBuilder.getState());clickText('[data-remove-template]','Cancel');const cancelRemoveUnchanged=JSON.stringify(window.guidedQuoteBuilder.getState())===removeBeforeCancel;
+      document.getElementById('guidedRemoveTemplate').click();clickText('[data-remove-template]','Remove Unchanged Template Items');await new Promise(r=>setTimeout(r,1300));const afterRemoveUnchanged=window.guidedQuoteBuilder.getState(),removeUnchangedPass=!afterRemoveUnchanged.template&&afterRemoveUnchanged.equipment.items.some(x=>x.equipmentId===manualId)&&afterRemoveUnchanged.equipment.items.some(x=>x.equipmentId===firstTemplateId&&x.quantity===2);
+      window.guidedQuoteBuilder.showTemplatePreview('wings');document.getElementById('guidedApplyTemplate').click();await new Promise(r=>setTimeout(r,1300));window.guidedQuoteBuilder.goToGuidedStep('review');
+      document.getElementById('guidedRemoveTemplate').click();clickText('[data-remove-template]','Keep Current Configuration');await new Promise(r=>setTimeout(r,1300));
+      const removed=window.guidedQuoteBuilder.getState(),removeKeepPass=!removed.template&&removed.equipment.items.every(x=>x.origin==='user-added');
+      await window.guidedQuoteBuilder.saveGuidedDraft();
+      return {previewVisible,previewCreatedDraft:draftCountAfterPreview!==draftCountBefore,cancelPreviewUnchanged,duplicateEquipmentLines:duplicateAfterApply,quoteId:removed.quoteId,quoteNumber:removed.quoteNumber,sameQuoteNumberDuringOperations:removed.quoteNumber===applyQuoteNumber,userAddedPreserved,userModifiedPreserved,templateMetadataRestored:metadataRestored,changeTemplateMerge:mergePass,changeTemplateReplace:replacePass,removeKeepConfiguration:removeKeepPass,removeUnchangedItems:removeUnchangedPass,cancelChangeUnchanged,cancelRemoveUnchanged,templateTracking:replaced.template,customerId:removed.customer.customerId,consoleErrors:[],unhandledRejections:window.__guidedUnhandledRejections,cspViolations:window.__guidedCspViolations};
+    })()`) : null;
+    if(templateResult){
+      assert.strictEqual(templateResult.previewVisible,true);assert.strictEqual(templateResult.previewCreatedDraft,false);assert.strictEqual(templateResult.cancelPreviewUnchanged,true);assert.strictEqual(templateResult.duplicateEquipmentLines,0);assert.strictEqual(templateResult.sameQuoteNumberDuringOperations,true);assert.strictEqual(templateResult.userAddedPreserved,true);assert.strictEqual(templateResult.userModifiedPreserved,true);assert.strictEqual(templateResult.templateMetadataRestored,true);assert.strictEqual(templateResult.changeTemplateMerge,true);assert.strictEqual(templateResult.changeTemplateReplace,true);assert.strictEqual(templateResult.removeKeepConfiguration,true);assert.strictEqual(templateResult.removeUnchangedItems,true);assert.strictEqual(templateResult.cancelChangeUnchanged,true);assert.strictEqual(templateResult.cancelRemoveUnchanged,true);
+    }
+    const guidedResult = guidedMode&&!templateMode ? await evaluate(cdp, `(async () => {
       window.__guidedUnhandledRejections = [];
       window.__guidedCspViolations = [];
       window.addEventListener('unhandledrejection', event => window.__guidedUnhandledRejections.push(String(event.reason)));
@@ -528,6 +574,8 @@ async function main() {
       assert.deepStrictEqual(guidedReloadResult.unhandledRejections, [], 'unhandled rejections should be zero');
       assert.deepStrictEqual(guidedReloadResult.cspViolations, [], 'CSP violations should be zero');
     }
+    const templateReloadResult=templateResult?await evaluate(cdp,`(async()=>{await window.navigateApp('quote');await new Promise(r=>setTimeout(r,500));const continueVisible=!document.getElementById('guidedContinueDraft').hidden;document.getElementById('guidedContinueDraft').click();const choice=document.querySelector('[data-continue-draft="${templateResult.quoteId}"]');choice?.click();await new Promise(r=>setTimeout(r,700));const resumed=window.guidedQuoteBuilder.getState(),sameQuoteNumber=resumed.quoteNumber==='${templateResult.quoteNumber}',configurationRestored=!resumed.template&&resumed.equipment.items.length>0;window.guidedQuoteBuilder.goToGuidedStep('review');document.getElementById('guidedAdvanced').click();await new Promise(r=>setTimeout(r,900));const advancedOpened=!document.getElementById('guidedQuoteBuilder').classList.contains('is-open'),quote=await window.quoteService.getById('${templateResult.quoteId}'),deleted=await window.quoteService.delete('${templateResult.quoteId}'),customerDeleted=quote?.customer?.id?await window.activePersistenceProvider.getProvider().customers.deleteCustomer(quote.customer.id):{ok:true};return{continueVisible,choiceVisible:Boolean(choice),sameQuoteNumber,configurationRestored,advancedOpened,deleted:deleted.ok,customerDeleted:customerDeleted.ok,processRestarted:false}})()`):null;
+    if(templateReloadResult){assert.strictEqual(templateReloadResult.continueVisible,true);assert.strictEqual(templateReloadResult.choiceVisible,true);assert.strictEqual(templateReloadResult.sameQuoteNumber,true);assert.strictEqual(templateReloadResult.configurationRestored,true);assert.strictEqual(templateReloadResult.advancedOpened,true);assert.strictEqual(templateReloadResult.deleted,true)}
     const serviceCleanupResult = await evaluate(cdp, `(async () => {
       const quoteDeleted = await window.quoteService.delete('${servicePersistenceResult.quoteId}');
       const customerDeleted = await (window.persistenceProvider?.customers?.deleteCustomer('${servicePersistenceResult.customerId}') || Promise.resolve({ ok: false }));
@@ -593,6 +641,8 @@ async function main() {
       serviceReloadResult,
       guidedResult,
       guidedReloadResult,
+      templateResult,
+      templateReloadResult,
       serviceCleanupResult,
       jsonFetchResult,
       offlineResult,
