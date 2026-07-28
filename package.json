@@ -115,7 +115,7 @@
     "test:guided": "node tests/guided-quote-builder.tests.js",
     "test:guided-customer-trailer": "node tests/guided-customer-trailer.tests.js",
     "test:guided-equipment": "node tests/guided-equipment.tests.js",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents && npm run test:release && npm run test:final-audit && npm run test:guided && npm run test:guided-customer-trailer && npm run test:guided-equipment && npm run test:guided-pricing-review && npm run test:guided-templates && npm run test:technical-rules",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents && npm run test:release && npm run test:final-audit && npm run test:guided && npm run test:guided-customer-trailer && npm run test:guided-equipment && npm run test:guided-pricing-review && npm run test:guided-templates && npm run test:technical-rules && npm run test:technical-capacity",
     "app:smoke:guided-pricing-review:dev": "node scripts/guided-smoke.js --dev --customer-trailer --equipment --pricing-review",
     "app:smoke:guided-pricing-review:release": "node scripts/guided-smoke.js --release --customer-trailer --equipment --pricing-review",
     "app:smoke:guided-pricing-review:installed": "node scripts/guided-smoke.js --installed --customer-trailer --equipment --pricing-review",
@@ -127,7 +127,11 @@
     "test:technical-rules": "node tests/technical-rules.tests.js",
     "app:smoke:technical-rules:dev": "node scripts/guided-smoke.js --dev --customer-trailer --equipment --pricing-review --technical-rules",
     "app:smoke:technical-rules:release": "node scripts/guided-smoke.js --release --customer-trailer --equipment --pricing-review --technical-rules",
-    "app:smoke:technical-rules:installed": "node scripts/guided-smoke.js --installed --customer-trailer --equipment --pricing-review --technical-rules"
+    "app:smoke:technical-rules:installed": "node scripts/guided-smoke.js --installed --customer-trailer --equipment --pricing-review --technical-rules",
+    "test:technical-capacity": "node tests/technical-capacity.tests.js",
+    "app:smoke:technical-capacity:dev": "node scripts/guided-smoke.js --dev --customer-trailer --equipment --pricing-review --technical-rules --technical-capacity",
+    "app:smoke:technical-capacity:release": "node scripts/guided-smoke.js --release --customer-trailer --equipment --pricing-review --technical-rules --technical-capacity",
+    "app:smoke:technical-capacity:installed": "node scripts/guided-smoke.js --installed --customer-trailer --equipment --pricing-review --technical-rules --technical-capacity"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"

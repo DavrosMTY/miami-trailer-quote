@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "profileId": "miami-trailer",
+  "capacityRulesVersion": "1.0.0",
+  "electrical": {"deriveWattsFromVoltsAmps": false},
+  "ventilation": {"clearanceEachSideInches": null},
+  "limits": {"maximumNumber": 1000000000, "maximumItems": 500, "maximumDepth": 8},
+  "legalDisclaimer": "Commercial planning analysis only. Technical review required."
+}

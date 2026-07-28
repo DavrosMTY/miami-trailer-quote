@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "analysisVersion": "1.0.0",
+  "capacityRulesVersion": "1.0.0",
+  "profileId": "miami-trailer",
+  "activeDomains": ["electrical", "gas", "ventilation", "space", "weight", "plumbing"],
+  "readyBlocking": {
+    "insufficientPackage": true,
+    "conflicting": true,
+    "mandatoryReview": true,
+    "missingMetadata": false
+  }
+}
