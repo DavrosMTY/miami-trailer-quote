@@ -1,4 +1,4 @@
-# Miami Trailer Quote
+# Miami Food Trailer Quote
 
 Quote documents are profile-driven through `documents/`: branding, visible sections, print theme, terms and safe filename patterns are resolved into a snapshot-based model. See `docs/WHITE_LABEL_DOCUMENTS.md` and run `npm.cmd run documents:samples` or `npm.cmd run test:documents`.
 
@@ -24,7 +24,7 @@ See `docs/WHITE_LABEL_ARCHITECTURE.md` and `docs/PROFILE_BUILD_SELECTION.md`. Ge
 
 Branding is profile-driven through `profiles/<profile>/branding.json` and local PNG/ICO assets. See `docs/WHITE_LABEL_BRANDING.md`, `docs/BRANDING_SCHEMA.md` and `docs/BRAND_ASSET_REQUIREMENTS.md`.
 
-Local quote builder for Miami Food Trailer Company.
+Local quote builder for Miami Food Trailer.
 
 ## Current Scope
 
@@ -99,7 +99,7 @@ Demo data is centralized in `www/data/demo-data.js` and includes fictional leads
 The current desktop wrapper is intentionally minimal:
 
 - Tauri 2.
-- Product name: Miami Trailer Quote.
+- Product name: Miami Food Trailer Quote.
 - Identifier: `com.miamitrailer.quote`.
 - Frontend: packaged directly from `www/`.
 - No frontend framework, bundler, SQLite, updater, native filesystem access, shell access, or broad network capability.
@@ -545,3 +545,8 @@ Run `npm.cmd run audit:all` for the consolidated phase 4G gate. Create a non-ove
 draft with `npm.cmd run profile:create -- --profile <profileId>`, then follow
 `docs/NEW_CLIENT_ONBOARDING_CHECKLIST.md`. A generated draft is intentionally incomplete and
 cannot be released until its unique identity and reviewed configuration are supplied.
+# Guided Quote Builder
+
+Miami Food Trailer Quote now defaults to a five-step Guided Quote Builder (Customer, Trailer, Equipment, Pricing and Review). Drafts autosave to the existing profile-isolated SQLite database and can be continued from Quotes. The existing Advanced Quote Builder remains available from Review.
+
+See `docs/GUIDED_QUOTE_BUILDER_ARCHITECTURE.md` and `docs/GUIDED_QUOTE_BUILDER_QA.md`.

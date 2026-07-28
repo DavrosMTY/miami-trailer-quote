@@ -13,7 +13,7 @@ const exeArgIndex = process.argv.indexOf('--exe');
 const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
   ? path.resolve(process.argv[exeArgIndex + 1])
   : installedMode
-    ? path.resolve(process.env.SMOKE_INSTALLED_EXE || path.join(process.env.LOCALAPPDATA || '', 'Miami Trailer Quote', 'miami-trailer-quote.exe'))
+    ? path.resolve(process.env.SMOKE_INSTALLED_EXE || path.join(process.env.LOCALAPPDATA || '', 'Miami Food Trailer Quote', 'miami-trailer-quote.exe'))
     : path.join(repoRoot, 'src-tauri', 'target', 'release', 'miami-trailer-quote.exe');
 
 function delay(ms) {

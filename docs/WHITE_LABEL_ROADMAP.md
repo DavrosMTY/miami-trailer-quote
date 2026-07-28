@@ -22,3 +22,6 @@ document and release checks; a non-buildable client template; guarded profile cr
 production-readiness reporting; onboarding guidance; and an explicit technical-debt register.
 Repository status is `READY_WITH_WARNINGS` until physical installed-Windows and release-specific
 evidence is completed.
+# Phase 5A.1 — Guided Quote Builder Foundation
+
+The five-step Guided Builder foundation, SQLite drafts, autosave, restoration and Advanced fallback are implemented for Local Edition. Templates, technical-system automation, recommendations and Team Cloud remain deferred.

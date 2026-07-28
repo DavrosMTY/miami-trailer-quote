@@ -1,0 +1,11 @@
+# Guided Quote Builder QA
+
+Automated coverage is in `tests/guided-quote-builder.tests.js`. It checks identity invariants, resolved defaults, five steps, central state/API, profile catalog use, debounce/single-write guards, metadata, profile isolation, listener policy, bootstrap readiness, draft-list resume, Advanced fallback and UTF-8.
+
+UI smoke commands:
+
+- `npm.cmd run app:smoke:guided:dev`
+- `npm.cmd run app:smoke:guided:release`
+- `npm.cmd run app:smoke:guided:installed`
+
+Release QA must confirm SQLite is active, the same MIA quote number resumes after restart, Advanced Builder opens without duplication, and console errors, unhandled rejections, failed resources and CSP violations remain zero. QA cleanup may delete only records created by the smoke run.

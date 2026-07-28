@@ -27,3 +27,6 @@ The profile resolver remains the source of identity, branding, commercial data, 
 Phase 4G treats `profiles/_template` as scaffolding, never as a selectable profile. Generic
 runtime code must remain profile-neutral. `scripts/white-label-audit.mjs` is the repeatable
 repository gate; physical runtime and installation evidence remains a release approval gate.
+# Guided Quote Builder (Phase 5A.1)
+
+The Guided Quote Builder belongs to the shared application core and is enabled/configured per profile. Miami provides catalog, pricing, rules and visible identity. Local Edition persists drafts through the active SQLite provider; Team Cloud is deferred. The existing Advanced Builder remains the supported fallback.

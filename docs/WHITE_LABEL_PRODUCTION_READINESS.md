@@ -17,3 +17,6 @@ source audit.
 
 `npm.cmd run readiness:report` recomputes repository evidence. `NOT_READY` is returned when a
 critical static control is absent; warnings prevent an unconditional `READY`.
+# Guided Builder readiness
+
+Phase 5A.1 adds profile-configured Guided drafts using the existing quote domain model and SQLite database. Production promotion still requires successful dev, release and installed UI smokes. Advanced Builder remains available as fallback.

@@ -1,0 +1,13 @@
+# Guided Quote Builder State
+
+`guidedQuoteState` is owned by `guided-quote-builder.js`. It contains quote identity, status, current/completed steps, customer, trailer, equipment, pricing, notes, warnings, dirty/save state, timestamps, schema version and source profile.
+
+The controlled API is `createGuidedQuote`, `loadGuidedQuote`, `updateGuidedQuoteSection`, `goToGuidedStep`, `saveGuidedDraft`, `resumeGuidedDraft`, `cancelGuidedQuote` and `getGuidedQuoteSummary`.
+
+Drafts use the existing quote format and include metadata:
+
+```json
+{"builderMode":"guided","guidedBuilderVersion":"1.0","lastCompletedStep":"customer","currentStep":"trailer","sourceProfileId":"miami-trailer"}
+```
+
+The serialized guided state is metadata inside the same quote record, allowing restoration without a new table or incompatible format. IDs, steps and profile ownership are validated before loading.

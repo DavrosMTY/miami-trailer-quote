@@ -1,0 +1,9 @@
+# Guided Quote Builder Architecture
+
+The Guided Quote Builder is a core, profile-configured workflow. Miami supplies identity, catalog, pricing, rules and the `quoteBuilder` configuration; the UI contains no Miami-only catalog decisions.
+
+Bootstrap order is DOM, active profile, branding/catalog, SQLite, domain services, navigation, Guided Builder, application. `window.__APP_BOOT_STATUS__.guidedQuoteBuilder` becomes `ready`; initialization failures use the normal visible fatal-startup path.
+
+The builder is a dedicated view with Customer, Trailer, Equipment, Pricing and Review panels, a persistent compact summary, progress states and an Advanced Builder fallback. Event delegation uses `addEventListener` after bootstrap and registers once.
+
+Local Edition persists through `quoteService` and the active SQLite provider. Team Cloud, authentication, synchronization, licensing and updater work are deferred.
