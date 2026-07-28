@@ -550,3 +550,5 @@ cannot be released until its unique identity and reviewed configuration are supp
 Miami Food Trailer Quote now defaults to a five-step Guided Quote Builder (Customer, Trailer, Equipment, Pricing and Review). Drafts autosave to the existing profile-isolated SQLite database and can be continued from Quotes. The existing Advanced Quote Builder remains available from Review.
 
 See `docs/GUIDED_QUOTE_BUILDER_ARCHITECTURE.md` and `docs/GUIDED_QUOTE_BUILDER_QA.md`.
+
+Customer now supports Existing/New workflows, search, recent records, duplicate warnings and compact optional details. Trailer selection is generated from the active profile, priced through the pricing service and can show deterministic concept/team-size recommendations.

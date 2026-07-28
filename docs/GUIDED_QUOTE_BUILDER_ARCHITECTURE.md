@@ -6,4 +6,6 @@ Bootstrap order is DOM, active profile, branding/catalog, SQLite, domain service
 
 The builder is a dedicated view with Customer, Trailer, Equipment, Pricing and Review panels, a persistent compact summary, progress states and an Advanced Builder fallback. Event delegation uses `addEventListener` after bootstrap and registers once.
 
+Customer search, validation and selection belong to the shared core. Customer records and snapshots remain distinct through an explicit update scope. Trailer selection uses catalog snapshots while pricing is resolved independently through the active profile pricing service. Recommendations consume only profile service and capacity metadata.
+
 Local Edition persists through `quoteService` and the active SQLite provider. Team Cloud, authentication, synchronization, licensing and updater work are deferred.

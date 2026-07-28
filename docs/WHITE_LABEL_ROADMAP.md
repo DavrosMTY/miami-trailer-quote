@@ -25,3 +25,7 @@ evidence is completed.
 # Phase 5A.1 — Guided Quote Builder Foundation
 
 The five-step Guided Builder foundation, SQLite drafts, autosave, restoration and Advanced fallback are implemented for Local Edition. Templates, technical-system automation, recommendations and Team Cloud remain deferred.
+
+## Phase 5A.2
+
+Customer search/new-customer capture, advisory duplicate detection, profile-driven trailer cards, pricing-service resolution and deterministic basic recommendations are implemented. Advanced Equipment, templates and technical automation remain deferred.

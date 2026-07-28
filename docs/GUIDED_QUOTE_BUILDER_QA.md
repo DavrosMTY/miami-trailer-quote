@@ -2,6 +2,8 @@
 
 Automated coverage is in `tests/guided-quote-builder.tests.js`. It checks identity invariants, resolved defaults, five steps, central state/API, profile catalog use, debounce/single-write guards, metadata, profile isolation, listener policy, bootstrap readiness, draft-list resume, Advanced fallback and UTF-8.
 
+Phase 5A.2 coverage is in `tests/guided-customer-trailer.tests.js`; see `GUIDED_CUSTOMER_TRAILER_QA.md`.
+
 UI smoke commands:
 
 - `npm.cmd run app:smoke:guided:dev`
