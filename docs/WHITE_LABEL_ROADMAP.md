@@ -1,5 +1,7 @@
 # White-label roadmap
 
+Phase 5B.1 profile-driven guided templates are implemented. Automatic technical-system selection remains deferred to 5B.2.
+
 Phase 5A basic is complete. Reusable concept templates and technical automation are Phase 5B. Team Cloud remains deferred.
 
 Phase 4E supplies profile-driven quote models, printable HTML/PDF presentation, document isolation and Windows Print to PDF validation. Native unattended PDF export, signing and final legally approved terms remain future work.

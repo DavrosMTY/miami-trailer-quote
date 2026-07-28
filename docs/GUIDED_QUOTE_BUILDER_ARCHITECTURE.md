@@ -1,5 +1,7 @@
 # Guided Quote Builder Architecture
 
+Phase 5B.1 routes profile template configuration exclusively through `profileTemplateService`. Preview and application reuse catalog, pricing, calculation, persistence, document, and Advanced Builder services.
+
 Pricing uses the shared calculation engine and active-profile services. Review projects saved snapshots and warnings without creating a second quote or document system.
 
 The Guided Quote Builder is a core, profile-configured workflow. Miami supplies identity, catalog, pricing, rules and the `quoteBuilder` configuration; the UI contains no Miami-only catalog decisions.

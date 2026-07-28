@@ -1,5 +1,7 @@
 # Miami Food Trailer Quote
 
+Phase 5B.1 adds reusable profile-driven food-concept templates with preview, estimated pricing, idempotent apply, merge/replace/remove behavior, favorites, recent use, and preserved manual overrides. See `docs/GUIDED_QUOTE_TEMPLATES.md`.
+
 Phase 5A basic is complete: Customer, Trailer, Equipment, Pricing, Review, Draft persistence, and printable preview. Templates and technical automation belong to Phase 5B. Local Edition continues with SQLite; Team Cloud remains deferred.
 
 Quote documents are profile-driven through `documents/`: branding, visible sections, print theme, terms and safe filename patterns are resolved into a snapshot-based model. See `docs/WHITE_LABEL_DOCUMENTS.md` and run `npm.cmd run documents:samples` or `npm.cmd run test:documents`.

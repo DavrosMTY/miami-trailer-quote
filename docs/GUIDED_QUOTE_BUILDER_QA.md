@@ -1,5 +1,7 @@
 # Guided Quote Builder QA
 
+Phase 5B.1 template tests and smoke commands are specified in `QUOTE_TEMPLATE_QA.md`.
+
 Phase 5A.4 adds pricing/review tests and real UI smoke commands for dev, release, and installed builds. Print destination selection remains a manual Windows action.
 
 Automated coverage is in `tests/guided-quote-builder.tests.js`. It checks identity invariants, resolved defaults, five steps, central state/API, profile catalog use, debounce/single-write guards, metadata, profile isolation, listener policy, bootstrap readiness, draft-list resume, Advanced fallback and UTF-8.

@@ -1,5 +1,7 @@
 # Guided Quote Builder State
 
+Optional `template` metadata stores ID/name/version, applied time/mode, source profile, provided/modified/removed item IDs, and the applied snapshot. Equipment stores origin and manual-modification status; visual filters are excluded.
+
 `pricing` stores integer-cent breakdown fields, adjustment mode/value/reason, currency, and calculation version. Formatted money is presentation only.
 
 `guidedQuoteState` is owned by `guided-quote-builder.js`. It contains quote identity, status, current/completed steps, customer, trailer, equipment, pricing, notes, warnings, dirty/save state, timestamps, schema version and source profile.
