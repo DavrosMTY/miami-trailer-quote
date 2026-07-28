@@ -1,5 +1,9 @@
 # Guided Quote Builder Architecture
 
+## Commercial Price Book integration (QA12)
+
+Current values follow Price Book priority. Sellers can apply item/category percentage or fixed adjustments and direct final prices; advanced controls remain collapsed. Missing/provisional values remain labeled, and quote snapshots prevent silent historical repricing.
+
 The Equipment step consumes `profileTechnicalRulesService` for the Technical Systems panel and applies catalog/pricing snapshots after explicit acceptance.
 
 Phase 5B.1 routes profile template configuration exclusively through `profileTemplateService`. Preview and application reuse catalog, pricing, calculation, persistence, document, and Advanced Builder services.

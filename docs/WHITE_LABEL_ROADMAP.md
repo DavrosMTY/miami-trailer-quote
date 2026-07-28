@@ -1,5 +1,7 @@
 # White-label roadmap
 
+QA12 adds the commercial registry, Price Book, normalized CSV/JSON import, research queue, pricing manager, and quote snapshot integration. Historical Excel ingestion follows after external conversion and review; no XLSX parser, scraping, Team Cloud, login, or licensing is included.
+
 Phase 5B.2C-A adds profile-isolated technical data infrastructure without Team Cloud, authentication, licensing, updater work, or automatic quote recalculation.
 
 Phase 5B.2A adds profile-owned technical rules. Certified design, county automation, Team Cloud, login, server, updater, and licensing remain out of scope.

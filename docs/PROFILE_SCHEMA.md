@@ -1,5 +1,7 @@
 # Profile schema
 
+Commercial catalog and Price Book companion data are profile-scoped. `itemId`, `priceRecordId`, and `sourceId` are stable safe identifiers. This domain remains separate from `technicalData`; cross-domain links are references only.
+
 Profiles may include `technical-data/registry-index.json` with schemaVersion, profileId, dataVersion, records, sources, packageIds, and snapshots. Profile builds validate identity and embed the registry in the immutable runtime profile.
 
 Profiles may own JSON documents under `technical-rules/`; profile validation enforces isolation, bounded safe schema, cycles, and catalog references.

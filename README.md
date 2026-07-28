@@ -1,5 +1,7 @@
 # Miami Food Trailer Quote
 
+QA12 adds a profile-isolated Commercial Catalog Registry and Price Book, controlled CSV/JSON import commands, Catalog & Pricing workspace, and Price Research Queue. Use `npm.cmd run commercial-data:template`; no XLSX dependency or web scraping is included.
+
 The verified technical data registry is documented in `docs/TECHNICAL_DATA_REGISTRY_ARCHITECTURE.md` and `docs/TECHNICAL_DATA_IMPORT.md`. Existing Miami values remain legacy/unverified; missing capacity is never inferred.
 
 QA release `0.3.0-qa.10` supports multiple QA Drafts in one Technical Capacity certification session. Quote-item instance IDs are scoped to their quote, Existing Customer remains snapshot-only, failed new-customer saves are compensated, and structured QA save errors include stage, controlled code, retryability, entity, and correlation ID. Use `qa:capacity:manual:status`, `qa:capacity:manual:scenario-diagnose`, and the read-only `qa:capacity:manual:save-diagnose`. The installed smoke does not imply a PASS for the complete manual certification.

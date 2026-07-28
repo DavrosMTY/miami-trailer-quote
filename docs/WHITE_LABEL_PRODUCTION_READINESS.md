@@ -1,5 +1,7 @@
 # White-label production readiness
 
+QA12 preserves legacy visible amounts as pending review. Internal costs remain excluded from customer documents, market references cannot become confirmed internal cost, and production publication remains out of scope.
+
 Registry readiness requires reviewed sources and verified coverage. Miami currently has structural legacy coverage but zero verified records; missing capacities remain an explicit release risk, not an application error.
 
 ## QA runtime isolation
