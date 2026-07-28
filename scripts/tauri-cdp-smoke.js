@@ -10,6 +10,7 @@ const installedMode = process.argv.includes('--installed');
 const guidedMode = process.argv.includes('--guided');
 const customerTrailerMode = process.argv.includes('--customer-trailer');
 const equipmentMode = process.argv.includes('--equipment');
+const pricingReviewMode = process.argv.includes('--pricing-review');
 const port = Number(process.env.TAURI_CDP_PORT || (mode === 'dev' ? 9333 : 9334));
 const exeArgIndex = process.argv.indexOf('--exe');
 const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
@@ -378,11 +379,17 @@ async function main() {
         document.querySelector('[data-equipment-action="add"]')?.click();
       }
       document.getElementById('guidedContinue').click();
-      const pricingText = document.getElementById('guidedPricing').textContent;
+      const pricingText = document.getElementById('guidedPricingBreakdown').textContent;
+      let pricingModes=[],previewModel=null;
+      if (${pricingReviewMode ? 'true' : 'false'}) {
+        const mode=document.getElementById('guidedAdjustmentMode'),value=document.getElementById('guidedAdjustmentValue'),apply=document.getElementById('guidedApplyAdjustment');
+        for(const [id,amount] of [['percentage','-5'],['fixed','-750'],['final-price','35000']]){mode.value=id;mode.dispatchEvent(new Event('change',{bubbles:true}));value.value=amount;apply.click();pricingModes.push([id,window.guidedQuoteBuilder.getState().pricing.finalTotalCents]);}
+      }
       document.getElementById('guidedContinue').click();
       document.getElementById('guidedReviewSave').click();
       await new Promise(resolve => setTimeout(resolve, 1200));
       const before = window.guidedQuoteBuilder.getState();
+      if (${pricingReviewMode ? 'true' : 'false'}) previewModel=await window.quoteDocumentService.buildQuoteDocumentModel(before.quoteId);
       return {
         opened: host.classList.contains('is-open'),
         step: before.currentStep,
@@ -390,6 +397,9 @@ async function main() {
         quoteNumber: before.quoteNumber,
         saveStatus: before.saveStatus,
         pricingText,
+        pricing:before.pricing,
+        pricingModes,
+        previewModel:previewModel&&{quoteNumber:previewModel.quoteNumber,total:previewModel.total,companyName:previewModel.branding.companyName},
         builderMode: (await window.quoteService.getById(before.quoteId))?.metadata?.builderMode,
         customerId: before.customer.customerId,
         customerName: before.customer.snapshot.firstName,
@@ -417,7 +427,13 @@ async function main() {
       assert.strictEqual(guidedResult.builderMode, 'guided', 'guided metadata should persist');
       assert.strictEqual(guidedResult.provider, 'sqlite', 'guided draft should use SQLite');
       assert.strictEqual(guidedResult.inlineHandlers, 0, 'guided controls should have no inline handlers');
-      assert.match(guidedResult.pricingText, /Total/, 'pricing step should display a total');
+      assert.match(guidedResult.pricingText, /total/i, 'pricing step should display a total');
+      if (pricingReviewMode) {
+        assert.deepStrictEqual(guidedResult.pricingModes.map(x=>x[0]),['percentage','fixed','final-price'],'all commercial adjustment modes should work through the UI');
+        assert.strictEqual(guidedResult.pricing.finalTotalCents,3500000,'final-price adjustment should set the requested total');
+        assert.strictEqual(guidedResult.previewModel.quoteNumber,guidedResult.quoteNumber,'preview should use the saved guided quote');
+        assert.strictEqual(guidedResult.previewModel.companyName,'Miami Food Trailer','preview should use active profile branding');
+      }
       if (customerTrailerMode) {
         assert.strictEqual(guidedResult.existingSelected, true, 'existing customer should be found and selected through UI');
         assert.strictEqual(guidedResult.recommendationVisible, true, 'profile recommendation should be visible');

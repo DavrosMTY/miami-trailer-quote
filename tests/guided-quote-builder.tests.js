@@ -14,7 +14,7 @@ test('five steps and progress are present',()=>['customer','trailer','equipment'
 test('Back Continue and compact summary are present',()=>{assert.match(source,/id="guidedBack"/);assert.match(source,/id="guidedContinue"/);assert.match(source,/guidedSummaryBase/)});
 test('minimum customer and profile catalog paths are used',()=>{assert.match(source,/guidedCustomerName/);assert.match(source,/profileCatalogService\.listTrailers/);assert.match(source,/profileCatalogService\.listEquipment/)});
 test('existing services persist a single debounced draft',()=>{assert.match(source,/setTimeout\(\(\)=>saveGuidedDraft\(\)/);assert.match(source,/root\.quoteService\.save/);assert.match(source,/if\(savePromise\)return savePromise/)});
-test('metadata and profile isolation are enforced',()=>{assert.match(source,/builderMode:'guided'/);assert.match(source,/guidedBuilderVersion:'1\.1'/);assert.match(source,/belongs to another profile/)});
+test('metadata and profile isolation are enforced',()=>{assert.match(source,/builderMode:'guided'/);assert.match(source,/guidedBuilderVersion:'1\.2'/);assert.match(source,/belongs to another profile/)});
 test('guided UI has no inline event handlers',()=>{assert.doesNotMatch(source,/\son(?:click|change|submit|input)=/i);assert.match(source,/addEventListener/)});
 test('bootstrap reports guided builder ready',()=>{assert.match(bootstrap,/status\.guidedQuoteBuilder = 'ready'/);assert.match(bootstrap,/guided-quote-builder/)});
 test('quote list distinguishes and resumes guided drafts',()=>{assert.match(html,/Guided Draft/);assert.match(html,/data-guided-resume/)});
