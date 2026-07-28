@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('assert');
-global.appProfile={profileId:'miami-trailer',buildChannel:'qa',releaseVersion:'0.3.0-qa.8'};
+global.appProfile={profileId:'miami-trailer',buildChannel:'qa',releaseVersion:'0.3.0-qa.9'};
 const runtime=require('../www/services/qa/manual-certification-runtime-service.js');
 const fixtures=require('../www/services/qa/manual-certification-fixtures.js');
 const installed=require('../scripts/technical-capacity-installed.js');
@@ -9,13 +9,13 @@ const runtimeSource=fs.readFileSync(path.join(__dirname,'..','www','services','q
 const shellSource=fs.readFileSync(path.join(__dirname,'..','www','index.html'),'utf8');
 const guidedSource=fs.readFileSync(path.join(__dirname,'..','www','services','guided-quote-builder.js'),'utf8');
 let count=0;const test=(name,fn)=>{fn();count++;console.log(`ok - ${name}`)};
-const marker=(extra={})=>({schemaVersion:1,fixtureType:'technical-capacity-manual-certification',sessionId:'TCMC-20260728T120000Z-abcdef123456',profileId:'miami-trailer',releaseVersion:'0.3.0-qa.8',active:true,createdAt:'2026-07-28T12:00:00.000Z',expiresAt:'2026-07-28T20:00:00.000Z',scenarioIds:['historical-analysis','capacity-package-removal'],...extra});
+const marker=(extra={})=>({schemaVersion:1,fixtureType:'technical-capacity-manual-certification',sessionId:'TCMC-20260728T120000Z-abcdef123456',profileId:'miami-trailer',releaseVersion:'0.3.0-qa.9',active:true,createdAt:'2026-07-28T12:00:00.000Z',expiresAt:'2026-07-28T20:00:00.000Z',scenarioIds:['historical-analysis','capacity-package-removal'],...extra});
 test('closed session schema is valid',()=>assert.equal(runtime.validateCertificationSession(marker(),new Date('2026-07-28T13:00:00Z')).valid,true));
 for(const [name,value,error] of [['expired',{expiresAt:'2026-07-28T12:30:00.000Z'},'expiration'],['wrong profile',{profileId:'other'},'profile_id'],['wrong version',{releaseVersion:'0.3.0-qa.6'},'release_version'],['invalid session',{sessionId:'../bad'},'session_id'],['arbitrary scenario',{scenarioIds:['sql']},'scenario_ids'],['extra object',{prices:{x:1}},'fixture_keys']])test(`${name} fixture rejected`,()=>assert(runtime.validateCertificationSession(marker(value),new Date('2026-07-28T13:00:00Z')).errors.includes(error)));
 test('fixture IDs are QA prefixed',()=>assert(fixtures.removal.package.packageId.startsWith('qa-')));
 test('fixture price is controlled integer cents',()=>assert.equal(fixtures.removal.package.priceCents,250000));
 test('allowed decisions are closed',()=>assert.deepEqual(fixtures.removal.decisions,['keep','review-later','remove']));
-test('installed diagnostics use centralized release version',()=>assert.equal(installed.EXPECTED.version,'0.3.0-qa.8'));
+test('installed diagnostics use centralized release version',()=>assert.equal(installed.EXPECTED.version,'0.3.0-qa.9'));
 test('banner does not intercept clicks outside its control',()=>{assert.match(runtimeSource,/pointer-events:none/);assert.match(runtimeSource,/button\.style\.pointerEvents='auto'/)});
 test('topbar is offset below the active QA banner',()=>assert.match(shellSource,/top:var\(--qa-runtime-banner-height,0px\)/));
 test('dialog close restores focus to View QA Status',()=>assert.match(runtimeSource,/addEventListener\('close',\(\)=>statusButton\?\.focus\(\)\)/));
@@ -23,4 +23,6 @@ test('runtime cleanup removes banner offset and dialog',()=>{assert.match(runtim
 test('new QA drafts link only the active certification session',()=>{assert.match(guidedSource,/qaCertification:Boolean\(qaSession\)/);assert.match(guidedSource,/qaSessionId:qaSession\?\.sessionId\|\|null/);assert.match(guidedSource,/qaCertification:state\.qaCertification===true/)});
 test('New Quote uses registered navigation instead of an inline handler',()=>{assert.match(shellSource,/topbar-primary-action" type="button" data-nav="quote"/);assert.doesNotMatch(shellSource,/topbar-primary-action"[^>]+onclick=/)});
 test('new Draft changes do not open the historical-analysis modal',()=>{assert.match(guidedSource,/isNewDraft:true/);assert.match(guidedSource,/isNewDraft:false/);assert.match(guidedSource,/if\(state\.isNewDraft\|\|!prior\.historicalAnalysis/)});
+test('scenario preparation persists marker and quote before success',()=>{assert.match(runtimeSource,/setMetadata\(KEY,nextMarker\)/);assert.match(runtimeSource,/Scenario read-back verification failed/);assert.match(runtimeSource,/Historical.*Scenario prepared/)});
+test('reset and removal share persistent mechanism',()=>{assert.match(runtimeSource,/persistScenario\('capacity-package-removal'\)/);assert.match(runtimeSource,/activeScenario:null,activeQuoteId:null/);assert.match(runtimeSource,/Reset read-back verification failed/)});
 console.log(`${count} technical capacity QA runtime tests passed`);
