@@ -107,8 +107,30 @@
     return q;
   }
   function removeCapacityPackage(quoteState,packageId){
+    if(quoteState?.sourceProfileId&&quoteState.sourceProfileId!==root.appProfile?.profileId)throw new Error('Quote belongs to another profile.');
+    if(!safeId(packageId))throw new Error('Invalid capacity package.');
     const q=clone(quoteState),tc=capacityState(q),current=tc.selectedPackages.find(x=>x.packageId===packageId);if(!current)throw new Error('Capacity package is not selected.');
-    const at=new Date().toISOString(),previousTotalCents=q.pricing?.finalTotalCents||0;tc.previousAnalysisSnapshots.push({action:'remove',previousPackageId:packageId,previousAnalysis:clone(tc.historicalAnalysis||null),previousPricing:clone(q.pricing||null),previousTotalCents,appliedPackageSnapshot:clone(current),appliedAt:at,sourceProfileId:root.appProfile?.profileId});tc.selectedPackages=tc.selectedPackages.filter(x=>x.packageId!==packageId);tc.decisions.push({packageId,decision:'removed',at});return q;
+    const at=new Date().toISOString(),previousTotalCents=Number.isSafeInteger(q.pricing?.finalTotalCents)?q.pricing.finalTotalCents:0,priceCents=Number.isSafeInteger(current.priceCents)&&current.priceCents>=0?current.priceCents:0;
+    tc.previousAnalysisSnapshots.push({action:'remove',previousPackageId:packageId,previousAnalysis:clone(tc.historicalAnalysis||null),previousPricing:clone(q.pricing||null),previousTotalCents,appliedPackageSnapshot:clone(current),appliedAt:at,sourceProfileId:root.appProfile?.profileId});
+    tc.selectedPackages=tc.selectedPackages.filter(x=>x.packageId!==packageId);tc.decisions.push({packageId,decision:'removed',at});if(q.pricing){q.pricing.finalTotalCents=Math.max(0,previousTotalCents-priceCents);q.pricing.calculatedTotalCents=Math.max(0,(Number.isSafeInteger(q.pricing.calculatedTotalCents)?q.pricing.calculatedTotalCents:previousTotalCents)-priceCents)}return q;
+  }
+  function decideHistoricalAnalysis(quoteState,decision,currentAnalysis){
+    if(!['keep','recalculate'].includes(decision))throw new Error('Invalid historical analysis decision.');
+    if(quoteState?.sourceProfileId&&quoteState.sourceProfileId!==root.appProfile?.profileId)throw new Error('Quote belongs to another profile.');
+    const q=clone(quoteState),tc=capacityState(q),at=new Date().toISOString(),current=clone(currentAnalysis);
+    if(!current?.technicalCapacityAnalysis)throw new Error('Current analysis is unavailable.');
+    const previous=clone(tc.historicalAnalysis);if(!previous)throw new Error('Historical snapshot is unavailable.');
+    const versionKey=[current.analysisVersion,current.capacityRulesVersion,current.catalogVersion,...Object.keys(analyzers).map(x=>(current[x]?.sourceVersions||[]).join('|'))].join('::');
+    tc.historicalDecision=decision;tc.historicalDecisionVersion=versionKey;tc.decisions.push({decision:decision==='keep'?'keep-historical':'recalculated',at,versionKey});
+    if(decision==='recalculate'){tc.previousAnalysisSnapshots.push({action:'recalculate',previousAnalysis:previous,previousPricing:clone(q.pricing||null),previousTotalCents:q.pricing?.finalTotalCents||0,appliedAt:at,sourceProfileId:root.appProfile?.profileId});tc.historicalAnalysis=current;tc.analysisVersion=current.analysisVersion;tc.capacityRulesVersion=current.capacityRulesVersion;tc.lastAnalyzedAt=current.analyzedAt;tc.metadataChanges=[];tc.domainStatuses=Object.fromEntries(Object.keys(analyzers).map(x=>[x,current[x].status]));tc.knownValues=Object.fromEntries(Object.keys(analyzers).map(x=>[x,current[x].knownValues]));tc.derivedValues=Object.fromEntries(Object.keys(analyzers).map(x=>[x,current[x].derivedValues]));tc.missingData=current.missingData;tc.recommendations=current.recommendations;tc.blockingReviews=current.blockingReviews}
+    return q;
+  }
+  function decidePackageRemoval(quoteState,packageId,decision){
+    if(!safeId(packageId)||!['keep','review-later'].includes(decision))throw new Error('Invalid package decision.');
+    const q=clone(quoteState),tc=capacityState(q);if(!tc.selectedPackages.some(x=>x.packageId===packageId))throw new Error('Capacity package is not selected.');
+    const at=new Date().toISOString();tc.decisions.push({packageId,decision:decision==='keep'?'package-kept':'package-review-later',at});
+    if(decision==='review-later')tc.pendingRecommendationIds=[...new Set([...tc.pendingRecommendationIds,`remove:${packageId}`])];else tc.pendingRecommendationIds=tc.pendingRecommendationIds.filter(x=>x!==`remove:${packageId}`);
+    return q;
   }
   function detectMetadataChanges(historical,current){
     if(!historical||!current)return[];const changes=[];
@@ -125,6 +147,6 @@
   function validateCapacityConfiguration(){
     const c=config(),errors=[];if(c.schemaVersion!==1)errors.push('Unsupported capacity schemaVersion.');if(c.profileId!==root.appProfile?.profileId)errors.push('Capacity profile mismatch.');if(!safeId(c.capacityRulesVersion))errors.push('Invalid capacity rules version.');const ids=new Set();for(const list of Object.values(c.packages||{})){if(!Array.isArray(list)||list.length>100){errors.push('Invalid package collection.');continue}for(const p of list){if(!safeId(p.packageId)||ids.has(p.packageId))errors.push('Invalid or duplicate package ID.');ids.add(p.packageId);if(p.capacity!=null&&numeric(p.capacity)===null)errors.push(`Invalid package capacity: ${p.packageId}`);if(/<script|javascript:|__proto__|constructor|prototype|\beval\b|\bFunction\b/i.test(JSON.stringify(p)))errors.push(`Unsafe package: ${p.packageId}`)}}return{ok:errors.length===0,errors,profileId:c.profileId,capacityRulesVersion:c.capacityRulesVersion}}
   function getCapacityDiagnostics(){return{...validateCapacityConfiguration(),analysisVersion:VERSION,confidence:CONFIDENCE,statuses:STATUSES,limits:{items:500,quantity:99,packagesPerDomain:100,number:1e9,depth:8}}}
-  const api=Object.freeze({normalizeUnit,validateCapacityConfiguration,getEquipmentTechnicalMetadata,getTrailerTechnicalMetadata,analyzeElectricalCapacity,analyzeGasCapacity,analyzeVentilationCapacity,analyzeSpaceCapacity,analyzeWeightCapacity,analyzePlumbingCapacity,analyzeQuoteCapacity,compareAvailablePackages,previewCapacityRecommendations,applyCapacityRecommendation,decideCapacityRecommendation,removeCapacityPackage,detectMetadataChanges,getCapacityDiagnostics});
+  const api=Object.freeze({normalizeUnit,validateCapacityConfiguration,getEquipmentTechnicalMetadata,getTrailerTechnicalMetadata,analyzeElectricalCapacity,analyzeGasCapacity,analyzeVentilationCapacity,analyzeSpaceCapacity,analyzeWeightCapacity,analyzePlumbingCapacity,analyzeQuoteCapacity,compareAvailablePackages,previewCapacityRecommendations,applyCapacityRecommendation,decideCapacityRecommendation,removeCapacityPackage,decideHistoricalAnalysis,decidePackageRemoval,detectMetadataChanges,getCapacityDiagnostics});
   root.profileTechnicalCapacityService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
