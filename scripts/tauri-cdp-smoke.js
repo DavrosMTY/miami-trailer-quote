@@ -9,6 +9,7 @@ const mode = process.argv.includes('--dev') ? 'dev' : 'release';
 const installedMode = process.argv.includes('--installed');
 const guidedMode = process.argv.includes('--guided');
 const customerTrailerMode = process.argv.includes('--customer-trailer');
+const equipmentMode = process.argv.includes('--equipment');
 const port = Number(process.env.TAURI_CDP_PORT || (mode === 'dev' ? 9333 : 9334));
 const exeArgIndex = process.argv.indexOf('--exe');
 const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
@@ -361,9 +362,21 @@ async function main() {
       document.querySelector('[data-trailer-id]')?.click();
       const trailerPrice = document.getElementById('guidedSummaryBase').textContent;
       document.getElementById('guidedContinue').click();
-      const equipment = document.querySelector('[data-equipment-id]');
-      equipment.checked = true;
-      equipment.dispatchEvent(new Event('change', { bubbles:true }));
+      let favoriteVisible=false,recentVisible=false;
+      if (${equipmentMode ? 'true' : 'false'}) {
+        document.querySelectorAll('[data-equipment-category]')[1]?.click();
+        document.querySelector('[data-equipment-category="all"]')?.click();
+        const search=document.getElementById('guidedEquipmentSearch');search.value='griddle';search.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(resolve=>setTimeout(resolve,500));document.getElementById('guidedEquipmentClear').click();
+        const addIds=[...document.querySelectorAll('[data-equipment-action="add"]')].slice(0,3).map(button=>button.dataset.equipmentId);
+        for(const id of addIds)document.querySelector('[data-equipment-action="add"][data-equipment-id="'+id+'"]')?.click();
+        const quantity=document.querySelector('[data-equipment-quantity]');quantity.value='2';quantity.dispatchEvent(new Event('input',{bubbles:true}));
+        const firstId=window.guidedQuoteBuilder.getState().equipment.items[0].equipmentId;
+        document.querySelector('[data-equipment-action="favorite"][data-equipment-id="'+firstId+'"]')?.click();await new Promise(resolve=>setTimeout(resolve,200));
+        document.querySelector('[data-equipment-category="favorites"]')?.click();favoriteVisible=Boolean(document.querySelector('[data-equipment-action][data-equipment-id="'+firstId+'"]'));
+        document.querySelector('[data-equipment-category="recent"]')?.click();recentVisible=Boolean(document.querySelector('[data-equipment-action][data-equipment-id="'+firstId+'"]'));
+      } else {
+        document.querySelector('[data-equipment-action="add"]')?.click();
+      }
       document.getElementById('guidedContinue').click();
       const pricingText = document.getElementById('guidedPricing').textContent;
       document.getElementById('guidedContinue').click();
@@ -384,6 +397,10 @@ async function main() {
         trailerPrice,
         existingSelected,
         recommendationVisible,
+        equipmentItems: before.equipment.items,
+        equipmentSubtotalCents: before.equipment.subtotalCents,
+        favoriteVisible,
+        recentVisible,
         seededCustomerId: seededCustomer?.id || null,
         inlineHandlers: host.querySelectorAll('[onclick],[onchange],[onsubmit],[oninput]').length,
         provider: window.activePersistenceProvider.getProvider()?.type,
@@ -407,6 +424,13 @@ async function main() {
         assert.ok(guidedResult.customerId, 'new customer should persist one customer ID');
         assert.ok(guidedResult.trailerId, 'trailer selection should persist');
         assert.match(guidedResult.trailerPrice, /\$/, 'base price should be shown');
+      }
+      if (equipmentMode) {
+        assert.strictEqual(guidedResult.equipmentItems.length, 3, 'three equipment items should be selected');
+        assert.strictEqual(guidedResult.equipmentItems[0].quantity, 2, 'equipment quantity should update');
+        assert.ok(guidedResult.equipmentSubtotalCents > 0, 'equipment subtotal should be positive');
+        assert.strictEqual(guidedResult.favoriteVisible, true, 'favorite category should retain selection');
+        assert.strictEqual(guidedResult.recentVisible, true, 'recent category should retain selection');
       }
     }
 
@@ -469,7 +493,7 @@ async function main() {
       const deleted = await window.quoteService.delete('${guidedResult.quoteId}');
       const customerDeleted = quote?.customer?.id ? await window.activePersistenceProvider.getProvider().customers.deleteCustomer(quote.customer.id) : {ok:true};
       const seededDeleted = '${guidedResult.seededCustomerId || ''}' ? await window.activePersistenceProvider.getProvider().customers.deleteCustomer('${guidedResult.seededCustomerId || ''}') : {ok:true};
-      return {continuePresent:Boolean(continueButton),quoteNumber:resumed.quoteNumber,currentStep:resumed.currentStep,resumedCustomerId:resumed.customer.customerId,resumedTrailerId:resumed.trailer.trailerId,advancedOpened,compatible,deleted:deleted.ok,customerDeleted:customerDeleted.ok,seededDeleted:seededDeleted.ok,unhandledRejections:window.__guidedUnhandledRejections||[],cspViolations:window.__guidedCspViolations||[]};
+      return {continuePresent:Boolean(continueButton),quoteNumber:resumed.quoteNumber,currentStep:resumed.currentStep,resumedCustomerId:resumed.customer.customerId,resumedTrailerId:resumed.trailer.trailerId,resumedEquipment:resumed.equipment.items,advancedOpened,compatible:{...compatible,equipment:quote?.equipment||[]},deleted:deleted.ok,customerDeleted:customerDeleted.ok,seededDeleted:seededDeleted.ok,unhandledRejections:window.__guidedUnhandledRejections||[],cspViolations:window.__guidedCspViolations||[]};
     })()`) : null;
     if (guidedReloadResult) {
       assert.strictEqual(guidedReloadResult.continuePresent, true, 'quote list should show Continue');
@@ -480,6 +504,10 @@ async function main() {
       assert.strictEqual(guidedReloadResult.resumedTrailerId, guidedResult.trailerId, 'trailer ID should restore');
       assert.strictEqual(guidedReloadResult.compatible.customerId, guidedResult.customerId, 'Advanced-compatible quote should retain customer');
       assert.strictEqual(guidedReloadResult.compatible.trailerId, guidedResult.trailerId, 'Advanced-compatible quote should retain trailer');
+      if (equipmentMode) {
+        assert.deepStrictEqual(guidedReloadResult.resumedEquipment.map(x=>[x.equipmentId,x.quantity,x.unitPriceCents]),guidedResult.equipmentItems.map(x=>[x.equipmentId,x.quantity,x.unitPriceCents]),'equipment snapshots should restore');
+        assert.strictEqual(guidedReloadResult.compatible.equipment.length,3,'Advanced-compatible quote should retain equipment');
+      }
       assert.strictEqual(guidedReloadResult.deleted, true, 'guided QA quote should be cleaned up');
       assert.deepStrictEqual(guidedReloadResult.unhandledRejections, [], 'unhandled rejections should be zero');
       assert.deepStrictEqual(guidedReloadResult.cspViolations, [], 'CSP violations should be zero');

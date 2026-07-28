@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('assert'),fs=require('fs'),path=require('path');
+const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const source=read('www/services/guided-quote-builder.js'),css=read('www/guided-quote-builder.css'),pkg=JSON.parse(read('package.json'));
+let passed=0;function test(name,fn){try{fn();passed++;console.log(`PASS ${name}`)}catch(error){console.error(`FAIL ${name}: ${error.message}`);process.exitCode=1}}
+test('profile categories and All Equipment are rendered',()=>{assert.match(source,/listEquipmentCategories/);assert.match(source,/All Equipment/)});
+test('one selected category is stored centrally',()=>{assert.match(source,/selectedCategory:'all'/);assert.match(source,/guided-equipment-category.*selected/)});
+test('search covers catalog text and is debounced',()=>{assert.match(source,/equipmentMatches/);assert.match(source,/equipmentSearchTimer/);assert.match(source,/setTimeout\(\(\)=>\{state\.equipment\.searchQuery/)});
+test('search is limited and has empty state',()=>{assert.match(source,/slice\(0,50\)/);assert.match(source,/No equipment matches your search/)});
+test('cards show Add Remove Favorite and details',()=>['Add','Remove','Favorite','View details'].forEach(text=>assert.match(source,new RegExp(text))));
+test('add and remove use validated IDs',()=>{assert.match(source,/function addEquipment/);assert.match(source,/function removeEquipment/);assert.match(source,/validId\(id\)/)});
+test('duplicate add increments quantity',()=>assert.match(source,/existing\.quantity\+1/));
+test('quantities are bounded and integral',()=>{assert.match(source,/Math\.trunc/);assert.match(source,/Math\.min\(99/);assert.match(source,/Math\.max\(1/)});
+test('prices come only from profile pricing service',()=>{assert.match(source,/getEquipmentPrice/);assert.doesNotMatch(source,/dataset\.(?:price|unitPrice)/)});
+test('money uses safe integer cents',()=>{assert.match(source,/Number\.isSafeInteger\(item\.unitPriceCents/);assert.match(source,/subtotalCents/)});
+test('selected panel and subtotal are rendered',()=>{assert.match(source,/Selected Equipment/);assert.match(source,/guidedEquipmentSubtotal/);assert.match(source,/No equipment selected yet/)});
+test('favorites persist in profile settings',()=>{assert.match(source,/guided-equipment-preferences:\$\{root\.appProfile\.profileId\}/);assert.match(source,/setSetting/);assert.match(source,/getSetting/)});
+test('recent items are unique and capped at ten',()=>{assert.match(source,/recent=\[id,\.\.\.equipmentPreferences\.recent\.filter/);assert.match(source,/slice\(0,10\)/)});
+test('favorites do not mark quote dirty',()=>{const body=source.slice(source.indexOf('function toggleFavorite'),source.indexOf('function equipmentMatches'));assert.doesNotMatch(body,/markDirty/)});
+test('included equipment is non-billable and protected',()=>{assert.match(source,/item\.included\?0:item\.subtotalCents/);assert.match(source,/Included equipment requires an explicit/)});
+test('unavailable catalog items cannot be added',()=>assert.match(source,/Equipment is unavailable or has no valid price/));
+test('historical items survive restoration',()=>{assert.match(source,/state\.equipment=.*items/);assert.match(source,/snapshot:clone\(x\.snapshot\)/)});
+test('guided equipment state has required fields',()=>['items','selectedCategory','searchQuery','subtotalCents','itemCount','catalogVersion'].forEach(field=>assert.match(source,new RegExp(`${field}:`))));
+test('snapshots include profile and catalog version',()=>{assert.match(source,/sourceProfileId:state\.sourceProfileId/);assert.match(source,/catalogVersion:state\.equipment\.catalogVersion/)});
+test('summary updates equipment count and subtotals',()=>['guidedSummaryEquipmentCount','guidedSummaryEquipmentSubtotal','guidedSummarySubtotal'].forEach(id=>assert.match(source,new RegExp(id))));
+test('add remove and quantity trigger autosave',()=>{for(const fn of ['addEquipment','removeEquipment','changeEquipmentQuantity']){const start=source.indexOf(`function ${fn}`),end=source.indexOf('function ',start+10);assert.match(source.slice(start,end),/markDirty/)}})
+test('trailer changes preserve equipment',()=>assert.match(source,/Existing equipment was preserved/));
+test('Advanced compatibility serializes equipment snapshots',()=>{assert.match(source,/equipment:state\.equipment\.items\.map/);assert.match(source,/snapshot:clone\(x\.snapshot\)/)});
+test('UI listeners are delegated and non-inline',()=>{assert.match(source,/host\.addEventListener/);assert.doesNotMatch(source,/\son(?:click|change|input)=/i)});
+test('shared equipment code has no Miami identity',()=>assert.doesNotMatch(source,/Miami|MIA-/));
+test('smoke commands and UTF-8 are present',()=>{for(const mode of ['dev','release','installed'])assert.ok(pkg.scripts[`app:smoke:guided-equipment:${mode}`]);assert.doesNotMatch(source+css,/\uFFFD/)});
+if(!process.exitCode)console.log(`Guided Equipment: ${passed} checks passed.`);

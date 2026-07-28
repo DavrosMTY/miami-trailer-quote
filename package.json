@@ -76,6 +76,9 @@
     "app:smoke:guided-customer-trailer:dev": "node scripts/guided-smoke.js --dev --customer-trailer",
     "app:smoke:guided-customer-trailer:release": "node scripts/guided-smoke.js --release --customer-trailer",
     "app:smoke:guided-customer-trailer:installed": "node scripts/guided-smoke.js --installed --customer-trailer",
+    "app:smoke:guided-equipment:dev": "node scripts/guided-smoke.js --dev --customer-trailer --equipment",
+    "app:smoke:guided-equipment:release": "node scripts/guided-smoke.js --release --customer-trailer --equipment",
+    "app:smoke:guided-equipment:installed": "node scripts/guided-smoke.js --installed --customer-trailer --equipment",
     "app:smoke:sqlite:release": "node scripts/tauri-sqlite-bootstrap-smoke.js",
     "app:smoke:sqlite:dev": "node scripts/tauri-sqlite-bootstrap-smoke.js --dev",
     "app:smoke:sqlite-repositories:release": "node scripts/tauri-sqlite-repositories-smoke.js",
@@ -111,7 +114,8 @@
     "test:final-audit": "node tests/white-label-final-audit.tests.mjs",
     "test:guided": "node tests/guided-quote-builder.tests.js",
     "test:guided-customer-trailer": "node tests/guided-customer-trailer.tests.js",
-    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents && npm run test:release && npm run test:final-audit && npm run test:guided && npm run test:guided-customer-trailer"
+    "test:guided-equipment": "node tests/guided-equipment.tests.js",
+    "test": "npm run test:quote && npm run test:quote-domain && npm run test:services && npm run test:persistence && npm run test:tauri-smoke && npm run test:sqlite-bootstrap && npm run test:sqlite-repositories && npm run test:sqlite-import && npm run test:sqlite-activation && npm run test:sqlite-provider-active && npm run test:sqlite-backup && npm run test:sqlite-recovery && npm run test:profiles && npm run test:branding && npm run test:catalog && npm run test:isolation && npm run test:documents && npm run test:release && npm run test:final-audit && npm run test:guided && npm run test:guided-customer-trailer && npm run test:guided-equipment"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"
