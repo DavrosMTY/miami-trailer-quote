@@ -13,6 +13,7 @@ const equipmentMode = process.argv.includes('--equipment');
 const pricingReviewMode = process.argv.includes('--pricing-review');
 const templateMode = process.argv.includes('--templates');
 const technicalRulesMode = process.argv.includes('--technical-rules');
+const technicalCapacityMode = process.argv.includes('--technical-capacity');
 const port = Number(process.env.TAURI_CDP_PORT || (mode === 'dev' ? 9333 : 9334));
 const exeArgIndex = process.argv.indexOf('--exe');
 const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
@@ -434,6 +435,13 @@ async function main() {
         const applied=window.guidedQuoteBuilder.getState(),ids=applied.equipment.items.map(x=>x.equipmentId);
         technicalResult={status,previewVisible,cancelUnchanged,duplicateCount:ids.length-new Set(ids).size,priceSources:applied.equipment.items.filter(x=>x.origin==='technical-recommendation').map(x=>x.snapshot.technical.priceSource),blockingCount:applied.technicalSystems.blockingCount};
       }
+      let capacityResult=null;
+      if (${technicalCapacityMode ? 'true' : 'false'}) {
+        const cards=[...document.querySelectorAll('.guided-capacity-card')],missingText=cards.map(x=>x.textContent).join(' '),unavailable=document.querySelector('.guided-capacity-unavailable'),apply=unavailable?.querySelector('button[disabled]'),review=unavailable?.querySelector('[data-capacity-review-later]');
+        cards[0]?.querySelector('summary')?.click();review?.click();await new Promise(resolve=>setTimeout(resolve,200));
+        const capacityState=window.guidedQuoteBuilder.getState().technicalCapacity;
+        capacityResult={cards:cards.length,missingData:/Missing data:/i.test(missingText),confidence:cards.every(x=>/verified catalog|derived|profile estimate|incomplete|manual review/i.test(x.textContent)),fakePackageShown:Boolean(document.querySelector('[data-capacity-preview]')),unavailable:Boolean(unavailable),applyDisabled:Boolean(apply?.disabled),reviewLaterRestored:capacityState.pendingRecommendationIds.includes('analysis'),detailsVisible:Boolean(cards[0]?.querySelector('details')?.open),duplicatePackages:capacityState.selectedPackages.length-new Set(capacityState.selectedPackages.map(x=>x.packageId)).size};
+      }
       document.getElementById('guidedContinue').click();
       const pricingText = document.getElementById('guidedPricingBreakdown').textContent;
       let pricingModes=[],previewModel=null;
@@ -474,6 +482,7 @@ async function main() {
         unhandledRejections: window.__guidedUnhandledRejections,
         cspViolations: window.__guidedCspViolations
         ,technicalResult
+        ,capacityResult
       };
     })()`) : null;
     if (guidedResult) {
@@ -511,6 +520,17 @@ async function main() {
         assert.strictEqual(guidedResult.technicalResult.cancelUnchanged,true,'technical preview cancel must not change quote');
         assert.strictEqual(guidedResult.technicalResult.duplicateCount,0,'technical apply must not duplicate items');
         assert.ok(guidedResult.technicalResult.priceSources.every(source=>source==='profilePricingService'),'technical prices must come from profile pricing service');
+      }
+      if (technicalCapacityMode) {
+        assert.strictEqual(guidedResult.capacityResult.cards,6,'six capacity cards rendered');
+        assert.strictEqual(guidedResult.capacityResult.missingData,true,'missing data rendered');
+        assert.strictEqual(guidedResult.capacityResult.confidence,true,'capacity confidence rendered');
+        assert.strictEqual(guidedResult.capacityResult.fakePackageShown,false,'fake package shown: false');
+        assert.strictEqual(guidedResult.capacityResult.unavailable,true,'No compatible package available should render');
+        assert.strictEqual(guidedResult.capacityResult.applyDisabled,true,'unavailable Apply disabled: true');
+        assert.strictEqual(guidedResult.capacityResult.reviewLaterRestored,true,'Review Later should persist');
+        assert.strictEqual(guidedResult.capacityResult.detailsVisible,true,'View Details should open');
+        assert.strictEqual(guidedResult.capacityResult.duplicatePackages,0,'duplicate packages: 0');
       }
     }
 
@@ -573,7 +593,7 @@ async function main() {
       const deleted = await window.quoteService.delete('${guidedResult.quoteId}');
       const customerDeleted = quote?.customer?.id ? await window.activePersistenceProvider.getProvider().customers.deleteCustomer(quote.customer.id) : {ok:true};
       const seededDeleted = '${guidedResult.seededCustomerId || ''}' ? await window.activePersistenceProvider.getProvider().customers.deleteCustomer('${guidedResult.seededCustomerId || ''}') : {ok:true};
-      return {continuePresent:Boolean(continueButton),quoteNumber:resumed.quoteNumber,currentStep:resumed.currentStep,resumedCustomerId:resumed.customer.customerId,resumedTrailerId:resumed.trailer.trailerId,resumedEquipment:resumed.equipment.items,advancedOpened,compatible:{...compatible,equipment:quote?.equipment||[]},deleted:deleted.ok,customerDeleted:customerDeleted.ok,seededDeleted:seededDeleted.ok,unhandledRejections:window.__guidedUnhandledRejections||[],cspViolations:window.__guidedCspViolations||[]};
+      return {continuePresent:Boolean(continueButton),quoteNumber:resumed.quoteNumber,currentStep:resumed.currentStep,resumedCustomerId:resumed.customer.customerId,resumedTrailerId:resumed.trailer.trailerId,resumedEquipment:resumed.equipment.items,reviewLaterRestored:resumed.technicalCapacity?.pendingRecommendationIds?.includes('analysis')||false,advancedOpened,compatible:{...compatible,equipment:quote?.equipment||[]},deleted:deleted.ok,customerDeleted:customerDeleted.ok,seededDeleted:seededDeleted.ok,unhandledRejections:window.__guidedUnhandledRejections||[],cspViolations:window.__guidedCspViolations||[]};
     })()`) : null;
     if (guidedReloadResult) {
       assert.strictEqual(guidedReloadResult.continuePresent, true, 'quote list should show Continue');
@@ -584,6 +604,7 @@ async function main() {
       assert.strictEqual(guidedReloadResult.resumedTrailerId, guidedResult.trailerId, 'trailer ID should restore');
       assert.strictEqual(guidedReloadResult.compatible.customerId, guidedResult.customerId, 'Advanced-compatible quote should retain customer');
       assert.strictEqual(guidedReloadResult.compatible.trailerId, guidedResult.trailerId, 'Advanced-compatible quote should retain trailer');
+      if (technicalCapacityMode) assert.strictEqual(guidedReloadResult.reviewLaterRestored,true,'Review Later restored: true');
       if (equipmentMode) {
         assert.deepStrictEqual(guidedReloadResult.resumedEquipment.map(x=>[x.equipmentId,x.quantity,x.unitPriceCents]),guidedResult.equipmentItems.map(x=>[x.equipmentId,x.quantity,x.unitPriceCents]),'equipment snapshots should restore');
         assert.strictEqual(guidedReloadResult.compatible.equipment.length,guidedResult.equipmentItems.length,'Advanced-compatible quote should retain equipment');
