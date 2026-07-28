@@ -5,13 +5,14 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const certification = require('./technical-capacity-certification-config');
 
 const EXPECTED = Object.freeze({
   profileId: 'miami-trailer',
   productName: 'Miami Food Trailer Quote',
   appIdentifier: 'com.miamitrailer.quote',
   executableName: 'miami-trailer-quote.exe',
-  version: '0.3.0-qa.6'
+  version: certification.releaseVersion
 });
 
 function resolveLaunchMode(argv) {
@@ -86,7 +87,7 @@ function diagnose(repoRoot) {
     installerPath: null,
     installedApplication: null,
     processes: [],
-    fixtureState: 'disabled', runtimeSupportAvailable: version === '0.3.0-qa.7',
+    fixtureState: 'disabled', runtimeSupportAvailable: EXPECTED.version === certification.releaseVersion,
     qaDraftDetectable: 'requires UI/database inspection',
     blockers: []
   };
