@@ -539,3 +539,9 @@ npm.cmd run release:profile -- --profile miami-trailer --version 0.1.0 --channel
 ```
 
 Results are written to `dist/releases/<profile>/<version>/<channel>/`. See `docs/WHITE_LABEL_RELEASE_PIPELINE.md` for prerequisites, options, approval rules and recovery.
+# Final white-label audit
+
+Run `npm.cmd run audit:all` for the consolidated phase 4G gate. Create a non-overwriting client
+draft with `npm.cmd run profile:create -- --profile <profileId>`, then follow
+`docs/NEW_CLIENT_ONBOARDING_CHECKLIST.md`. A generated draft is intentionally incomplete and
+cannot be released until its unique identity and reviewed configuration are supplied.

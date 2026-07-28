@@ -14,3 +14,11 @@ To onboard a client: create its profile directory, supply only approved non-secr
 # Phase 4F
 
 The local profile release pipeline adds validation, Tauri packaging, artifact collection, SHA-256 inventory, environment metadata, QA evidence, approval rules, rollback and integrity smokes. Publishing, updater and licensing remain out of scope.
+
+# Phase 4G
+
+The final audit adds consolidated security, hardcode, profile, isolation, SQLite, runtime,
+document and release checks; a non-buildable client template; guarded profile creation;
+production-readiness reporting; onboarding guidance; and an explicit technical-debt register.
+Repository status is `READY_WITH_WARNINGS` until physical installed-Windows and release-specific
+evidence is completed.

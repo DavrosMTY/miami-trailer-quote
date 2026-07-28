@@ -22,3 +22,8 @@ Feature flags are queryable through `profileLoader.isFeatureEnabled(name)`. In 4
 # Release pipeline boundary
 
 The profile resolver remains the source of identity, branding, commercial data, documents and storage isolation. `scripts/release-profile.mjs` is an orchestration boundary above it: it creates no new profile model and changes neither SQLite nor catalog/pricing data. Generated Tauri/runtime overlays are snapshotted and restored; immutable release evidence is stored under `dist/releases`.
+# Final audit boundary
+
+Phase 4G treats `profiles/_template` as scaffolding, never as a selectable profile. Generic
+runtime code must remain profile-neutral. `scripts/white-label-audit.mjs` is the repeatable
+repository gate; physical runtime and installation evidence remains a release approval gate.

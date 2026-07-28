@@ -1,0 +1,19 @@
+# White-label production readiness
+
+## Status: READY_WITH_WARNINGS
+
+The repository-level phase 4G checks pass without a known static blocker. The status is not
+`READY` because critical release-specific and physical validations cannot be certified by a
+source audit.
+
+## Required before a production client release
+
+- Physical clean-account Windows install, upgrade, side-by-side isolation and uninstall
+- Installed runtime CRUD, persistence, printing, theme and complete Quote Builder visual QA
+- Release-artifact SQLite integrity, foreign keys, backup, restore and corruption recovery
+- Zero console errors, unhandled rejections, failed resources, CSP violations and mojibake
+- Client ownership approval for branding/assets and legal/commercial approval for terms/prices
+- Code signing decision and documented acceptance if unsigned
+
+`npm.cmd run readiness:report` recomputes repository evidence. `NOT_READY` is returned when a
+critical static control is absent; warnings prevent an unconditional `READY`.
