@@ -1,6 +1,6 @@
 # Miami Food Trailer Quote
 
-QA release `0.3.0-qa.8` fixes the Technical Capacity runtime banner overlapping the sticky topbar. Use `npm.cmd run app:smoke:capacity-qa-new-quote:installed` to verify a real installed-app New Quote click, linked QA Draft creation, modal cleanup, navigation recovery, and session-only cleanup. This focal smoke is not a PASS for the complete manual certification.
+QA release `0.3.0-qa.9` persists the active Technical Capacity certification scenario in SQLite `app_metadata` and links it to the QA Draft guided state. Use `qa:capacity:manual:status` and `qa:capacity:manual:scenario-diagnose` for read-only consistency checks. The installed persistence smoke must use real UI clicks and never implies a PASS for the complete manual certification.
 
 Profile-driven Technical Systems recommendations are advisory company configuration; they do not guarantee inspection approval. See `docs/TECHNICAL_RULES_ARCHITECTURE.md`.
 

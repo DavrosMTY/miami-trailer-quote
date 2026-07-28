@@ -1,6 +1,10 @@
 # Technical Capacity QA runtime harness
 
-## QA 0.3.0-qa.8 interaction fix
+## QA 0.3.0-qa.9 scenario persistence
+
+The prior prepare handlers changed only the WebView-local `scenario` variable and the dialog label. They never wrote the Draft or SQLite, while the CLI attempted to infer a nonexistent `quoteObservation.scenarioId`; this produced the false “prepared” confirmation with `activeScenario: null`.
+
+The single source of truth is now `app_metadata.qa_technical_capacity_manual_fixture`. Scenario preparation validates the QA session and current tagged Draft, writes a controlled synthetic `metadata.guidedState.qaScenario`, writes `activeScenario`, `activeQuoteId`, `scenarioPreparedAt`, and `scenarioVersion`, and reads both records back before showing success. On failure it restores the prior quote and marker. Reopening the status dialog reloads SQLite.
 
 The certification banner previously shared `position: sticky; top: 0` with the application topbar while using a higher stacking level. It covered the upper topbar hit area and intercepted the real **New Quote** click. The runtime now publishes the measured banner height through `--qa-runtime-banner-height`, offsets the topbar, and disables banner pointer events except on **View QA Status**. Closing the native dialog removes its backdrop and restores focus; disabling the runtime removes its dialog, banner, and offset.
 

@@ -2,7 +2,7 @@
 
 ## QA runtime isolation
 
-The 0.3.0-qa.8 certification runtime remains limited to the `miami-trailer` QA channel and an authorized, expiring fixture. Its banner is non-blocking outside its status control, its dialog leaves no body lock or backdrop after close, and session metadata is attached only to Drafts created under that session. No QA fixture or global quote restriction is introduced into production profiles.
+The 0.3.0-qa.9 certification runtime remains limited to the `miami-trailer` QA channel and an authorized, expiring fixture. Scenario persistence is confined to the QA marker and the individually tagged QA Draft; production bundles continue to exclude the harness.
 
 Technical recommendations remain advisory; onboarding must validate active rules and targets and must not claim guaranteed inspection compliance.
 

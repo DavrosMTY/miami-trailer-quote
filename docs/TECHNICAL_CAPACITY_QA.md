@@ -2,7 +2,7 @@
 
 ## Runtime interaction boundary
 
-The QA runtime may tag a newly created Draft with `qaCertification` and `qaSessionId`; it must not disable navigation or Draft preparation. Send, commercial approval/ready transitions, and non-QA duplication may be restricted only for an individually tagged QA quote, never globally. Version 0.3.0-qa.8 keeps the banner outside the New Quote hit target and restores normal interaction after the status dialog closes.
+The QA runtime tags a new Draft with `qaCertification` and `qaSessionId`. Version 0.3.0-qa.9 also links the active controlled scenario in guided state and in the session marker. Historical and Removal values are closed enums; arbitrary scenario names are rejected. Reset clears both links but preserves session authorization.
 
 Automated coverage validates configuration, optional legacy metadata, unit safety, confidence/status vocabulary, electrical voltage groups and dedicated circuits, gas BTU, ventilation clearances, space placement, known weight, plumbing review, profile isolation, preview immutability, apply validation, diagnostics, and UTF-8.
 
