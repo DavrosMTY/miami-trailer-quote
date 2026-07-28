@@ -12,6 +12,7 @@ const customerTrailerMode = process.argv.includes('--customer-trailer');
 const equipmentMode = process.argv.includes('--equipment');
 const pricingReviewMode = process.argv.includes('--pricing-review');
 const templateMode = process.argv.includes('--templates');
+const technicalRulesMode = process.argv.includes('--technical-rules');
 const port = Number(process.env.TAURI_CDP_PORT || (mode === 'dev' ? 9333 : 9334));
 const exeArgIndex = process.argv.indexOf('--exe');
 const releaseExe = exeArgIndex >= 0 && process.argv[exeArgIndex + 1]
@@ -424,6 +425,15 @@ async function main() {
       } else {
         document.querySelector('[data-equipment-action="add"]')?.click();
       }
+      let technicalResult=null;
+      if (${technicalRulesMode ? 'true' : 'false'}) {
+        const beforePreview=JSON.stringify(window.guidedQuoteBuilder.getState().equipment.items),status=document.getElementById('guidedTechnicalStatus').textContent;
+        document.getElementById('guidedTechnicalPreview').click();const previewVisible=!document.getElementById('guidedTechnicalDialog').hidden;
+        document.getElementById('guidedTechnicalCancel').click();const cancelUnchanged=beforePreview===JSON.stringify(window.guidedQuoteBuilder.getState().equipment.items);
+        document.getElementById('guidedTechnicalPreview').click();document.getElementById('guidedTechnicalApply').click();
+        const applied=window.guidedQuoteBuilder.getState(),ids=applied.equipment.items.map(x=>x.equipmentId);
+        technicalResult={status,previewVisible,cancelUnchanged,duplicateCount:ids.length-new Set(ids).size,priceSources:applied.equipment.items.filter(x=>x.origin==='technical-recommendation').map(x=>x.snapshot.technical.priceSource),blockingCount:applied.technicalSystems.blockingCount};
+      }
       document.getElementById('guidedContinue').click();
       const pricingText = document.getElementById('guidedPricingBreakdown').textContent;
       let pricingModes=[],previewModel=null;
@@ -463,6 +473,7 @@ async function main() {
         consoleErrors: [],
         unhandledRejections: window.__guidedUnhandledRejections,
         cspViolations: window.__guidedCspViolations
+        ,technicalResult
       };
     })()`) : null;
     if (guidedResult) {
@@ -488,11 +499,18 @@ async function main() {
         assert.match(guidedResult.trailerPrice, /\$/, 'base price should be shown');
       }
       if (equipmentMode) {
-        assert.strictEqual(guidedResult.equipmentItems.length, 3, 'three equipment items should be selected');
+        assert.strictEqual(guidedResult.equipmentItems.filter(item=>item.origin!=='technical-recommendation').length, 3, 'three user equipment items should be selected');
         assert.strictEqual(guidedResult.equipmentItems[0].quantity, 2, 'equipment quantity should update');
         assert.ok(guidedResult.equipmentSubtotalCents > 0, 'equipment subtotal should be positive');
         assert.strictEqual(guidedResult.favoriteVisible, true, 'favorite category should retain selection');
         assert.strictEqual(guidedResult.recentVisible, true, 'recent category should retain selection');
+      }
+      if (technicalRulesMode) {
+        assert.match(guidedResult.technicalResult.status,/Recommendations available|Review required|Blocking issue/,'technical status should be visible');
+        assert.strictEqual(guidedResult.technicalResult.previewVisible,true,'technical preview should open');
+        assert.strictEqual(guidedResult.technicalResult.cancelUnchanged,true,'technical preview cancel must not change quote');
+        assert.strictEqual(guidedResult.technicalResult.duplicateCount,0,'technical apply must not duplicate items');
+        assert.ok(guidedResult.technicalResult.priceSources.every(source=>source==='profilePricingService'),'technical prices must come from profile pricing service');
       }
     }
 
@@ -568,7 +586,7 @@ async function main() {
       assert.strictEqual(guidedReloadResult.compatible.trailerId, guidedResult.trailerId, 'Advanced-compatible quote should retain trailer');
       if (equipmentMode) {
         assert.deepStrictEqual(guidedReloadResult.resumedEquipment.map(x=>[x.equipmentId,x.quantity,x.unitPriceCents]),guidedResult.equipmentItems.map(x=>[x.equipmentId,x.quantity,x.unitPriceCents]),'equipment snapshots should restore');
-        assert.strictEqual(guidedReloadResult.compatible.equipment.length,3,'Advanced-compatible quote should retain equipment');
+        assert.strictEqual(guidedReloadResult.compatible.equipment.length,guidedResult.equipmentItems.length,'Advanced-compatible quote should retain equipment');
       }
       assert.strictEqual(guidedReloadResult.deleted, true, 'guided QA quote should be cleaned up');
       assert.deepStrictEqual(guidedReloadResult.unhandledRejections, [], 'unhandled rejections should be zero');
