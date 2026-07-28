@@ -251,6 +251,7 @@
         pdfReady: false
       },
       metadata: {
+        ...clone(input.metadata || {}),
         source: input.schemaVersion ? 'quote-v2' : 'legacy-quote',
         legacyQuoteId: input.id || null,
         warnings: clone(options.warnings || [])

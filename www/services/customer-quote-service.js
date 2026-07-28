@@ -167,6 +167,7 @@
         downPayment: Number(input.downPayment || input.calculationBreakdown?.downPayment || 0),
         remainingBalance: Number(input.remainingBalance || input.calculationBreakdown?.remainingBalance || 0),
         notes: String(input.notes || '').trim(),
+        metadata: clone(input.metadata || input.domainModel?.metadata || {}),
         termsAndConditions: clone(input.termsAndConditions || [])
       };
     const domainModel = root.quoteDomainModelV2?.legacyQuoteToV2?.(legacyQuote);
