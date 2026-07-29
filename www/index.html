@@ -2488,6 +2488,20 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
       <div class="dashboard-state error-state" id="dashboardError" style="display:none">Unable to load dashboard data.</div>
       <div class="dashboard-state dashboard-partial" id="dashboardPartialData" style="display:none"></div>
 
+      <section class="content-card" aria-label="Commercial actions">
+        <div class="dashboard-card-head">
+          <div><h2 class="content-card__title">Commercial workspace</h2><p class="dashboard-card-sub">Start or continue the next sales task.</p></div>
+        </div>
+        <div class="guided-template-start-actions">
+          <button class="button button--primary" type="button" onclick="navigateApp('quote')">New Quote</button>
+          <button class="button button--outline" id="dashboardContinueDraft" type="button" onclick="continueDashboardDraft()" disabled>Continue Draft</button>
+          <button class="button button--outline" type="button" onclick="navigateApp('quotes')">Recent Quotes</button>
+          <button class="button button--outline" type="button" onclick="navigateApp('customers')">Customers</button>
+          <button class="button button--outline" type="button" onclick="navigateApp('catalog')">Catalog &amp; Pricing</button>
+        </div>
+        <p class="dashboard-card-sub" id="dashboardContinueDraftHelp">There are no saved drafts to continue.</p>
+      </section>
+
       <div class="dashboard-metrics" id="dashboardMetrics" aria-label="Sales metrics"></div>
 
       <div class="dashboard-focus-grid">
@@ -2602,22 +2616,25 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
         <div>
           <div class="dash-kicker">Saved Work</div>
           <h1 class="dash-title" id="quotesTitle">Quotes</h1>
-          <p class="dash-sub">Create, find, edit, duplicate, delete, and update saved Miami quotes.</p>
+          <p class="dash-sub">Create, find, edit, duplicate, archive, and update saved Miami quotes.</p>
         </div>
         <button class="ui-btn" type="button" onclick="navigateApp('quote')">＋ New Quote</button>
       </div>
       <div class="catalog-toolbar">
-        <input class="catalog-search" id="quoteSearch" type="search" aria-label="Search quotes" placeholder="Search quote, customer, business, email..." oninput="renderQuotesView()">
-        <select class="catalog-filter" id="quoteStatusFilter" aria-label="Filter quotes by status" onchange="renderQuotesView()"><option value="">All statuses</option></select>
-        <select class="catalog-filter" id="quoteCustomerFilter" aria-label="Filter quotes by customer" onchange="renderQuotesView()"><option value="">All customers</option></select>
-        <input class="catalog-filter" id="quoteDateFrom" type="date" aria-label="Quote date from" onchange="renderQuotesView()">
-        <input class="catalog-filter" id="quoteDateTo" type="date" aria-label="Quote date to" onchange="renderQuotesView()">
-        <select class="catalog-filter" id="quoteSort" aria-label="Sort quotes" onchange="renderQuotesView()">
+        <input class="catalog-search" id="quoteSearch" type="search" aria-label="Search quotes" placeholder="Search quote, customer, business, email...">
+        <select class="catalog-filter" id="quoteStatusFilter" aria-label="Filter quotes by status"><option value="">All statuses</option></select>
+        <select class="catalog-filter" id="quoteCustomerFilter" aria-label="Filter quotes by customer"><option value="">All customers</option></select>
+        <input class="catalog-filter" id="quoteDateFrom" type="date" aria-label="Quote date from">
+        <input class="catalog-filter" id="quoteDateTo" type="date" aria-label="Quote date to">
+        <select class="catalog-filter" id="quoteSort" aria-label="Sort quotes">
           <option value="dateDesc">Newest first</option>
           <option value="dateAsc">Oldest first</option>
           <option value="totalDesc">Highest total</option>
           <option value="totalAsc">Lowest total</option>
         </select>
+        <button class="button button--ghost" id="cleanupQaQuotes" type="button">Clean QA fixtures</button>
+        <span id="cleanupQaQuotesStatus" role="status"></span>
+        <span id="quoteArchiveStatus" role="status"></span>
       </div>
       <div class="record-detail-panel" id="quoteDetailPanel" style="display:none"></div>
       <div class="record-table-wrap">
@@ -3285,6 +3302,7 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
 <script src="services/persistence/sqlite-bootstrap.js"></script>
 <script src="services/persistence/active-persistence-provider.js"></script>
 <script src="services/customer-quote-service.js"></script>
+<script src="services/quote-lifecycle-service.js"></script>
 <script src="services/templates/profile-template-service.js"></script>
 <script src="services/technical-rules/profile-technical-rules-service.js"></script>
 <script src="services/technical-data/profile-technical-data-registry-service.js"></script>
@@ -6445,6 +6463,10 @@ async function renderDashboardView() {
     renderDashboardAttention(data.attention);
     renderDashboardAppointments(data.appointments);
     renderDashboardRecentQuotes(data.recentQuotes);
+    const drafts=(await getDashboardQuotes()).filter(q=>String(q.status||'').toLowerCase()==='draft'&&q.id).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+    const continueButton=document.getElementById('dashboardContinueDraft'),continueHelp=document.getElementById('dashboardContinueDraftHelp');
+    if(continueButton){continueButton.disabled=!drafts.length;continueButton.dataset.quoteId=drafts[0]?.id||'';}
+    if(continueHelp)continueHelp.textContent=drafts.length?`Continue ${drafts[0].quoteNumber||'the most recent draft'}.`:'There are no saved drafts to continue.';
     if (partial && data.partialData) {
       partial.textContent = data.partialData;
       partial.style.display = '';
@@ -6457,6 +6479,17 @@ async function renderDashboardView() {
   } finally {
     if (loading) loading.style.display = 'none';
   }
+}
+async function continueDashboardDraft(){
+  const quoteId=document.getElementById('dashboardContinueDraft')?.dataset.quoteId;
+  if(!quoteId)return false;
+  const quote=await quoteService.getById(quoteId);
+  if(quote?.metadata?.builderMode==='guided'&&window.guidedQuoteBuilder){
+    await window.guidedQuoteBuilder.resumeGuidedDraft(quoteId);
+    return true;
+  }
+  await loadQuoteForEdit(quoteId);
+  return true;
 }
 function getCustomerFormData() {
   const legacyName = (document.getElementById('custName')?.value || '').trim();
@@ -6620,8 +6653,11 @@ function renderRecordState(target, mobileTarget, message, kind = 'empty') {
   if (target) target.innerHTML = `<tr><td colspan="9"><div class="record-state ${kind}">${dashboardEscape(message)}</div></td></tr>`;
   if (mobileTarget) mobileTarget.innerHTML = `<div class="record-card record-state ${kind}">${dashboardEscape(message)}</div>`;
 }
+let quotesRenderGeneration = 0;
 async function renderQuotesView() {
+  const generation = ++quotesRenderGeneration;
   await initRecordFilters();
+  if (generation !== quotesRenderGeneration) return;
   const body = document.getElementById('quotesTableBody');
   const mobile = document.getElementById('quotesMobileList');
   if (!body) return;
@@ -6636,6 +6672,7 @@ async function renderQuotesView() {
       dateTo: document.getElementById('quoteDateTo')?.value || '',
       sortBy: document.getElementById('quoteSort')?.value || 'dateDesc'
     });
+    if (generation !== quotesRenderGeneration) return;
     if (!rows.length) {
       renderRecordState(body, mobile, 'No quotes found. Create a new quote to get started.');
       return;
@@ -6660,7 +6697,7 @@ async function renderQuotesView() {
           <button class="mini-btn" onclick="editSavedQuote('${q.id}')">Edit</button>
           <button class="mini-btn" onclick="duplicateSavedQuote('${q.id}')">Duplicate</button>
           <button class="mini-btn" onclick="changeSavedQuoteStatus('${q.id}')">Status</button>
-          <button class="mini-btn danger" onclick="deleteSavedQuote('${q.id}')">Delete</button>
+          <button class="mini-btn danger" type="button" data-quote-archive="${dashboardEscape(q.id)}">Archive</button>
         </div></td>
       </tr>`;
     }).join('');
@@ -6684,12 +6721,13 @@ async function renderQuotesView() {
             <button class="mini-btn" onclick="renderQuoteDetail('${q.id}')">Open</button>
             <button class="mini-btn" onclick="editSavedQuote('${q.id}')">Edit</button>
             <button class="mini-btn" onclick="duplicateSavedQuote('${q.id}')">Duplicate</button>
-            <button class="mini-btn danger" onclick="deleteSavedQuote('${q.id}')">Delete</button>
+            <button class="mini-btn danger" type="button" data-quote-archive="${dashboardEscape(q.id)}">Archive</button>
           </div>
         </article>`;
       }).join('');
     }
   } catch (error) {
+    if (generation !== quotesRenderGeneration) return;
     renderRecordState(body, mobile, `Unable to load quotes: ${error.message}`, 'error');
   }
 }
@@ -6902,6 +6940,22 @@ async function deleteSavedQuote(id) {
   if (!result.ok) alert(result.error || 'Unable to delete quote.');
   renderQuotesView();
   renderCustomersView();
+}
+async function archiveSavedQuote(id) {
+  const status=document.getElementById('quoteArchiveStatus');if(status)status.textContent='Archiving quote...';
+  const quote=await quoteService.getById(id);if(!quote){if(status)status.textContent='Unable to archive quote.';return}
+  const result=await quoteService.archive(id);if(!result.ok){if(status)status.textContent=result.error||'Unable to archive quote.';return}
+  await renderQuotesView();await renderCustomersView();
+  if(status)status.textContent=`Archived ${quote.quoteNumber}.`;
+}
+async function cleanupQaQuoteFixtures(){
+  const status=document.getElementById('cleanupQaQuotesStatus');if(status)status.textContent='Cleaning QA fixtures...';
+  try{
+    const rows=await quoteService.list({includeArchived:true}),fixtures=rows.filter(q=>String(q.customer?.email||'').toLowerCase().endsWith('@qa.invalid'));
+    let removed=0;for(const quote of fixtures){const result=await quoteService.delete(quote.id);if(!result?.ok)throw new Error(result?.error||`Unable to remove ${quote.quoteNumber}`);removed+=1;if(status)status.textContent=`Cleaning QA fixtures: ${removed}/${fixtures.length}`;}
+    await renderQuotesView();await renderCustomersView();
+    if(status)status.textContent=`QA cleanup complete: ${removed} quotes removed.`;
+  }catch(error){if(status)status.textContent=`Unable to clean QA fixtures: ${error.message}`;}
 }
 async function changeSavedQuoteStatus(id) {
   const quote = await quoteService.getById(id);
@@ -7423,6 +7477,8 @@ async function init() {
   applyDemoModeChrome();
   // Close dropdowns on outside click
   document.addEventListener('click', e => {
+    const archiveButton=e.target?.closest?.('[data-quote-archive]');if(archiveButton){archiveSavedQuote(archiveButton.dataset.quoteArchive);return}
+    if(e.target?.closest?.('#cleanupQaQuotes')){cleanupQaQuoteFixtures();return}
     if (!e.target.closest('#branchDrop') && !e.target.closest('#branchSearch')) closeBranchDrop();
     if (document.getElementById('aqFoodOv')?.classList.contains('open') &&
         !e.target.closest('.aq-food-modal') &&
@@ -7443,6 +7499,10 @@ async function init() {
       closeSizeSwap(openSizeSwapIdx);
     }
     updateDropdownScrollLock();
+  });
+  document.getElementById('quoteSearch')?.addEventListener('input', renderQuotesView);
+  ['quoteStatusFilter','quoteCustomerFilter','quoteDateFrom','quoteDateTo','quoteSort'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', renderQuotesView);
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeHomeQuoteLauncher();

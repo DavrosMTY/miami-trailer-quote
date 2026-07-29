@@ -54,7 +54,7 @@
       async updateQuote(id, changes) {
         const existing = await this.getQuoteById(id);
         if (!existing) return { ok: false, code: 'RECORD_NOT_FOUND', error: 'Quote not found.' };
-        const next = { ...existing, ...clone(changes), id, quoteNumber: existing.quoteNumber, revision: (existing.revision || 1) + 1, updatedAt: new Date().toISOString() };
+        const next = { ...existing, ...clone(changes), id, quoteNumber: existing.quoteNumber, revision: existing.revision || 1, updatedAt: new Date().toISOString() };
         await db.transaction(async tx => { await tx.execute('DELETE FROM quotes WHERE id=$1', [id]); await insertQuote(tx, next); });
         return { ok: true, record: await this.getQuoteById(id), quote: await this.getQuoteById(id) };
       },
@@ -63,7 +63,7 @@
       async duplicateQuote(id, overrides = {}) {
         const existing = await this.getQuoteById(id);
         if (!existing) return { ok: false, code: 'RECORD_NOT_FOUND', error: 'Quote not found.' };
-        const copy = { ...clone(existing), ...clone(overrides), id: overrides.id || uid('quote'), quoteNumber: overrides.quoteNumber || await counterRepository.getNextQuoteNumber(), revision: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+        const copy = { ...clone(existing), ...clone(overrides), id: overrides.id || uid('quote'), quoteNumber: overrides.quoteNumber || await counterRepository.getNextQuoteNumber(), revision: 1, revisionNumber:1, previousRevisionId:null, revisionReason:null, sentSnapshots:[], statusHistory:[], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
         for (const collection of ['items', 'quoteItems', 'fees', 'discounts']) if (Array.isArray(copy[collection])) copy[collection] = copy[collection].map(row => ({ ...row, id: uid(collection.replace(/s$/, '')) }));
         return this.createQuote(copy);
       },

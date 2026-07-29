@@ -41,13 +41,13 @@
       sourceProfileId:profile.profileId,profileId:profile.profileId,appIdentifier:profile.appIdentifier,
       quoteId:quote.id,quoteNumber:quote.quoteNumber,revision:num(domain.revision||quote.revision||1),status:quote.status||domain.status||'Draft',
       createdAt:quote.createdAt||domain.timestamps?.createdAt||null,expirationDate:quote.expirationDate||domain.expirationDate||null,
-      customer:clone(snap.customer),seller:quote.seller||domain.seller?.name||'',branch:clone(branch),trailer:clone(snap.trailer),
+      customer:clone(snap.customer),seller:quote.seller||domain.seller?.name||'',branch:{...clone(branch),mapsUrl:undefined,website:undefined},trailer:clone(snap.trailer),
       lineItems:snap.lines,features:clone(quote.additionalFeatures||[]),fees:snap.fees,discounts:snap.discounts,taxes:snap.taxes,
       subtotal:num(rawTotals.subtotal??rawTotals.grossSubtotal??quote.calculationBreakdown?.taxableSubtotal),calculatedTotal:num(rawTotals.calculatedTotal??rawTotals.finalTotal??quote.finalTotal),commercialAdjustment:num(rawTotals.commercialAdjustment??quote.metadata?.commercialAdjustment?.cents/100),adjustmentReason:quote.metadata?.commercialAdjustment?.reason||'',total:num(rawTotals.grandTotal??rawTotals.finalTotal??quote.finalTotal),
       downPayment:num(rawTotals.downPayment??quote.downPayment),financedAmount:num(rawTotals.financedAmount??rawTotals.balance??quote.remainingBalance),
       notes:quote.notes||domain.notes?.customer||'',terms:clone(quote.termsAndConditions?.length?quote.termsAndConditions:documents.terms.items),
       warranty:documents.quoteDocument.showWarranty?clone(documents.terms.warranty):[],termsProvisional:documents.terms.provisional===true,
-      branding:{companyName:profile.branding.companyDisplayName,tagline:profile.branding.tagline,logo:`generated/brand-assets/${basename(profile.branding.logo||'assets/logo.png')}`,contact:clone(profile.contact)},
+      branding:{companyName:profile.branding.companyDisplayName,tagline:profile.branding.tagline,logo:`generated/brand-assets/${basename(profile.branding.logo||'assets/logo.png')}`,contact:{...clone(profile.contact),website:undefined,branches:(profile.contact.branches||[]).map(item=>({...clone(item),website:undefined,mapsUrl:undefined}))}},
       document:clone(documents.quoteDocument),theme:clone(documents.printTheme)
     };
     validateQuoteDocumentModel(model);diagnostics.push({code:'model_built',profileId:model.profileId,quoteNumber:model.quoteNumber,timestamp:new Date().toISOString()});return Object.freeze(model);
@@ -72,7 +72,7 @@
   function renderQuoteDocument(model){
     validateQuoteDocumentModel(model);const d=model.document,t=model.theme,contact=model.branding.contact||{},customer=model.customer||{};
     const rows=[{description:model.trailer.name||model.trailer.title||'Trailer',sku:model.trailer.sku,quantity:1,unitPrice:model.trailer.unitPrice||model.trailer.basePrice||0,subtotal:model.trailer.subtotal||model.trailer.unitPrice||model.trailer.basePrice||0},...model.lineItems];
-    const contactBits=[];if(d.showPhone&&contact.phone)contactBits.push(contact.phone);if(d.showEmail&&contact.email)contactBits.push(contact.email);if(d.showWebsite&&contact.website)contactBits.push(contact.website);if(d.showAddress&&contact.address)contactBits.push(contact.address);
+    const contactBits=[];if(d.showPhone&&contact.phone)contactBits.push(contact.phone);if(d.showEmail&&contact.email)contactBits.push(contact.email);if(d.showAddress&&contact.address)contactBits.push(contact.address);
     const branchBits=[model.branch?.name,model.branch?.city,model.branch?.state].filter(Boolean);
     const adjustmentRows=[...model.fees.map(x=>['Fee',x.description||x.name,num(x.amount??x.subtotal??x.value)]),...(d.showDiscounts?model.discounts.map(x=>['Discount',x.description||x.name||'Discount',-Math.abs(num(x.amount??x.subtotal??x.value))]):[]),...(d.showTaxes?(Array.isArray(model.taxes)?model.taxes:[]).map(x=>['Tax',x.description||x.name||'Tax',num(x.amount??x.subtotal??x.value)]):[]),...(model.commercialAdjustment?[['Adjustment',model.adjustmentReason?`Commercial adjustment — ${model.adjustmentReason}`:'Commercial adjustment',model.commercialAdjustment]]:[])];
     return `<!DOCTYPE html><html lang="${esc(d.locale)}"><head><meta charset="UTF-8"><title>${esc(model.quoteNumber)} — ${esc(model.branding.companyName)}</title><style>

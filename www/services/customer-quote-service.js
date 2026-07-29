@@ -1,12 +1,12 @@
 (function (root) {
   const QUOTE_STATUSES = [
     'Draft',
+    'Ready',
     'Sent',
-    'Viewed',
-    'Approved',
+    'Accepted',
     'Rejected',
     'Expired',
-    'Converted to Sale'
+    'Archived'
   ];
 
   function nowIso() {
@@ -157,6 +157,14 @@
         updatedAt,
         expirationDate,
         status: QUOTE_STATUSES.includes(input.status) ? input.status : 'Draft',
+        commercialStatus: String(input.commercialStatus || input.status || 'Draft').toLowerCase(),
+        quoteSeriesId: input.quoteSeriesId || input.id || null,
+        revisionNumber: Math.max(1, Number(input.revisionNumber || input.revision || 1)),
+        previousRevisionId: input.previousRevisionId || null,
+        revisionReason: input.revisionReason || null,
+        sentSnapshots: clone(input.sentSnapshots || []),
+        statusHistory: clone(input.statusHistory || []),
+        archivedAt: input.archivedAt || null,
         customer: normalizeCustomer(input.customer || {}),
         seller: String(input.seller || '').trim(),
         branch: input.branch || root.appProfile?.quotePrefix || root.companyConfig?.branch?.code || 'MIA',
@@ -262,17 +270,29 @@
       const provider = activePersistence();
       if (provider?.type === 'sqlite') {
         let rows = await provider.quotes.filterQuotes(options);
+        if (options.query) {
+          const query = String(options.query).toLowerCase();
+          rows = rows.filter(q => [
+            q.quoteNumber,
+            fullName(q.customer),
+            q.customer?.businessName,
+            q.customer?.email,
+            q.status
+          ].join(' ').toLowerCase().includes(query));
+        }
+        if (!options.includeArchived && options.status !== 'Archived') rows=rows.filter(q=>String(q.status||'').toLowerCase()!=='archived');
         const from = options.dateFrom ? new Date(options.dateFrom).getTime() : null;
         const to = options.dateTo ? new Date(options.dateTo).getTime() : null;
         rows = rows.filter(q => { const time = new Date(q.createdAt || q.updatedAt || 0).getTime(); return (!from || time >= from) && (!to || time <= to); });
         const sortBy = options.sortBy || 'dateDesc';
-        return rows.sort((a, b) => sortBy === 'dateAsc' ? String(a.createdAt).localeCompare(String(b.createdAt)) : sortBy === 'totalAsc' ? Number(a.finalTotal || 0) - Number(b.finalTotal || 0) : sortBy === 'totalDesc' ? Number(b.finalTotal || 0) - Number(a.finalTotal || 0) : String(b.createdAt).localeCompare(String(a.createdAt)));
+        return rows.sort((a, b) => sortBy === 'dateAsc' ? String(a.updatedAt||a.createdAt).localeCompare(String(b.updatedAt||b.createdAt)) : sortBy === 'totalAsc' ? Number(a.finalTotal || 0) - Number(b.finalTotal || 0) : sortBy === 'totalDesc' ? Number(b.finalTotal || 0) - Number(a.finalTotal || 0) : String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt)));
       }
       const store = await loadStore();
       const query = String(options.query || '').toLowerCase();
       const from = options.dateFrom ? new Date(options.dateFrom).getTime() : null;
       const to = options.dateTo ? new Date(options.dateTo).getTime() : null;
       let rows = store.quotes.filter(q => {
+        if(!options.includeArchived&&options.status!=='Archived'&&String(q.status||'').toLowerCase()==='archived')return false;
         const dateMs = new Date(q.createdAt || q.updatedAt || 0).getTime();
         const text = [q.quoteNumber, fullName(q.customer), q.customer?.businessName, q.customer?.email, q.status].join(' ').toLowerCase();
         if (query && !text.includes(query)) return false;
@@ -287,7 +307,7 @@
         if (sortBy === 'dateAsc') return String(a.createdAt).localeCompare(String(b.createdAt));
         if (sortBy === 'totalAsc') return Number(a.finalTotal || 0) - Number(b.finalTotal || 0);
         if (sortBy === 'totalDesc') return Number(b.finalTotal || 0) - Number(a.finalTotal || 0);
-        return String(b.createdAt).localeCompare(String(a.createdAt));
+        return String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt));
       });
       return rows;
     },
@@ -357,14 +377,16 @@
     },
     async duplicate(id) {
       const provider = activePersistence();
-      if (provider?.type === 'sqlite') return enqueueWrite(() => provider.quotes.duplicateQuote(id, { status:'Draft', notes:null }));
+      if (provider?.type === 'sqlite') return enqueueWrite(() => provider.quotes.duplicateQuote(id, { status:'Draft', commercialStatus:'draft', sentSnapshots:[], statusHistory:[] }));
       const existing = await quoteService.getById(id);
       if (!existing) return { ok:false, error:'Quote not found.' };
       const copy = clone(existing);
       delete copy.id;
       delete copy.quoteNumber;
       copy.status = 'Draft';
-      copy.notes = [copy.notes, 'Duplicated quote.'].filter(Boolean).join('\n');
+      copy.commercialStatus = 'draft';
+      copy.sentSnapshots = [];
+      copy.statusHistory = [];
       return await quoteService.save(copy, { mode:'Draft' });
     },
     async delete(id) {
@@ -382,6 +404,43 @@
     async changeStatus(id, status) {
       if (!QUOTE_STATUSES.includes(status)) return { ok:false, error:'Invalid quote status.' };
       return await quoteService.update(id, { status });
+    },
+    async createRevision(id, reason) {
+      const existing = await quoteService.getById(id);
+      if (!existing) return { ok:false, error:'Quote not found.' };
+      try {
+        const revision = root.quoteLifecycleService.createRevision(existing, reason);
+        delete revision.quoteNumber;
+        const base = existing.quoteNumber.replace(/-R\d+$/i, '');
+        revision.quoteNumber = `${base}-R${revision.revisionNumber}`;
+        return await quoteService.save(revision, { mode:'Draft', customerWrite:'snapshot-only' });
+      } catch (error) { return { ok:false, error:error.message }; }
+    },
+    async archive(id) {
+      const existing = await quoteService.getById(id);
+      if (!existing) return { ok:false, error:'Quote not found.' };
+      const archivedAt = nowIso();
+      const provider = activePersistence();
+      if (provider?.type === 'sqlite') {
+        return enqueueWrite(() => provider.quotes.updateQuote(id, {
+          ...existing,
+          status:'Archived',
+          commercialStatus:'archived',
+          archivedAt
+        }));
+      }
+      const store = await loadStore();
+      const index = store.quotes.findIndex(quote => quote.id === id);
+      if (index < 0) return { ok:false, error:'Quote not found.' };
+      store.quotes[index] = {
+        ...store.quotes[index],
+        status:'Archived',
+        commercialStatus:'archived',
+        archivedAt,
+        updatedAt:archivedAt
+      };
+      const result = await saveStore(store);
+      return result.ok ? { ok:true, quote:store.quotes[index] } : result;
     },
     _loadStore: loadStore,
     _saveStore: saveStore,
