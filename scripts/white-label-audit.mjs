@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const core = require('./profile-core.js');
+const certification = require('./technical-capacity-certification-config.js');
 export const ROOT = core.ROOT;
 export const TEMPLATE = path.join(ROOT, 'profiles', '_template');
 const PROFILE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -115,7 +116,7 @@ export function sqliteAudit() {
   return result('sqlite', findings, { controls: ['integrity', 'foreign keys', 'migrations', 'counters', 'snapshots', 'backups', 'restore ownership', 'missing database', 'corruption behavior'] });
 }
 
-export function runtimeAudit() {
+export function runtimeAudit({ physicalReportPath = path.join(ROOT, 'generated', 'qa-quote-lifecycle-installed.json') } = {}) {
   const findings = [];
   const required = {
     'www/services/app-bootstrap.js': ['__APP_BOOT_STATUS__'],
@@ -129,8 +130,23 @@ export function runtimeAudit() {
     const source = read(path.join(ROOT, relative));
     for (const token of tokens) if (!source.toLowerCase().includes(token.toLowerCase())) findings.push(finding('high', 'RUNTIME_EVIDENCE_MISSING', `No static evidence for ${token}.`, relative));
   }
-  findings.push(finding('high', 'PHYSICAL_RUNTIME_NOT_EXECUTED', 'Installed Windows runtime and visual Quote Builder validation require physical QA.'));
-  return result('runtime', findings, { consoleErrors: 'REQUIRES_PHYSICAL_QA', unhandledRejections: 'REQUIRES_PHYSICAL_QA', failedResources: 'REQUIRES_PHYSICAL_QA', cspViolations: 'REQUIRES_PHYSICAL_QA', mojibake: 'STATIC_SCAN_ONLY' });
+  let physical = null;
+  try { physical = JSON.parse(fs.readFileSync(physicalReportPath, 'utf8')); } catch {}
+  const empty = key => Array.isArray(physical?.[key]) && physical[key].length === 0;
+  const physicalPassed = physical?.ok === true && physical?.mode === 'installed' &&
+    physical?.installedVersion === certification.releaseVersion &&
+    physical?.dashboardContinueDraftPassed === true && physical?.physicalRestartPassed === true &&
+    physical?.savedStateObserved === true && physical?.savingStateCleared === true &&
+    physical?.cleanupPassed === true && physical?.sqliteIntegrity === 'ok' &&
+    empty('consoleErrors') && empty('unhandledRejections') && empty('failedResources') && empty('cspViolations');
+  if (!physicalPassed) findings.push(finding('high', 'PHYSICAL_RUNTIME_NOT_EXECUTED', 'Installed Windows runtime and visual Quote Builder validation require physical QA.'));
+  return result('runtime', findings, physicalPassed ? {
+    source: slash(path.relative(ROOT, physicalReportPath)), installedVersion: physical.installedVersion,
+    generatedAt: physical.generatedAt, previousPid: physical.previousPid, newPid: physical.newPid,
+    consoleErrors: physical.consoleErrors, unhandledRejections: physical.unhandledRejections,
+    failedResources: physical.failedResources, cspViolations: physical.cspViolations,
+    sqliteIntegrity: physical.sqliteIntegrity, mojibake: 'STATIC_SCAN_ONLY'
+  } : { consoleErrors: 'REQUIRES_PHYSICAL_QA', unhandledRejections: 'REQUIRES_PHYSICAL_QA', failedResources: 'REQUIRES_PHYSICAL_QA', cspViolations: 'REQUIRES_PHYSICAL_QA', mojibake: 'STATIC_SCAN_ONLY' });
 }
 
 export function documentsAudit() {

@@ -2493,11 +2493,11 @@ body.sidebar-collapsed .sidebar-footer{justify-content:center;padding-top:var(--
           <div><h2 class="content-card__title">Commercial workspace</h2><p class="dashboard-card-sub">Start or continue the next sales task.</p></div>
         </div>
         <div class="guided-template-start-actions">
-          <button class="button button--primary" type="button" onclick="navigateApp('quote')">New Quote</button>
-          <button class="button button--outline" id="dashboardContinueDraft" type="button" onclick="continueDashboardDraft()" disabled>Continue Draft</button>
-          <button class="button button--outline" type="button" onclick="navigateApp('quotes')">Recent Quotes</button>
-          <button class="button button--outline" type="button" onclick="navigateApp('customers')">Customers</button>
-          <button class="button button--outline" type="button" onclick="navigateApp('catalog')">Catalog &amp; Pricing</button>
+          <button class="button button--primary" type="button" data-nav="quote">New Quote</button>
+          <button class="button button--outline" id="dashboardContinueDraft" type="button" disabled>Continue Draft</button>
+          <button class="button button--outline" type="button" data-nav="quotes">Recent Quotes</button>
+          <button class="button button--outline" type="button" data-nav="customers">Customers</button>
+          <button class="button button--outline" type="button" data-nav="catalog">Catalog &amp; Pricing</button>
         </div>
         <p class="dashboard-card-sub" id="dashboardContinueDraftHelp">There are no saved drafts to continue.</p>
       </section>
@@ -7479,6 +7479,7 @@ async function init() {
   document.addEventListener('click', e => {
     const archiveButton=e.target?.closest?.('[data-quote-archive]');if(archiveButton){archiveSavedQuote(archiveButton.dataset.quoteArchive);return}
     if(e.target?.closest?.('#cleanupQaQuotes')){cleanupQaQuoteFixtures();return}
+    if(e.target?.closest?.('#dashboardContinueDraft')){continueDashboardDraft();return}
     if (!e.target.closest('#branchDrop') && !e.target.closest('#branchSearch')) closeBranchDrop();
     if (document.getElementById('aqFoodOv')?.classList.contains('open') &&
         !e.target.closest('.aq-food-modal') &&

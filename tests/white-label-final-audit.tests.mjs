@@ -35,7 +35,15 @@ test('profile:create never overwrites', () => {
 test('profile:create rejects invalid profileId', () => assert.throws(() => createProfile('../client'), /kebab-case/));
 test('readiness report preserves warnings and blocks critical failures', () => assert(['READY_WITH_WARNINGS', 'NOT_READY'].includes(allAudits().status)));
 test('isolation audit detects no identity collision', () => assert.notEqual(isolationAudit().status, 'NOT_READY'));
-test('runtime audit reports physical QA warning', () => assert(runtimeAudit().warnings.some(item => item.code === 'PHYSICAL_RUNTIME_NOT_EXECUTED')));
+test('runtime audit reports physical QA warning without evidence', () => assert(runtimeAudit({ physicalReportPath:path.join(os.tmpdir(), 'missing-lifecycle-report.json') }).warnings.some(item => item.code === 'PHYSICAL_RUNTIME_NOT_EXECUTED')));
+test('runtime audit consumes passing installed physical evidence', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'runtime-audit-'));
+  const report = path.join(root, 'installed.json');
+  try {
+    fs.writeFileSync(report, JSON.stringify({ok:true,mode:'installed',installedVersion:'0.3.0-qa.13',dashboardContinueDraftPassed:true,physicalRestartPassed:true,savedStateObserved:true,savingStateCleared:true,cleanupPassed:true,sqliteIntegrity:'ok',consoleErrors:[],unhandledRejections:[],failedResources:[],cspViolations:[],previousPid:10,newPid:11,generatedAt:'2026-07-29T00:00:00.000Z'}));
+    assert(!runtimeAudit({ physicalReportPath:report }).warnings.some(item => item.code === 'PHYSICAL_RUNTIME_NOT_EXECUTED'));
+  } finally { fs.rmSync(root, { recursive:true, force:true }); }
+});
 test('documents remain isolated by profile', () => assert.notEqual(documentsAudit().status, 'NOT_READY'));
 test('SQLite audit validates integrity controls', () => assert.equal(sqliteAudit().status, 'READY'));
 test('release audit validates production restrictions', () => assert.equal(releaseAudit().status, 'READY'));
