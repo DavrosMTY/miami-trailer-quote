@@ -1,5 +1,7 @@
 # Guided Quote Builder Architecture
 
+QA13 uses Unsaved, Saving, Saved, and Error. Debounced changes queue behind one active write and restore from SQLite by quote ID; visual indexes are never quote identity.
+
 ## Commercial Price Book integration (QA12)
 
 Current values follow Price Book priority. Sellers can apply item/category percentage or fixed adjustments and direct final prices; advanced controls remain collapsed. Missing/provisional values remain labeled, and quote snapshots prevent silent historical repricing.

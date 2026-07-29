@@ -1,5 +1,7 @@
 # Miami Food Trailer Quote
 
+QA13 adds saved-draft recovery, commercial statuses, duplication, revisions, privacy-checked client documents, and immutable sent snapshots. See `docs/QUOTE_LIFECYCLE_ARCHITECTURE.md`.
+
 QA12 adds a profile-isolated Commercial Catalog Registry and Price Book, controlled CSV/JSON import commands, Catalog & Pricing workspace, and Price Research Queue. Use `npm.cmd run commercial-data:template`; no XLSX dependency or web scraping is included.
 
 The verified technical data registry is documented in `docs/TECHNICAL_DATA_REGISTRY_ARCHITECTURE.md` and `docs/TECHNICAL_DATA_IMPORT.md`. Existing Miami values remain legacy/unverified; missing capacity is never inferred.
