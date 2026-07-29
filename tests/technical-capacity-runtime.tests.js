@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('assert');
-global.appProfile={profileId:'miami-trailer',buildChannel:'qa',releaseVersion:'0.3.0-qa.11'};
+global.appProfile={profileId:'miami-trailer',buildChannel:'qa',releaseVersion:'0.3.0-qa.13'};
 const runtime=require('../www/services/qa/manual-certification-runtime-service.js');
 const fixtures=require('../www/services/qa/manual-certification-fixtures.js');
 const installed=require('../scripts/technical-capacity-installed.js');
@@ -12,13 +12,13 @@ const quoteRepositorySource=fs.readFileSync(path.join(__dirname,'..','www','serv
 const quoteServiceSource=fs.readFileSync(path.join(__dirname,'..','www','services','customer-quote-service.js'),'utf8');
 const manualSource=fs.readFileSync(path.join(__dirname,'..','scripts','technical-capacity-manual.js'),'utf8');
 let count=0;const test=(name,fn)=>{fn();count++;console.log(`ok - ${name}`)};
-const marker=(extra={})=>({schemaVersion:1,fixtureType:'technical-capacity-manual-certification',sessionId:'TCMC-20260728T120000Z-abcdef123456',profileId:'miami-trailer',releaseVersion:'0.3.0-qa.11',active:true,createdAt:'2026-07-28T12:00:00.000Z',expiresAt:'2026-07-28T20:00:00.000Z',scenarioIds:['historical-analysis','capacity-package-removal'],...extra});
+const marker=(extra={})=>({schemaVersion:1,fixtureType:'technical-capacity-manual-certification',sessionId:'TCMC-20260728T120000Z-abcdef123456',profileId:'miami-trailer',releaseVersion:'0.3.0-qa.13',active:true,createdAt:'2026-07-28T12:00:00.000Z',expiresAt:'2026-07-28T20:00:00.000Z',scenarioIds:['historical-analysis','capacity-package-removal'],...extra});
 test('closed session schema is valid',()=>assert.equal(runtime.validateCertificationSession(marker(),new Date('2026-07-28T13:00:00Z')).valid,true));
 for(const [name,value,error] of [['expired',{expiresAt:'2026-07-28T12:30:00.000Z'},'expiration'],['wrong profile',{profileId:'other'},'profile_id'],['wrong version',{releaseVersion:'0.3.0-qa.6'},'release_version'],['invalid session',{sessionId:'../bad'},'session_id'],['arbitrary scenario',{scenarioIds:['sql']},'scenario_ids'],['extra object',{prices:{x:1}},'fixture_keys']])test(`${name} fixture rejected`,()=>assert(runtime.validateCertificationSession(marker(value),new Date('2026-07-28T13:00:00Z')).errors.includes(error)));
 test('fixture IDs are QA prefixed',()=>assert(fixtures.removal.package.packageId.startsWith('qa-')));
 test('fixture price is controlled integer cents',()=>assert.equal(fixtures.removal.package.priceCents,250000));
 test('allowed decisions are closed',()=>assert.deepEqual(fixtures.removal.decisions,['keep','review-later','remove']));
-test('installed diagnostics use centralized release version',()=>assert.equal(installed.EXPECTED.version,'0.3.0-qa.11'));
+test('installed diagnostics use centralized release version',()=>assert.equal(installed.EXPECTED.version,'0.3.0-qa.13'));
 test('quote item instances are unique across QA drafts',()=>{assert.match(quoteRepositorySource,/quote\.id\}-item-/);assert.match(quoteRepositorySource,/item\.catalogItemId \|\| item\.id/);});
 test('save errors expose controlled QA fields',()=>{for(const token of ['CUSTOMER_RESOLUTION_FAILED','QUOTE_INSERT_FAILED','QUOTE_UPDATE_FAILED','SQLITE_CONSTRAINT_FAILED','correlationId','retryable'])assert.match(quoteServiceSource,new RegExp(token));assert.match(guidedSource,/Retry available/);});
 test('failed quote inserts compensate new customers',()=>assert.match(quoteServiceSource,/createdCustomerId\) await provider\.customers\.deleteCustomer/));
